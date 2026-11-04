@@ -1,6 +1,8 @@
-﻿using Market.Infrastructure.Database;
+﻿using Market.Domain.SitDrive.Entities;
+using Market.Infrastructure.Database;
 using Market.Infrastructure.Database.Seeders;
 using Market.Shared.Constants;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -15,20 +17,21 @@ public static class DatabaseInitializer
     {
         await using var scope = services.CreateAsyncScope();
         var ctx = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
+        var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher<Person>>();
 
         if (env.IsTest())
         {
             await ctx.Database.EnsureCreatedAsync();
-            //await DynamicDataSeeder.SeedAsync(ctx);
+            await DynamicDataSeeder.SeedAsync(ctx, hasher);
             return;
         }
 
         // SQL Server or similar
         await ctx.Database.MigrateAsync();//update-database
 
-        //if (env.IsDevelopment())
-        //{
-        //    await DynamicDataSeeder.SeedAsync(ctx);
-        //}
+        if (env.IsDevelopment())
+        {
+            await DynamicDataSeeder.SeedAsync(ctx, hasher);
+        }
     }
 }

@@ -16,10 +16,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Remove="Common\JwtTokenService.cs" />
-    <Compile Remove="Database\Configurations\Identity\RefreshTokenEntityConfiguration.cs" />
-    <Compile Remove="Database\Configurations\Identity\UserEntityConfiguration.cs" />
-    <Compile Remove="Database\Seeders\DynamicDataSeeder.cs" />
     <Compile Remove="Migrations\20251205000943_init-novi1.cs" />
     <Compile Remove="Migrations\20251205000943_init-novi1.Designer.cs" />
   </ItemGroup>

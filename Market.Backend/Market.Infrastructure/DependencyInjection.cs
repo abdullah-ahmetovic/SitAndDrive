@@ -1,8 +1,10 @@
 ﻿using Market.Application.Abstractions;
+using Market.Domain.SitDrive.Entities;
 using Market.Infrastructure.Common;
 using Market.Infrastructure.Database;
 using Market.Shared.Constants;
 using Market.Shared.Options;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -41,10 +43,10 @@ public static class DependencyInjection
         services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<DatabaseContext>());
 
         // Identity hasher
-        //services.AddScoped<IPasswordHasher<MarketUserEntity>, PasswordHasher<MarketUserEntity>>();
+        services.AddScoped<IPasswordHasher<Person>, PasswordHasher<Person>>();
 
         // Token service (reads JwtOptions via IOptions<JwtOptions>)
-        //services.AddTransient<IJwtTokenService, JwtTokenService>();
+        services.AddTransient<IJwtTokenService, JwtTokenService>();
 
         // HttpContext accessor + current user
         services.AddHttpContextAccessor();

@@ -13,7 +13,7 @@ public sealed class RefreshTokenCommandHandler(
 
         // 2) Find the valid refresh token in the database (TRACKING because we will modify it)
         var rt = await ctx.RefreshTokens
-            .Include(x => x.User)
+            .Include(x => x.Person)
             .FirstOrDefaultAsync(x =>
                 x.TokenHash == incomingHash &&
                 !x.IsRevoked &&
@@ -32,8 +32,8 @@ public sealed class RefreshTokenCommandHandler(
             throw new MarketConflictException("Neispravan klijentski otisak.");
         }
 
-        var user = rt.User;
-        if (user is null || !user.IsEnabled || user.IsDeleted)
+        var person = rt.Person;
+        if (person is null || !person.IsEnabled || person.IsDeleted)
             throw new MarketConflictException("Korisnički nalog je nevažeći.");
 
         // 3) Rotation: revoke the old one
@@ -41,14 +41,14 @@ public sealed class RefreshTokenCommandHandler(
         rt.RevokedAtUtc = nowUtc;
 
         // 4) Issue a NEW pair (access + refresh) – the service returns both RAW and HASH along with expirations.
-        var pair = jwt.IssueTokens(user);
+        var pair = jwt.IssueTokens(person);
 
         // 5) Save the NEW refresh token (HASH only) in the database
         var newRt = new RefreshTokenEntity
         {
             TokenHash = pair.RefreshTokenHash,
             ExpiresAtUtc = pair.RefreshTokenExpiresAtUtc,
-            UserId = user.Id,
+            PersonId = person.Id,
             Fingerprint = request.Fingerprint,
         };
 

@@ -1,22 +1,15 @@
-﻿namespace Market.Application.Modules.Auth.Commands.Login;
+namespace Market.Application.Modules.Auth.Commands.Login;
 
 /// <summary>
-/// Represents a pair of tokens (access + refresh) that the client receives upon login or token refresh.
+/// Tokens and basic user data that the client receives after a successful login.
 /// </summary>
 public sealed class LoginCommandDto
 {
-    /// <summary>
-    /// JWT access token – used for authorized API calls.
-    /// </summary>
-    public string AccessToken { get; set; }
-
-    /// <summary>
-    /// Refresh token that the client stores locally and uses to obtain a new access token.
-    /// </summary>
-    public string RefreshToken { get; set; }
-
-    /// <summary>
-    /// Expiration time of the access token in UTC format.
-    /// </summary>
-    public DateTime ExpiresAtUtc { get; set; }
+    public string AccessToken { get; set; } = default!;
+    public string RefreshToken { get; set; } = default!;
+    public DateTime AccessTokenExpiresAtUtc { get; set; }
+    public DateTime RefreshTokenExpiresAtUtc { get; set; }
+    public string Email { get; set; } = default!;
+    public string FullName { get; set; } = default!;
+    public string Role { get; set; } = default!;
 }

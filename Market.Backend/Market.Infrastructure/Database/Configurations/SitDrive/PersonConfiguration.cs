@@ -1,4 +1,5 @@
 ﻿using Market.Domain.SitDrive.Entities;
+using Market.Domain.SitDrive.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -21,6 +22,9 @@ public sealed class PersonConfiguration : IEntityTypeConfiguration<Person>
         builder.Property(x => x.PhoneNumber).HasMaxLength(30).IsRequired();
 
         builder.Property(x => x.PasswordHash).HasMaxLength(300).IsRequired();
+
+        builder.Property(x => x.Role).HasConversion<int>().HasDefaultValue(UserRole.Customer);
+        builder.Property(x => x.IsEnabled).HasDefaultValue(true);
 
         builder.HasIndex(x => new { x.FirmId, x.Email }).IsUnique();
 

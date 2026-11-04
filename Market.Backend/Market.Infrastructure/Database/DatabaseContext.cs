@@ -1,4 +1,5 @@
 ﻿using Market.Application.Abstractions;
+using Market.Domain.Entities.Identity;
 using Market.Domain.SitDrive.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -24,7 +25,7 @@ public partial class DatabaseContext : DbContext, IAppDbContext
     //public DbSet<InvoiceItem> InvoiceItems => Set<InvoiceItem>();
     public DbSet<Transaction> Transactions => Set<Transaction>();
 
-    //public DbSet<RefreshTokenEntity> RefreshTokens => Set<RefreshTokenEntity>();
+    public DbSet<RefreshTokenEntity> RefreshTokens => Set<RefreshTokenEntity>();
 
     private readonly TimeProvider _clock;
     public DatabaseContext(DbContextOptions<DatabaseContext> options, TimeProvider clock) : base(options)
