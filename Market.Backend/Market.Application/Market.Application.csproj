@@ -7,19 +7,15 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Modules\Auth\**" />
     <Compile Remove="Modules\Catalog\**" />
     <Compile Remove="Modules\Sales\**" />
-    <EmbeddedResource Remove="Modules\Auth\**" />
     <EmbeddedResource Remove="Modules\Catalog\**" />
     <EmbeddedResource Remove="Modules\Sales\**" />
-    <None Remove="Modules\Auth\**" />
     <None Remove="Modules\Catalog\**" />
     <None Remove="Modules\Sales\**" />
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Remove="Abstractions\IJwtTokenService.cs" />
   </ItemGroup>
 
   <ItemGroup>

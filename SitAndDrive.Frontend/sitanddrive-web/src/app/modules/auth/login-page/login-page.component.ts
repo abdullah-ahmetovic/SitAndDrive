@@ -42,7 +42,7 @@ export class LoginPageComponent {
     private router: Router
   ) {
     this.form = this.fb.group({
-      username: ['', Validators.required],
+      email: ['', [Validators.required, Validators.email]],
       password: ['', Validators.required]
     });
   }
@@ -60,8 +60,8 @@ export class LoginPageComponent {
       timeout(5000),
       catchError((err: unknown) => {
         if (err instanceof HttpErrorResponse) {
-          if (err.status === 401) {
-            this.errorMessage = 'Pogresno korisnicko ime ili lozinka.';
+          if (err.status === 401 || err.status === 409) {
+            this.errorMessage = 'Pogresan email ili lozinka.';
           } else if (err.status === 0) {
             this.errorMessage = 'Ne mogu do API-ja (CORS / cert / offline).';
           } else if (err.status >= 500) {

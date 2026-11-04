@@ -11,4 +11,6 @@ global using Microsoft.EntityFrameworkCore;
 global using System.Text.Json.Serialization;
 global using Market.Application.Common.Exceptions;
 global using Market.Domain.Entities.Identity;
+global using Market.Domain.SitDrive.Entities;
+global using Market.Domain.SitDrive.Enums;
 global using Microsoft.AspNetCore.Identity;

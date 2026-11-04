@@ -67,6 +67,17 @@ public partial class StaticDataSeeder
             IsDeleted = false
         };
 
+        modelBuilder.Entity<Country>().HasData(new Country
+        {
+            Id = 6001,
+            FirmId = firmId,
+            Name = "Bosnia and Herzegovina",
+            Status = EntityStatus.Active,
+            CreatedAtUtc = DateTime,
+            ModifiedAtUtc = null,
+            IsDeleted = false
+        });
+
         modelBuilder.Entity<Company>().HasData(company);
         modelBuilder.Entity<Branch>().HasData(branch);
 

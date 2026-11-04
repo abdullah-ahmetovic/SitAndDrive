@@ -23,7 +23,7 @@ public interface IAppDbContext
     //DbSet<InvoiceItem> InvoiceItems { get; }
     DbSet<Transaction> Transactions { get; }
 
-    //DbSet<RefreshTokenEntity> RefreshTokens { get; }
+    DbSet<RefreshTokenEntity> RefreshTokens { get; }
 
     Task<int> SaveChangesAsync(CancellationToken ct = default);
 }

@@ -8,7 +8,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Controllers\AuthController.cs" />
     <Compile Remove="Controllers\OrdersController.cs" />
     <Compile Remove="Controllers\ProductCategoriesController.cs" />
     <Compile Remove="Controllers\ProductsController.cs" />
