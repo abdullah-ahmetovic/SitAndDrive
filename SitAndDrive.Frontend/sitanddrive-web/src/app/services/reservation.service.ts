@@ -4,7 +4,9 @@ import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { PageResult } from '../models/car.model';
 import {
+  CloseReservationRequest,
   CreateReservationRequest,
+  Invoice,
   ReservationFilter,
   ReservationListItem
 } from '../models/reservation.model';
@@ -42,6 +44,14 @@ export class ReservationService {
 
   approve(id: number): Observable<void> {
     return this.http.post<void>(`${this.baseUrl}/${id}/approve`, null);
+  }
+
+  close(id: number, request: CloseReservationRequest): Observable<number> {
+    return this.http.post<number>(`${this.baseUrl}/${id}/close`, request);
+  }
+
+  getInvoice(id: number): Observable<Invoice> {
+    return this.http.get<Invoice>(`${this.baseUrl}/${id}/invoice`);
   }
 
   reject(id: number): Observable<void> {

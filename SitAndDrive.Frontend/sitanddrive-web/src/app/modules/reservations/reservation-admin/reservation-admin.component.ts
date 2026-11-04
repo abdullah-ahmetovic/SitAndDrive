@@ -13,6 +13,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
 import { ReservationService } from '../../../services/reservation.service';
 import {
+  Invoice,
   RESERVATION_STATUS_LABELS,
   ReservationFilter,
   ReservationListItem,
@@ -54,6 +55,14 @@ export class ReservationAdminComponent implements OnInit {
     value: Number(value) as ReservationStatus,
     label
   }));
+
+  today = new Date().toISOString().slice(0, 10);
+  closing?: ReservationListItem;
+  returnedDate = '';
+  discount = 0;
+  closeError = '';
+  saving = false;
+  invoice?: Invoice;
 
   constructor(private reservationService: ReservationService) {}
 
@@ -100,6 +109,14 @@ export class ReservationAdminComponent implements OnInit {
     return reservation.status === ReservationStatus.Pending;
   }
 
+  isApproved(reservation: ReservationListItem): boolean {
+    return reservation.status === ReservationStatus.Approved;
+  }
+
+  isCompleted(reservation: ReservationListItem): boolean {
+    return reservation.status === ReservationStatus.Completed;
+  }
+
   statusLabel(status: ReservationStatus): string {
     return RESERVATION_STATUS_LABELS[status];
   }
@@ -114,6 +131,50 @@ export class ReservationAdminComponent implements OnInit {
     if (confirm(`Odbiti rezervaciju #${reservation.id} za ${reservation.customerName}?`)) {
       this.decide(this.reservationService.reject(reservation.id));
     }
+  }
+
+  startClosing(reservation: ReservationListItem): void {
+    this.closing = reservation;
+    this.returnedDate = this.today;
+    this.discount = 0;
+    this.closeError = '';
+    this.invoice = undefined;
+  }
+
+  cancelClosing(): void {
+    this.closing = undefined;
+  }
+
+  closeRental(): void {
+    if (!this.closing) {
+      return;
+    }
+
+    const id = this.closing.id;
+    this.saving = true;
+
+    this.reservationService.close(id, {
+      returnedDate: this.returnedDate,
+      discount: this.discount || 0
+    }).subscribe({
+      next: () => {
+        this.saving = false;
+        this.closing = undefined;
+        this.loadReservations();
+        this.showInvoice(id);
+      },
+      error: (err) => {
+        this.saving = false;
+        this.closeError = err.error?.message || 'Greska pri zatvaranju rezervacije.';
+      }
+    });
+  }
+
+  showInvoice(id: number): void {
+    this.reservationService.getInvoice(id).subscribe({
+      next: (invoice) => this.invoice = invoice,
+      error: (err) => alert('Greska: ' + (err.error?.message || err.message))
+    });
   }
 
   private decide(request: Observable<void>): void {

@@ -1,0 +1,149 @@
+using FluentValidation.TestHelper;
+using Market.Application.Common.Exceptions;
+using Market.Application.Modules.SitDrive.Reservations.Commands.CloseReservation;
+using Market.Domain.SitDrive.Entities;
+using Market.Domain.SitDrive.Enums;
+using Microsoft.Extensions.Time.Testing;
+
+namespace Market.Tests.ReservationTests.UnitTests;
+
+public class CloseReservationTests
+{
+    private const decimal DailyPrice = 80m;
+
+    private static readonly DateTime Pickup = new(2030, 6, 10);
+    private static readonly DateTimeOffset Now = new(2030, 6, 20, 9, 0, 0, TimeSpan.Zero);
+    private static readonly FakeTimeProvider Clock = new(Now);
+
+    private static DatabaseContext GetInMemoryDbContext(ReservationStatus status = ReservationStatus.Approved)
+    {
+        var options = new DbContextOptionsBuilder<DatabaseContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString()) // Each test gets a new database
+            .Options;
+
+        var context = new DatabaseContext(options, new FakeTimeProvider());
+
+        context.Cars.Add(new Car { Id = 1, LicensePlate = "A", Vin = "B", Color = "C", DailyPrice = DailyPrice });
+        context.Reservations.Add(new Reservation
+        {
+            Id = 1,
+            FirmId = 7,
+            CarId = 1,
+            CustomerId = 1,
+            PlannedPickupDate = Pickup,
+            DaysCount = 5,
+            Status = status
+        });
+        context.SaveChanges();
+
+        return context;
+    }
+
+    private static Task<int> Close(DatabaseContext context, DateTime returned, decimal discount = 0m, int id = 1) =>
+        new CloseReservationCommandHandler(context, Clock).Handle(
+            new CloseReservationCommand(id, new CloseReservationRequestDto { ReturnedDate = returned, Discount = discount }),
+            CancellationToken.None);
+
+    [Fact]
+    public async Task Close_CalculatesInvoiceAndCompletesReservation()
+    {
+        using var context = GetInMemoryDbContext();
+
+        var invoiceId = await Close(context, Pickup.AddDays(4), discount: 20m);
+
+        var invoice = await context.Invoices.SingleAsync(x => x.Id == invoiceId);
+        Assert.Equal(1, invoice.ReservationId);
+        Assert.Equal(7, invoice.FirmId);
+        Assert.Equal(4, invoice.DaysUsed);
+        Assert.Equal(320m, invoice.BasePrice);
+        Assert.Equal(20m, invoice.Discount);
+        Assert.Equal(300m, invoice.TotalPrice);
+        Assert.True(invoice.IsClosed);
+        Assert.Equal(Now.UtcDateTime, invoice.IssuedAt);
+        Assert.Equal(ReservationStatus.Completed, (await context.Reservations.SingleAsync()).Status);
+    }
+
+    [Fact]
+    public async Task Close_ReturnedOnPickupDay_CountsOneDay()
+    {
+        using var context = GetInMemoryDbContext();
+
+        await Close(context, Pickup);
+
+        var invoice = await context.Invoices.SingleAsync();
+        Assert.Equal(1, invoice.DaysUsed);
+        Assert.Equal(DailyPrice, invoice.TotalPrice);
+    }
+
+    [Fact]
+    public async Task Close_ReturnedLate_ChargesTheDaysActuallyUsed()
+    {
+        using var context = GetInMemoryDbContext();
+
+        await Close(context, Pickup.AddDays(8));
+
+        Assert.Equal(8, (await context.Invoices.SingleAsync()).DaysUsed);
+    }
+
+    [Fact]
+    public async Task Close_FullDiscount_GivesZeroTotal()
+    {
+        using var context = GetInMemoryDbContext();
+
+        await Close(context, Pickup.AddDays(1), discount: DailyPrice);
+
+        Assert.Equal(0m, (await context.Invoices.SingleAsync()).TotalPrice);
+    }
+
+    [Fact]
+    public async Task Close_DiscountAboveBasePrice_ThrowsBusinessRule()
+    {
+        using var context = GetInMemoryDbContext();
+
+        await Assert.ThrowsAsync<MarketBusinessRuleException>(() => Close(context, Pickup.AddDays(1), discount: 80.01m));
+
+        Assert.Empty(context.Invoices);
+    }
+
+    [Fact]
+    public async Task Close_ReturnBeforePickup_ThrowsBusinessRule()
+    {
+        using var context = GetInMemoryDbContext();
+
+        await Assert.ThrowsAsync<MarketBusinessRuleException>(() => Close(context, Pickup.AddDays(-1)));
+    }
+
+    [Theory]
+    [InlineData(ReservationStatus.Pending)]
+    [InlineData(ReservationStatus.Rejected)]
+    [InlineData(ReservationStatus.Cancelled)]
+    [InlineData(ReservationStatus.Completed)]
+    public async Task Close_NotApprovedReservation_ThrowsConflict(ReservationStatus status)
+    {
+        using var context = GetInMemoryDbContext(status);
+
+        await Assert.ThrowsAsync<MarketConflictException>(() => Close(context, Pickup.AddDays(1)));
+    }
+
+    [Fact]
+    public async Task Close_MissingReservation_ThrowsNotFound()
+    {
+        using var context = GetInMemoryDbContext();
+
+        await Assert.ThrowsAsync<MarketNotFoundException>(() => Close(context, Pickup, id: 999));
+    }
+
+    [Fact]
+    public void Validator_ChecksDateAndDiscount()
+    {
+        var validator = new CloseReservationCommandValidator(Clock);
+
+        CloseReservationCommand Command(DateTime returned, decimal discount) =>
+            new(1, new CloseReservationRequestDto { ReturnedDate = returned, Discount = discount });
+
+        validator.TestValidate(Command(Now.UtcDateTime.Date, 10.50m)).ShouldNotHaveAnyValidationErrors();
+        validator.TestValidate(Command(Now.UtcDateTime.Date.AddDays(1), 0m)).ShouldHaveValidationErrorFor(x => x.Data.ReturnedDate);
+        validator.TestValidate(Command(Pickup, -1m)).ShouldHaveValidationErrorFor(x => x.Data.Discount);
+        validator.TestValidate(Command(Pickup, 1.555m)).ShouldHaveValidationErrorFor(x => x.Data.Discount);
+    }
+}

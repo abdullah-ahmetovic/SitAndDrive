@@ -10,6 +10,22 @@
 
 .filter-card {
   margin-bottom: 16px;
+
+  h3 {
+    margin: 0 0 12px;
+  }
+
+  p {
+    margin: 4px 0;
+  }
+}
+
+.total {
+  font-weight: 500;
+}
+
+.error {
+  color: #c62828;
 }
 
 .filter-row {
