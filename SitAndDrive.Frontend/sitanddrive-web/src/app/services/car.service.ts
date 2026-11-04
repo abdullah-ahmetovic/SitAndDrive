@@ -3,6 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
+  CarAvailability,
   CarListItem,
   CarDetails,
   CreateCarRequest,
@@ -31,6 +32,13 @@ export class CarService {
       if (filter.yearTo) params = params.set('yearTo', filter.yearTo);
       if (filter.priceFrom) params = params.set('priceFrom', filter.priceFrom);
       if (filter.priceTo) params = params.set('priceTo', filter.priceTo);
+      // Active is 0, so a plain truthy check would drop it.
+      if (filter.status != null) params = params.set('status', filter.status);
+      if (filter.availableFrom && filter.availableTo) {
+        params = params
+          .set('availableFrom', filter.availableFrom)
+          .set('availableTo', filter.availableTo);
+      }
     }
 
     return this.http.get<PageResult<CarListItem>>(this.baseUrl, { params });
@@ -38,6 +46,11 @@ export class CarService {
 
   getCarById(id: number): Observable<CarDetails> {
     return this.http.get<CarDetails>(`${this.baseUrl}/${id}`);
+  }
+
+  checkAvailability(id: number, from: string, to: string): Observable<CarAvailability> {
+    const params = new HttpParams().set('from', from).set('to', to);
+    return this.http.get<CarAvailability>(`${this.baseUrl}/${id}/availability`, { params });
   }
 
   createCar(request: CreateCarRequest): Observable<number> {

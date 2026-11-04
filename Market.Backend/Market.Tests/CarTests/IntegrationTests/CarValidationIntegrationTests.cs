@@ -6,16 +6,17 @@ using Market.Shared.Dtos;
 namespace Market.Tests.CarTests.IntegrationTests;
 
 // Runs the whole API on the in-memory database, including the seeded branch, manufacturer and model.
-public class CarValidationIntegrationTests : IClassFixture<CarValidationIntegrationTests.ApiFactory>, IAsyncLifetime
+[Collection(CarApiCollection.Name)]
+public class CarValidationIntegrationTests : IAsyncLifetime
 {
     private const string CarsUrl = "api/sitdrive/cars";
     private const int SeededCarId = 5001;
 
     private readonly HttpClient _client;
 
-    private readonly ApiFactory _factory;
+    private readonly CarApiFactory _factory;
 
-    public CarValidationIntegrationTests(ApiFactory factory)
+    public CarValidationIntegrationTests(CarApiFactory factory)
     {
         _factory = factory;
         _client = factory.CreateClient();
@@ -39,14 +40,6 @@ public class CarValidationIntegrationTests : IClassFixture<CarValidationIntegrat
     }
 
     private sealed record LoginResponse(string AccessToken);
-
-    public sealed class ApiFactory : WebApplicationFactory<Program>
-    {
-        protected override void ConfigureWebHost(IWebHostBuilder builder)
-        {
-            builder.UseEnvironment("IntegrationTests");
-        }
-    }
 
     private static object CreateBody(string licensePlate, string vin, decimal dailyPrice = 85.50m) => new
     {

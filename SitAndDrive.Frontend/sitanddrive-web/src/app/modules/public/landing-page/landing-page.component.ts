@@ -8,9 +8,8 @@ import { HeroSectionComponent } from '../hero-section/hero-section.component';
 import { SearchBarComponent } from '../search-bar/search-bar.component';
 import { CarCardComponent } from '../car-card/car-card.component';
 import { FooterComponent } from '../footer/footer.component';
-import { AuthService } from '../../../services/auth.service';
 import { CarService } from '../../../services/car.service';
-import { CarListItem } from '../../../models/car.model';
+import { CarListItem, EntityStatus } from '../../../models/car.model';
 
 @Component({
   selector: 'app-landing-page',
@@ -35,7 +34,6 @@ export class LandingPageComponent implements OnInit {
   error = '';
 
   constructor(
-    private auth: AuthService,
     private carService: CarService,
     private router: Router
   ) {}
@@ -47,7 +45,7 @@ export class LandingPageComponent implements OnInit {
   loadCars(): void {
     this.loading = true;
     this.error = '';
-    this.carService.getCars(1, 8).subscribe({
+    this.carService.getCars(1, 8, { status: EntityStatus.Active }).subscribe({
       next: (result) => {
         this.cars = result.items;
         this.loading = false;
@@ -60,10 +58,6 @@ export class LandingPageComponent implements OnInit {
   }
 
   onRentNow(car: CarListItem): void {
-    if (this.auth.isLoggedIn()) {
-      this.router.navigate(['/cars']);
-    } else {
-      this.router.navigate(['/auth/login']);
-    }
+    this.router.navigate(['/cars', car.id]);
   }
 }

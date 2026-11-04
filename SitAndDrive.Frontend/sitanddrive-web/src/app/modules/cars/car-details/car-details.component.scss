@@ -1,0 +1,63 @@
+.car-details-container {
+  padding: 24px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.spinner-wrapper {
+  display: flex;
+  justify-content: center;
+  padding: 24px;
+}
+
+.no-data {
+  text-align: center;
+  padding: 24px;
+  color: #666;
+}
+
+.section {
+  margin-bottom: 16px;
+}
+
+.details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin: 0;
+
+  dt {
+    font-size: 13px;
+    color: #666;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 500;
+  }
+}
+
+.date-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+
+  mat-form-field {
+    flex: 1;
+    min-width: 180px;
+  }
+}
+
+.result {
+  margin: 8px 0 0;
+  font-weight: 500;
+}
+
+.available {
+  color: #2e7d32;
+}
+
+.unavailable {
+  color: #c62828;
+}
