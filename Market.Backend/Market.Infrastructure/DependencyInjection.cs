@@ -52,6 +52,8 @@ public static class DependencyInjection
         services.AddHttpContextAccessor();
         services.AddScoped<IAppCurrentUser, AppCurrentUser>();
 
+        services.AddSingleton<IInvoicePdfGenerator, InvoicePdfGenerator>();
+
         // TimeProvider (if used in handlers/services)
         services.AddSingleton<TimeProvider>(TimeProvider.System);
 

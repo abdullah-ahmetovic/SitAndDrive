@@ -1,3 +1,4 @@
+using Market.Application.Abstractions;
 using Market.Application.Modules.SitDrive.Reservations.Commands.ApproveReservation;
 using Market.Application.Modules.SitDrive.Reservations.Commands.CancelReservation;
 using Market.Application.Modules.SitDrive.Reservations.Commands.CloseReservation;
@@ -15,7 +16,13 @@ namespace Market.API.Controllers.SitDrive;
 public sealed class ReservationsController : ControllerBase
 {
     private readonly IMediator _mediator;
-    public ReservationsController(IMediator mediator) => _mediator = mediator;
+    private readonly IInvoicePdfGenerator _invoicePdf;
+
+    public ReservationsController(IMediator mediator, IInvoicePdfGenerator invoicePdf)
+    {
+        _mediator = mediator;
+        _invoicePdf = invoicePdf;
+    }
 
     [Authorize(Roles = nameof(UserRole.Admin))]
     [HttpGet]
@@ -54,6 +61,15 @@ public sealed class ReservationsController : ControllerBase
     public async Task<ActionResult<InvoiceDto>> GetInvoice([FromRoute] int id, CancellationToken ct = default)
     {
         return Ok(await _mediator.Send(new GetInvoiceQuery(id), ct));
+    }
+
+    // GetInvoiceQuery checks who may read the invoice, so the PDF follows the same rule.
+    [Authorize]
+    [HttpGet("{id:int}/invoice/pdf")]
+    public async Task<IActionResult> GetInvoicePdf([FromRoute] int id, CancellationToken ct = default)
+    {
+        var invoice = await _mediator.Send(new GetInvoiceQuery(id), ct);
+        return File(_invoicePdf.Generate(invoice), "application/pdf", $"racun-{invoice.ReservationId}.pdf");
     }
 
     [Authorize(Roles = nameof(UserRole.Customer))]

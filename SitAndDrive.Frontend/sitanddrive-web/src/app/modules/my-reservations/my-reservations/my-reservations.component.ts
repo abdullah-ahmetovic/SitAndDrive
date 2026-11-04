@@ -61,6 +61,16 @@ export class MyReservationsComponent implements OnInit {
     return reservation.status === ReservationStatus.Pending || reservation.status === ReservationStatus.Approved;
   }
 
+  hasInvoice(reservation: ReservationListItem): boolean {
+    return reservation.status === ReservationStatus.Completed;
+  }
+
+  downloadInvoice(reservation: ReservationListItem): void {
+    this.reservationService.downloadInvoicePdf(reservation.id).subscribe({
+      error: (err) => alert('Greska: ' + (err.error?.message || err.message))
+    });
+  }
+
   statusLabel(status: ReservationStatus): string {
     return RESERVATION_STATUS_LABELS[status];
   }

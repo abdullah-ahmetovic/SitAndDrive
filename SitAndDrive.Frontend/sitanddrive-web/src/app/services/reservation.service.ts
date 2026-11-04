@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { PageResult } from '../models/car.model';
 import {
@@ -52,6 +52,20 @@ export class ReservationService {
 
   getInvoice(id: number): Observable<Invoice> {
     return this.http.get<Invoice>(`${this.baseUrl}/${id}/invoice`);
+  }
+
+  /** The PDF needs the login token, so it is fetched here instead of through a plain link. */
+  downloadInvoicePdf(id: number): Observable<void> {
+    return this.http.get(`${this.baseUrl}/${id}/invoice/pdf`, { responseType: 'blob' }).pipe(
+      map((pdf) => {
+        const url = URL.createObjectURL(pdf);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `racun-${id}.pdf`;
+        link.click();
+        URL.revokeObjectURL(url);
+      })
+    );
   }
 
   reject(id: number): Observable<void> {

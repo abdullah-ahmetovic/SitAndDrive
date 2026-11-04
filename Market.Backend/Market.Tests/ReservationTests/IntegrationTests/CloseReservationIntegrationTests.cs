@@ -94,6 +94,11 @@ public class CloseReservationIntegrationTests
         Assert.Equal(3 * CarDailyPrice - 5, byAdmin.TotalPrice);
         Assert.Equal("Test Customer", byAdmin.CustomerName);
         Assert.Equal(byAdmin.TotalPrice, byOwner!.TotalPrice);
+
+        var pdf = await customer.GetAsync($"{ReservationsUrl}/{id}/invoice/pdf");
+
+        Assert.Equal(HttpStatusCode.OK, pdf.StatusCode);
+        Assert.Equal("application/pdf", pdf.Content.Headers.ContentType!.MediaType);
     }
 
     [Fact]
@@ -110,10 +115,12 @@ public class CloseReservationIntegrationTests
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 
-    [Fact]
-    public async Task GetInvoice_Anonymous_ReturnsUnauthorized()
+    [Theory]
+    [InlineData("invoice")]
+    [InlineData("invoice/pdf")]
+    public async Task Invoice_Anonymous_ReturnsUnauthorized(string path)
     {
-        var response = await _factory.CreateClient().GetAsync($"{ReservationsUrl}/1/invoice");
+        var response = await _factory.CreateClient().GetAsync($"{ReservationsUrl}/1/{path}");
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
