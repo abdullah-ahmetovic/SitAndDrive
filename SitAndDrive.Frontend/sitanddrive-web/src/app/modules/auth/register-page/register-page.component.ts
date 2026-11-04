@@ -18,7 +18,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatStepperModule } from '@angular/material/stepper';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { AuthService } from '../../services/auth.service';
+import { AuthService } from '../../../services/auth.service';
 import { finalize } from 'rxjs/operators';
 
 @Component({
@@ -147,7 +147,7 @@ export class RegisterPageComponent {
       next: () => {
         this.successMessage = 'Racun kreiran, prijavi se.';
         setTimeout(() => {
-          this.router.navigate(['/login']);
+          this.router.navigate(['/auth/login']);
         }, 1500);
       },
       error: () => {

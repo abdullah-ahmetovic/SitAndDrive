@@ -11,15 +11,15 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatInputModule } from '@angular/material/input';
 import { MatCardModule } from '@angular/material/card';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { CarService } from '../../services/car.service';
-import { LookupService } from '../../services/lookup.service';
+import { CarService } from '../../../services/car.service';
+import { LookupService } from '../../../services/lookup.service';
 import {
   CarListItem,
   CarFilter,
   LookupItem,
   CarModelLookup,
   CarTransmission
-} from '../../models/car.model';
+} from '../../../models/car.model';
 
 @Component({
   selector: 'app-car-list',
