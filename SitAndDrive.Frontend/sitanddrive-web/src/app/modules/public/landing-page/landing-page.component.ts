@@ -8,9 +8,9 @@ import { HeroSectionComponent } from '../hero-section/hero-section.component';
 import { SearchBarComponent } from '../search-bar/search-bar.component';
 import { CarCardComponent } from '../car-card/car-card.component';
 import { FooterComponent } from '../footer/footer.component';
-import { AuthService } from '../../services/auth.service';
-import { CarService } from '../../services/car.service';
-import { CarListItem } from '../../models/car.model';
+import { AuthService } from '../../../services/auth.service';
+import { CarService } from '../../../services/car.service';
+import { CarListItem } from '../../../models/car.model';
 
 @Component({
   selector: 'app-landing-page',
@@ -63,7 +63,7 @@ export class LandingPageComponent implements OnInit {
     if (this.auth.isLoggedIn()) {
       this.router.navigate(['/cars']);
     } else {
-      this.router.navigate(['/login']);
+      this.router.navigate(['/auth/login']);
     }
   }
 }

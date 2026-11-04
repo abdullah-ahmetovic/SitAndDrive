@@ -8,8 +8,8 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { CarService } from '../../services/car.service';
-import { LookupService } from '../../services/lookup.service';
+import { CarService } from '../../../services/car.service';
+import { LookupService } from '../../../services/lookup.service';
 import {
   CarTransmission,
   EntityStatus,
@@ -17,7 +17,7 @@ import {
   CarModelLookup,
   CreateCarRequest,
   UpdateCarRequest
-} from '../../models/car.model';
+} from '../../../models/car.model';
 
 @Component({
   selector: 'app-car-form',
