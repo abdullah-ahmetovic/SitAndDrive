@@ -49,14 +49,16 @@ public partial class Program
                 .AddInfrastructure(builder.Configuration, builder.Environment)
                 .AddApplication();
 
-            // CORS policy to allow Angular dev server access
+            // CORS policy to allow the Angular application, with origins from configuration
+            var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+
             builder.Services.AddCors(options =>
             {
                 options.AddPolicy("AllowAngularDev",
                     policy =>
                     {
                         policy
-                            .WithOrigins("http://localhost:4200", "https://localhost:4200") // kao string array može i više URL-ova
+                            .WithOrigins(allowedOrigins)
                             .AllowAnyHeader()
                             .AllowAnyMethod()
                             .AllowCredentials();
