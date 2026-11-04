@@ -20,6 +20,12 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="2.5.3" />
   </ItemGroup>
 
+  <!-- Template tests for the Auth and Catalog modules, which are excluded from Market.Application. -->
+  <ItemGroup>
+    <Compile Remove="CustomWebApplicationFactory.cs" />
+    <Compile Remove="ProductCategoryTests\**" />
+  </ItemGroup>
+
   <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
