@@ -9,6 +9,7 @@ public partial class DatabaseContext : DbContext, IAppDbContext
 {
     public DbSet<Company> Companies => Set<Company>();
     public DbSet<ApplicationSettings> ApplicationSettings => Set<ApplicationSettings>();
+    public DbSet<Country> Countries => Set<Country>();
     public DbSet<Branch> Branches => Set<Branch>();
     public DbSet<Person> People => Set<Person>();
     public DbSet<Employee> Employees => Set<Employee>();

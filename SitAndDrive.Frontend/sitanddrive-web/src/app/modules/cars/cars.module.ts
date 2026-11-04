@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { CarDetailsComponent } from './car-details/car-details.component';
 import { adminGuard } from '../../guards/auth.guard';
+import { CarDetailsComponent } from './car-details/car-details.component';
 import { CarFormComponent } from './car-form/car-form.component';
 import { CarListComponent } from './car-list/car-list.component';
 
