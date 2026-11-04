@@ -51,9 +51,18 @@
           @if (availability) {
             @if (availability.isAvailable) {
               <p class="result available">Auto je dostupan za odabrane datume.</p>
+              @if (canReserve) {
+                <button mat-raised-button color="primary" class="reserve-button" [disabled]="reserving" (click)="reserve()">
+                  Rezervisi
+                </button>
+              }
             } @else {
               <p class="result unavailable">Auto nije dostupan za odabrane datume.</p>
             }
+          }
+
+          @if (reserved) {
+            <p class="result available">Rezervacija je poslana. Ceka odobrenje administratora.</p>
           }
 
           @if (availabilityError) {

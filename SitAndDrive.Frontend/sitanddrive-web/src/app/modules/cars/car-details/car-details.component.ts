@@ -1,14 +1,16 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AuthService } from '../../../services/auth.service';
 import { CarService } from '../../../services/car.service';
+import { ReservationService } from '../../../services/reservation.service';
 import { CarAvailability, CarDetails, CarTransmission, EntityStatus } from '../../../models/car.model';
 
 @Component({
@@ -39,10 +41,15 @@ export class CarDetailsComponent implements OnInit {
   checking = false;
   availability?: CarAvailability;
   availabilityError = '';
+  reserving = false;
+  reserved = false;
 
   constructor(
+    private auth: AuthService,
     private carService: CarService,
-    private route: ActivatedRoute
+    private reservationService: ReservationService,
+    private route: ActivatedRoute,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -64,6 +71,11 @@ export class CarDetailsComponent implements OnInit {
     return this.car?.status === EntityStatus.Active;
   }
 
+  /** Admins manage cars, so only customers and visitors see the reserve button. */
+  get canReserve(): boolean {
+    return !this.auth.isAdmin();
+  }
+
   get transmissionLabel(): string {
     return this.car?.transmission === CarTransmission.Automatic ? 'Automatik' : 'Manual';
   }
@@ -72,6 +84,7 @@ export class CarDetailsComponent implements OnInit {
   onDatesChange(): void {
     this.availability = undefined;
     this.availabilityError = '';
+    this.reserved = false;
   }
 
   checkAvailability(): void {
@@ -91,6 +104,36 @@ export class CarDetailsComponent implements OnInit {
       error: (err) => {
         this.availabilityError = err.error?.message || 'Greska pri provjeri dostupnosti.';
         this.checking = false;
+      }
+    });
+  }
+
+  reserve(): void {
+    if (!this.car) {
+      return;
+    }
+
+    if (!this.auth.isLoggedIn()) {
+      this.router.navigate(['/auth/login']);
+      return;
+    }
+
+    this.reserving = true;
+
+    this.reservationService.createReservation({
+      carId: this.car.id,
+      pickupDate: this.from,
+      returnDate: this.to
+    }).subscribe({
+      next: () => {
+        this.availability = undefined;
+        this.reserved = true;
+        this.reserving = false;
+      },
+      error: (err) => {
+        this.availability = undefined;
+        this.availabilityError = err.error?.message || 'Greska pri kreiranju rezervacije.';
+        this.reserving = false;
       }
     });
   }
