@@ -14,11 +14,11 @@ public sealed class CarConfiguration : IEntityTypeConfiguration<Car>
 
         builder.Property(x => x.FirmId).IsRequired();
 
-        builder.Property(x => x.LicensePlate).HasMaxLength(20).IsRequired();
-        builder.Property(x => x.Vin).HasMaxLength(40).IsRequired();
-        builder.Property(x => x.Color).HasMaxLength(50).IsRequired();
+        builder.Property(x => x.LicensePlate).HasMaxLength(Car.Constraints.LicensePlateMaxLength).IsRequired();
+        builder.Property(x => x.Vin).HasMaxLength(Car.Constraints.VinMaxLength).IsRequired();
+        builder.Property(x => x.Color).HasMaxLength(Car.Constraints.ColorMaxLength).IsRequired();
 
-        builder.Property(x => x.DailyPrice).HasPrecision(18, 2);
+        builder.Property(x => x.DailyPrice).HasPrecision(Car.Constraints.DailyPricePrecision, Car.Constraints.DailyPriceScale);
 
         builder.HasIndex(x => new { x.FirmId, x.LicensePlate }).IsUnique();
         builder.HasIndex(x => new { x.FirmId, x.Vin }).IsUnique();

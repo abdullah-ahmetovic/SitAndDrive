@@ -28,4 +28,17 @@ public class Car : BaseEntity, ITenant
 
     public ICollection<Reservation> Reservations { get; set; } = new List<Reservation>();
     public ICollection<CarDamage> Damages { get; set; } = new List<CarDamage>();
+
+    /// <summary>
+    /// Limits shared by the EF configuration and the FluentValidation validators.
+    /// </summary>
+    public static class Constraints
+    {
+        public const int LicensePlateMaxLength = 20;
+        public const int VinMaxLength = 40;
+        public const int ColorMaxLength = 50;
+        public const int DailyPricePrecision = 18;
+        public const int DailyPriceScale = 2;
+        public const int MinYear = 1900;
+    }
 }
