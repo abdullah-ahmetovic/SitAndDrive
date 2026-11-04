@@ -8,6 +8,7 @@ import {
   Validators,
   AbstractControl,
   ValidationErrors,
+  AsyncValidatorFn,
 } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
@@ -19,7 +20,9 @@ import { MatStepperModule } from '@angular/material/stepper';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { AuthService } from '../../../services/auth.service';
-import { finalize } from 'rxjs/operators';
+import { HttpErrorResponse } from '@angular/common/http';
+import { of } from 'rxjs';
+import { catchError, finalize, map } from 'rxjs/operators';
 
 @Component({
   selector: 'app-register-page',
@@ -55,10 +58,16 @@ export class RegisterPageComponent {
     private router: Router
   ) {
     this.basicForm = this.fb.group({
-      username: ['', Validators.required],
       firstName: ['', Validators.required],
       lastName: ['', Validators.required],
-      email: ['', [Validators.required, Validators.email]],
+      email: ['', {
+        validators: [Validators.required, Validators.email],
+        asyncValidators: [this.emailAvailableValidator],
+        updateOn: 'blur',
+      }],
+      phoneNumber: ['', Validators.required],
+      dateOfBirth: ['', Validators.required],
+      driverLicenseNumber: ['', Validators.required],
     });
 
     this.securityForm = this.fb.group(
@@ -69,6 +78,12 @@ export class RegisterPageComponent {
       { validators: this.passwordMatchValidator }
     );
   }
+
+  private emailAvailableValidator: AsyncValidatorFn = (control) =>
+    this.auth.isEmailAvailable(control.value).pipe(
+      map((available) => (available ? null : { emailTaken: true })),
+      catchError(() => of(null))
+    );
 
   private passwordMatchValidator(group: AbstractControl): ValidationErrors | null {
     const password = group.get('password')?.value;
@@ -132,11 +147,13 @@ export class RegisterPageComponent {
     this.errorMessage = '';
 
     const request = {
-      username: this.basicForm.value.username,
       firstName: this.basicForm.value.firstName,
       lastName: this.basicForm.value.lastName,
       email: this.basicForm.value.email,
       password: this.securityForm.value.password,
+      phoneNumber: this.basicForm.value.phoneNumber,
+      dateOfBirth: this.basicForm.value.dateOfBirth,
+      driverLicenseNumber: this.basicForm.value.driverLicenseNumber,
     };
 
     this.auth.register(request).pipe(
@@ -150,8 +167,8 @@ export class RegisterPageComponent {
           this.router.navigate(['/auth/login']);
         }, 1500);
       },
-      error: () => {
-        this.errorMessage = 'Greska pri kreiranju racuna. Pokusajte ponovo.';
+      error: (err: HttpErrorResponse) => {
+        this.errorMessage = err.error?.message ?? 'Greska pri kreiranju racuna. Pokusajte ponovo.';
       }
     });
   }
