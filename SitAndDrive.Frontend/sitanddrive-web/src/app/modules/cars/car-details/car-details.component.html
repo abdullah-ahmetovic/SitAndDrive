@@ -1,0 +1,68 @@
+<div class="car-details-container">
+  <a mat-button routerLink="/cars">
+    <mat-icon>arrow_back</mat-icon> Nazad na listu
+  </a>
+
+  @if (loading) {
+    <div class="spinner-wrapper">
+      <mat-spinner diameter="40"></mat-spinner>
+    </div>
+  } @else if (loadError) {
+    <div class="no-data">{{ loadError }}</div>
+  } @else if (car) {
+    <h2>{{ car.manufacturerName }} {{ car.carModelName }}</h2>
+
+    <mat-card class="section">
+      <mat-card-content>
+        <dl class="details-grid">
+          <div><dt>Godina</dt><dd>{{ car.year }}</dd></div>
+          <div><dt>Boja</dt><dd>{{ car.color }}</dd></div>
+          <div><dt>Mjenjac</dt><dd>{{ transmissionLabel }}</dd></div>
+          <div><dt>Snaga</dt><dd>{{ car.powerKw }} kW</dd></div>
+          <div><dt>Potrosnja</dt><dd>{{ car.fuelConsumption }} L/100 km</dd></div>
+          <div><dt>Poslovnica</dt><dd>{{ car.branchName }}</dd></div>
+          <div><dt>Tablica</dt><dd>{{ car.licensePlate }}</dd></div>
+          <div><dt>Cijena/dan</dt><dd>{{ car.pricePerDay | number:'1.2-2' }} KM</dd></div>
+        </dl>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="section">
+      <mat-card-content>
+        <h3>Provjera dostupnosti</h3>
+
+        @if (isActive) {
+          <div class="date-row">
+            <mat-form-field>
+              <mat-label>Datum preuzimanja</mat-label>
+              <input matInput type="date" [min]="today" [(ngModel)]="from" (ngModelChange)="onDatesChange()">
+            </mat-form-field>
+
+            <mat-form-field>
+              <mat-label>Datum povratka</mat-label>
+              <input matInput type="date" [min]="from || today" [(ngModel)]="to" (ngModelChange)="onDatesChange()">
+            </mat-form-field>
+
+            <button mat-raised-button color="primary" [disabled]="checking" (click)="checkAvailability()">
+              Provjeri
+            </button>
+          </div>
+
+          @if (availability) {
+            @if (availability.isAvailable) {
+              <p class="result available">Auto je dostupan za odabrane datume.</p>
+            } @else {
+              <p class="result unavailable">Auto nije dostupan za odabrane datume.</p>
+            }
+          }
+
+          @if (availabilityError) {
+            <p class="result unavailable">{{ availabilityError }}</p>
+          }
+        } @else {
+          <p class="result unavailable">Ovaj auto trenutno nije u ponudi.</p>
+        }
+      </mat-card-content>
+    </mat-card>
+  }
+</div>
