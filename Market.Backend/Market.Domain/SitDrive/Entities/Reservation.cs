@@ -20,6 +20,11 @@ public sealed class Reservation : BaseEntity, ITenant
     public int? ApprovedByEmployeeId { get; set; }
     public Employee? ApprovedByEmployee { get; set; }
 
+    public DateTime? CancelledAtUtc { get; set; }
+
+    /// <summary>Set on cancellation. It records the decision only, the app stores no payment.</summary>
+    public bool? IsAdvanceRefundable { get; set; }
+
     public int CustomerId { get; set; }
     public Customer Customer { get; set; } = default!;
 

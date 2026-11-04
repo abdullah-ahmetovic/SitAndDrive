@@ -66,7 +66,10 @@ public class CancelReservationIntegrationTests
 
         Assert.Equal(HttpStatusCode.NoContent, cancel.StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, cancelAgain.StatusCode);
-        Assert.Equal(ReservationStatus.Cancelled, Assert.Single(mine!.Items, x => x.Id == id).Status);
+        var cancelled = Assert.Single(mine!.Items, x => x.Id == id);
+        Assert.Equal(ReservationStatus.Cancelled, cancelled.Status);
+        Assert.NotNull(cancelled.CancelledAtUtc);
+        Assert.True(cancelled.IsAdvanceRefundable);
         Assert.NotEqual(id, reservedAgain);
 
         await client.PostAsync($"{ReservationsUrl}/{reservedAgain}/cancel", null);

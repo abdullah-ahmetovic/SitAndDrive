@@ -25,17 +25,22 @@ public sealed class CancelReservationCommandHandler : IRequestHandler<CancelRese
         if (reservation.Status != ReservationStatus.Pending && reservation.Status != ReservationStatus.Approved)
             throw new MarketConflictException("Only a pending or approved reservation can be cancelled.");
 
+        var now = _clock.GetUtcNow().UtcDateTime;
+
+        if (now >= reservation.PlannedPickupDate)
+            throw new MarketBusinessRuleException(
+                "reservation.pickup_passed",
+                "A reservation can be cancelled only before pickup.");
+
         var settings = await _db.ApplicationSettings.FirstOrDefaultAsync(x => x.FirmId == reservation.FirmId, ct)
             ?? throw new MarketNotFoundException("Application settings were not found.");
 
-        var deadline = reservation.PlannedPickupDate.AddHours(-settings.CancellationHoursBeforePickup);
+        var refundDeadline = reservation.PlannedPickupDate.AddHours(-settings.CancellationHoursBeforePickup);
 
-        if (_clock.GetUtcNow().UtcDateTime > deadline)
-            throw new MarketBusinessRuleException(
-                "reservation.cancellation_deadline",
-                $"A reservation can be cancelled at most {settings.CancellationHoursBeforePickup} hours before pickup.");
-
+        // A late cancellation is still allowed, but the customer loses the advance.
         reservation.Status = ReservationStatus.Cancelled;
+        reservation.CancelledAtUtc = now;
+        reservation.IsAdvanceRefundable = now <= refundDeadline;
 
         await _db.SaveChangesAsync(ct);
     }

@@ -1053,6 +1053,9 @@ namespace Market.Infrastructure.Migrations
                     b.Property<int?>("ApprovedByEmployeeId")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("CancelledAtUtc")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("CarId")
                         .HasColumnType("int");
 
@@ -1067,6 +1070,9 @@ namespace Market.Infrastructure.Migrations
 
                     b.Property<int>("FirmId")
                         .HasColumnType("int");
+
+                    b.Property<bool?>("IsAdvanceRefundable")
+                        .HasColumnType("bit");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");

@@ -11,9 +11,9 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
 import { ReservationService } from '../../../services/reservation.service';
 import {
-  RESERVATION_STATUS_LABELS,
   ReservationListItem,
-  ReservationStatus
+  ReservationStatus,
+  reservationStatusText
 } from '../../../models/reservation.model';
 
 @Component({
@@ -79,7 +79,6 @@ export class MyReservationsComponent implements OnInit {
     this.loadReservations();
   }
 
-  /** The server decides about the deadline, so a late attempt shows its message. */
   canCancel(reservation: ReservationListItem): boolean {
     return reservation.status === ReservationStatus.Pending || reservation.status === ReservationStatus.Approved;
   }
@@ -132,12 +131,16 @@ export class MyReservationsComponent implements OnInit {
     });
   }
 
-  statusLabel(status: ReservationStatus): string {
-    return RESERVATION_STATUS_LABELS[status];
+  statusText(reservation: ReservationListItem): string {
+    return reservationStatusText(reservation);
   }
 
   cancel(reservation: ReservationListItem): void {
-    if (confirm(`Otkazati rezervaciju za ${reservation.carName}?`)) {
+    const advance = reservation.advanceRefundableIfCancelledNow
+      ? 'Avans ce vam biti vracen.'
+      : 'Rok za povrat je prosao, pa avans nece biti vracen.';
+
+    if (confirm(`Otkazati rezervaciju za ${reservation.carName}?\n\n${advance}`)) {
       this.reservationService.cancel(reservation.id).subscribe({
         next: () => this.loadReservations(),
         error: (err) => alert('Greska: ' + (err.error?.message || err.message))

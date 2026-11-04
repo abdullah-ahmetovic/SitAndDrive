@@ -16,7 +16,7 @@ public class CancelReservationTests
     private const int FirmId = 7;
     private const int ReservationId = 1;
 
-    // Pickup is on 10 June and the settings allow cancelling until 24 hours before it.
+    // Pickup is on 10 June and the advance is returned until 24 hours before it.
     private static readonly DateTime Pickup = new(2030, 6, 10);
 
     private sealed class FakeCurrentUser(int? userId) : IAppCurrentUser
@@ -73,24 +73,36 @@ public class CancelReservationTests
         Assert.Equal(ReservationStatus.Cancelled, (await context.Reservations.SingleAsync()).Status);
     }
 
-    [Fact]
-    public async Task Cancel_ExactlyAtTheDeadline_IsAllowed()
+    [Theory]
+    [InlineData(48, true)]
+    [InlineData(24, true)] // exactly at the deadline
+    [InlineData(23, false)]
+    [InlineData(1, false)]
+    public async Task Cancel_DecidesIfTheAdvanceIsReturned(int hoursBeforePickup, bool expected)
     {
         using var context = GetInMemoryDbContext();
 
-        await Cancel(context, Before(24));
+        await Cancel(context, Before(hoursBeforePickup));
 
-        Assert.Equal(ReservationStatus.Cancelled, (await context.Reservations.SingleAsync()).Status);
+        var reservation = await context.Reservations.SingleAsync();
+        Assert.Equal(ReservationStatus.Cancelled, reservation.Status);
+        Assert.Equal(Before(hoursBeforePickup).UtcDateTime, reservation.CancelledAtUtc);
+        Assert.Equal(expected, reservation.IsAdvanceRefundable);
     }
 
-    [Fact]
-    public async Task Cancel_AfterTheDeadline_ThrowsBusinessRule()
+    [Theory]
+    [InlineData(0)]   // at pickup
+    [InlineData(-5)]  // after pickup
+    public async Task Cancel_FromPickupOnwards_ThrowsBusinessRule(int hoursBeforePickup)
     {
         using var context = GetInMemoryDbContext();
 
-        await Assert.ThrowsAsync<MarketBusinessRuleException>(() => Cancel(context, Before(23)));
+        await Assert.ThrowsAsync<MarketBusinessRuleException>(() => Cancel(context, Before(hoursBeforePickup)));
 
-        Assert.Equal(ReservationStatus.Pending, (await context.Reservations.SingleAsync()).Status);
+        var reservation = await context.Reservations.SingleAsync();
+        Assert.Equal(ReservationStatus.Pending, reservation.Status);
+        Assert.Null(reservation.CancelledAtUtc);
+        Assert.Null(reservation.IsAdvanceRefundable);
     }
 
     [Theory]
@@ -125,13 +137,34 @@ public class CancelReservationTests
         context.People.AddRange(NewPerson(OwnerPersonId), NewPerson(OtherPersonId));
         context.SaveChanges();
 
-        var owner = await new GetMyReservationsQueryHandler(context, new FakeCurrentUser(OwnerPersonId))
+        var clock = new FakeTimeProvider(Before(48));
+        var owner = await new GetMyReservationsQueryHandler(context, new FakeCurrentUser(OwnerPersonId), clock)
             .Handle(new GetMyReservationsQuery(new PageRequest()), CancellationToken.None);
-        var other = await new GetMyReservationsQueryHandler(context, new FakeCurrentUser(OtherPersonId))
+        var other = await new GetMyReservationsQueryHandler(context, new FakeCurrentUser(OtherPersonId), clock)
             .Handle(new GetMyReservationsQuery(new PageRequest()), CancellationToken.None);
 
         Assert.Equal(ReservationId, Assert.Single(owner.Items).Id);
         Assert.Empty(other.Items);
+    }
+
+    [Theory]
+    [InlineData(24, true)]
+    [InlineData(23, false)]
+    public async Task MyReservations_TellsIfCancellingNowReturnsTheAdvance(int hoursBeforePickup, bool expected)
+    {
+        using var context = GetInMemoryDbContext();
+        var car = new Car { Id = 1, LicensePlate = "A", Vin = "B", Color = "C" };
+        car.Manufacturer = new Manufacturer { Name = "VW" };
+        car.CarModel = new CarModel { Name = "Golf" };
+        context.Cars.Add(car);
+        context.People.Add(NewPerson(OwnerPersonId));
+        context.SaveChanges();
+
+        var result = await new GetMyReservationsQueryHandler(
+                context, new FakeCurrentUser(OwnerPersonId), new FakeTimeProvider(Before(hoursBeforePickup)))
+            .Handle(new GetMyReservationsQuery(new PageRequest()), CancellationToken.None);
+
+        Assert.Equal(expected, Assert.Single(result.Items).AdvanceRefundableIfCancelledNow);
     }
 
     private static Person NewPerson(int id) => new()

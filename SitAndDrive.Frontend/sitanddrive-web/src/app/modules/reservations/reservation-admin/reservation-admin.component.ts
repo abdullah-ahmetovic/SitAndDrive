@@ -17,7 +17,8 @@ import {
   RESERVATION_STATUS_LABELS,
   ReservationFilter,
   ReservationListItem,
-  ReservationStatus
+  ReservationStatus,
+  reservationStatusText
 } from '../../../models/reservation.model';
 
 @Component({
@@ -117,8 +118,8 @@ export class ReservationAdminComponent implements OnInit {
     return reservation.status === ReservationStatus.Completed;
   }
 
-  statusLabel(status: ReservationStatus): string {
-    return RESERVATION_STATUS_LABELS[status];
+  statusText(reservation: ReservationListItem): string {
+    return reservationStatusText(reservation);
   }
 
   approve(reservation: ReservationListItem): void {

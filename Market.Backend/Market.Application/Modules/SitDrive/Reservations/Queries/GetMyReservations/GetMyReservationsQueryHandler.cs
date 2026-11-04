@@ -7,15 +7,19 @@ public sealed class GetMyReservationsQueryHandler
 {
     private readonly IAppDbContext _db;
     private readonly IAppCurrentUser _currentUser;
+    private readonly TimeProvider _clock;
 
-    public GetMyReservationsQueryHandler(IAppDbContext db, IAppCurrentUser currentUser)
+    public GetMyReservationsQueryHandler(IAppDbContext db, IAppCurrentUser currentUser, TimeProvider clock)
     {
         _db = db;
         _currentUser = currentUser;
+        _clock = clock;
     }
 
     public async Task<PageResult<ReservationListItemDto>> Handle(GetMyReservationsQuery request, CancellationToken ct)
     {
+        var now = _clock.GetUtcNow().UtcDateTime;
+
         var dtoQuery = _db.Reservations
             .AsNoTracking()
             .Where(x => x.Customer.PersonId == _currentUser.UserId)
@@ -32,7 +36,12 @@ public sealed class GetMyReservationsQueryHandler
                 ReturnDate = x.PlannedPickupDate.AddDays(x.DaysCount),
                 DaysCount = x.DaysCount,
                 Status = x.Status,
-                IsReviewed = x.Review != null
+                IsReviewed = x.Review != null,
+                CancelledAtUtc = x.CancelledAtUtc,
+                IsAdvanceRefundable = x.IsAdvanceRefundable,
+                AdvanceRefundableIfCancelledNow = _db.ApplicationSettings
+                    .Where(s => s.FirmId == x.FirmId)
+                    .Any(s => x.PlannedPickupDate.AddHours(-s.CancellationHoursBeforePickup) >= now)
             });
 
         return await PageResult<ReservationListItemDto>.FromQueryableAsync(dtoQuery, request.Paging, ct);

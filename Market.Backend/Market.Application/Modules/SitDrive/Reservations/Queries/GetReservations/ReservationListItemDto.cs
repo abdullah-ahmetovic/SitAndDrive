@@ -20,4 +20,10 @@ public sealed class ReservationListItemDto
     public ReservationStatus Status { get; init; }
 
     public bool IsReviewed { get; init; }
+
+    public DateTime? CancelledAtUtc { get; init; }
+    public bool? IsAdvanceRefundable { get; init; }
+
+    /// <summary>What the customer would get by cancelling now. Filled for the customer list only.</summary>
+    public bool AdvanceRefundableIfCancelledNow { get; init; }
 }
