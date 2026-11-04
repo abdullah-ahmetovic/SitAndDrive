@@ -5,6 +5,7 @@ using Market.Application.Modules.SitDrive.Cars.Commands.PatchCar;
 using Market.Application.Modules.SitDrive.Cars.Commands.UpdateCar;
 using Market.Application.Modules.SitDrive.Cars.Queries.GetCarById;
 using Market.Application.Modules.SitDrive.Cars.Queries.GetCars;
+using Market.Domain.SitDrive.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -60,7 +61,7 @@ public sealed class CarsController : ControllerBase
         return Ok(dto);
     }
 
-    [AllowAnonymous]
+    [Authorize(Roles = nameof(UserRole.Admin))]
     [HttpPost]
     public async Task<ActionResult<int>> CreateCar([FromBody] CreateCarRequestDto request, CancellationToken ct = default)
     {
@@ -75,7 +76,7 @@ public sealed class CarsController : ControllerBase
         }
     }
 
-    [AllowAnonymous]
+    [Authorize(Roles = nameof(UserRole.Admin))]
     [HttpPut("{id:int}")]
     public async Task<IActionResult> UpdateCar([FromRoute] int id, [FromBody] UpdateCarRequestDto request, CancellationToken ct = default)
     {
@@ -91,7 +92,7 @@ public sealed class CarsController : ControllerBase
         }
     }
 
-    [AllowAnonymous]
+    [Authorize(Roles = nameof(UserRole.Admin))]
     [HttpPatch("{id:int}")]
     public async Task<IActionResult> PatchCar(int id, [FromBody] PatchCarRequestDto request, CancellationToken ct = default)
     {
@@ -107,7 +108,7 @@ public sealed class CarsController : ControllerBase
         }
     }
 
-    [AllowAnonymous]
+    [Authorize(Roles = nameof(UserRole.Admin))]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> DeleteCar([FromRoute] int id, CancellationToken ct = default)
     {

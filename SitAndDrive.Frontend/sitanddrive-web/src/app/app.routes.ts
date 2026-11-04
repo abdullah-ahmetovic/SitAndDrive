@@ -1,5 +1,4 @@
 import { Routes } from '@angular/router';
-import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
   {
@@ -13,7 +12,6 @@ export const routes: Routes = [
   },
   {
     path: 'cars',
-    canActivate: [authGuard],
     loadChildren: () => import('./modules/cars/cars.module').then((m) => m.CarsModule),
   },
   { path: '**', redirectTo: '' },
