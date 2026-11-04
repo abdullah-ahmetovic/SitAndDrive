@@ -27,8 +27,17 @@ export class ReservationService {
     return this.http.get<PageResult<ReservationListItem>>(this.baseUrl, { params });
   }
 
+  getMyReservations(page: number, pageSize: number): Observable<PageResult<ReservationListItem>> {
+    const params = new HttpParams().set('page', page).set('pageSize', pageSize);
+    return this.http.get<PageResult<ReservationListItem>>(`${this.baseUrl}/mine`, { params });
+  }
+
   createReservation(request: CreateReservationRequest): Observable<number> {
     return this.http.post<number>(this.baseUrl, request);
+  }
+
+  cancel(id: number): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/${id}/cancel`, null);
   }
 
   approve(id: number): Observable<void> {
