@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Market.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class AddCancellationRefund : Migration
+    public partial class AddLateCancellation : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -18,10 +18,11 @@ namespace Market.Infrastructure.Migrations
                 nullable: true);
 
             migrationBuilder.AddColumn<bool>(
-                name: "IsAdvanceRefundable",
+                name: "IsLateCancellation",
                 table: "Reservations",
                 type: "bit",
-                nullable: true);
+                nullable: false,
+                defaultValue: false);
         }
 
         /// <inheritdoc />
@@ -32,7 +33,7 @@ namespace Market.Infrastructure.Migrations
                 table: "Reservations");
 
             migrationBuilder.DropColumn(
-                name: "IsAdvanceRefundable",
+                name: "IsLateCancellation",
                 table: "Reservations");
         }
     }

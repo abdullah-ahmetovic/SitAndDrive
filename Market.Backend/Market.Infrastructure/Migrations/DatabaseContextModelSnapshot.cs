@@ -1071,10 +1071,10 @@ namespace Market.Infrastructure.Migrations
                     b.Property<int>("FirmId")
                         .HasColumnType("int");
 
-                    b.Property<bool?>("IsAdvanceRefundable")
+                    b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<bool>("IsDeleted")
+                    b.Property<bool>("IsLateCancellation")
                         .HasColumnType("bit");
 
                     b.Property<DateTime?>("ModifiedAtUtc")

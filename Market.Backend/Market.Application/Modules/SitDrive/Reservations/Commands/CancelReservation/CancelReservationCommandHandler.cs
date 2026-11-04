@@ -35,12 +35,12 @@ public sealed class CancelReservationCommandHandler : IRequestHandler<CancelRese
         var settings = await _db.ApplicationSettings.FirstOrDefaultAsync(x => x.FirmId == reservation.FirmId, ct)
             ?? throw new MarketNotFoundException("Application settings were not found.");
 
-        var refundDeadline = reservation.PlannedPickupDate.AddHours(-settings.CancellationHoursBeforePickup);
+        var lateFrom = reservation.PlannedPickupDate.AddHours(-settings.CancellationHoursBeforePickup);
 
-        // A late cancellation is still allowed, but the customer loses the advance.
+        // A late cancellation is still allowed, the admin only sees that it was late.
         reservation.Status = ReservationStatus.Cancelled;
         reservation.CancelledAtUtc = now;
-        reservation.IsAdvanceRefundable = now <= refundDeadline;
+        reservation.IsLateCancellation = now > lateFrom;
 
         await _db.SaveChangesAsync(ct);
     }

@@ -17,8 +17,7 @@ import {
   RESERVATION_STATUS_LABELS,
   ReservationFilter,
   ReservationListItem,
-  ReservationStatus,
-  reservationStatusText
+  ReservationStatus
 } from '../../../models/reservation.model';
 
 @Component({
@@ -119,7 +118,8 @@ export class ReservationAdminComponent implements OnInit {
   }
 
   statusText(reservation: ReservationListItem): string {
-    return reservationStatusText(reservation);
+    const label = RESERVATION_STATUS_LABELS[reservation.status];
+    return reservation.isLateCancellation ? `${label} (kasno)` : label;
   }
 
   approve(reservation: ReservationListItem): void {

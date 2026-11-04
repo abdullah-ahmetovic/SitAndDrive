@@ -33,19 +33,7 @@ export interface ReservationListItem {
   status: ReservationStatus;
   isReviewed: boolean;
   cancelledAtUtc: string | null;
-  isAdvanceRefundable: boolean | null;
-  advanceRefundableIfCancelledNow: boolean;
-}
-
-/** Status label, with the advance decision for a cancelled reservation. */
-export function reservationStatusText(reservation: ReservationListItem): string {
-  const label = RESERVATION_STATUS_LABELS[reservation.status];
-
-  if (reservation.isAdvanceRefundable === null) {
-    return label;
-  }
-
-  return `${label}, avans se ${reservation.isAdvanceRefundable ? 'vraca' : 'ne vraca'}`;
+  isLateCancellation: boolean;
 }
 
 export interface CreateReviewRequest {

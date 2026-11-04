@@ -22,8 +22,5 @@ public sealed class ReservationListItemDto
     public bool IsReviewed { get; init; }
 
     public DateTime? CancelledAtUtc { get; init; }
-    public bool? IsAdvanceRefundable { get; init; }
-
-    /// <summary>What the customer would get by cancelling now. Filled for the customer list only.</summary>
-    public bool AdvanceRefundableIfCancelledNow { get; init; }
+    public bool IsLateCancellation { get; init; }
 }

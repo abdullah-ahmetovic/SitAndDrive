@@ -11,9 +11,9 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
 import { ReservationService } from '../../../services/reservation.service';
 import {
+  RESERVATION_STATUS_LABELS,
   ReservationListItem,
-  ReservationStatus,
-  reservationStatusText
+  ReservationStatus
 } from '../../../models/reservation.model';
 
 @Component({
@@ -131,16 +131,12 @@ export class MyReservationsComponent implements OnInit {
     });
   }
 
-  statusText(reservation: ReservationListItem): string {
-    return reservationStatusText(reservation);
+  statusLabel(status: ReservationStatus): string {
+    return RESERVATION_STATUS_LABELS[status];
   }
 
   cancel(reservation: ReservationListItem): void {
-    const advance = reservation.advanceRefundableIfCancelledNow
-      ? 'Avans ce vam biti vracen.'
-      : 'Rok za povrat je prosao, pa avans nece biti vracen.';
-
-    if (confirm(`Otkazati rezervaciju za ${reservation.carName}?\n\n${advance}`)) {
+    if (confirm(`Otkazati rezervaciju za ${reservation.carName}?`)) {
       this.reservationService.cancel(reservation.id).subscribe({
         next: () => this.loadReservations(),
         error: (err) => alert('Greska: ' + (err.error?.message || err.message))

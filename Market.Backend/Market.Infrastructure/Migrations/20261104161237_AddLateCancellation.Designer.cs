@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Market.Infrastructure.Migrations
 {
     [DbContext(typeof(DatabaseContext))]
-    [Migration("20261104154914_AddCancellationRefund")]
-    partial class AddCancellationRefund
+    [Migration("20261104161237_AddLateCancellation")]
+    partial class AddLateCancellation
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -1074,10 +1074,10 @@ namespace Market.Infrastructure.Migrations
                     b.Property<int>("FirmId")
                         .HasColumnType("int");
 
-                    b.Property<bool?>("IsAdvanceRefundable")
+                    b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<bool>("IsDeleted")
+                    b.Property<bool>("IsLateCancellation")
                         .HasColumnType("bit");
 
                     b.Property<DateTime?>("ModifiedAtUtc")

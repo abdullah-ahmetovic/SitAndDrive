@@ -49,7 +49,7 @@ public sealed class GetReservationsQueryHandler
                 Status = x.Status,
                 IsReviewed = x.Review != null,
                 CancelledAtUtc = x.CancelledAtUtc,
-                IsAdvanceRefundable = x.IsAdvanceRefundable
+                IsLateCancellation = x.IsLateCancellation
             });
 
         return await PageResult<ReservationListItemDto>.FromQueryableAsync(dtoQuery, request.Paging, ct);
