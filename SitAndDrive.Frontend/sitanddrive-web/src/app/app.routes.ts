@@ -20,5 +20,10 @@ export const routes: Routes = [
     canActivate: [adminGuard],
     loadChildren: () => import('./modules/settings/settings.module').then((m) => m.SettingsModule),
   },
+  {
+    path: 'reservations',
+    canActivate: [adminGuard],
+    loadChildren: () => import('./modules/reservations/reservations.module').then((m) => m.ReservationsModule),
+  },
   { path: '**', redirectTo: '' },
 ];

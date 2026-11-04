@@ -75,7 +75,7 @@ public class CreateReservationTests
         Assert.Equal(new DateTime(2030, 6, 10), reservation.PlannedPickupDate);
         Assert.Equal(5, reservation.DaysCount);
         Assert.Equal(Now.UtcDateTime, reservation.ReservationDate);
-        Assert.False(reservation.IsApproved);
+        Assert.Equal(ReservationStatus.Pending, reservation.Status);
     }
 
     [Theory]

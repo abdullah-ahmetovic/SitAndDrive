@@ -1,4 +1,5 @@
 ﻿using Market.Domain.Common;
+using Market.Domain.SitDrive.Enums;
 
 namespace Market.Domain.SitDrive.Entities;
 
@@ -14,7 +15,7 @@ public sealed class Reservation : BaseEntity, ITenant
 
     public int DaysCount { get; set; }
 
-    public bool IsApproved { get; set; }
+    public ReservationStatus Status { get; set; } = ReservationStatus.Pending;
     public DateTime? ApprovedAtUtc { get; set; }
     public int? ApprovedByEmployeeId { get; set; }
     public Employee? ApprovedByEmployee { get; set; }

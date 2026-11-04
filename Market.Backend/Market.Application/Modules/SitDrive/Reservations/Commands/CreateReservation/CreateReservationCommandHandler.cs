@@ -1,5 +1,6 @@
 using Market.Application.Modules.SitDrive.Cars.Queries;
 using Market.Domain.SitDrive.Entities;
+using Market.Domain.SitDrive.Enums;
 
 namespace Market.Application.Modules.SitDrive.Reservations.Commands.CreateReservation;
 
@@ -52,7 +53,7 @@ public sealed class CreateReservationCommandHandler : IRequestHandler<CreateRese
             ReservationDate = _clock.GetUtcNow().UtcDateTime,
             PlannedPickupDate = pickup,
             DaysCount = days,
-            IsApproved = false // the admin approves it in the next flow step
+            Status = ReservationStatus.Pending
         };
 
         _db.Reservations.Add(reservation);
