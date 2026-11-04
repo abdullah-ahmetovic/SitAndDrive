@@ -32,8 +32,8 @@ public sealed class CloseReservationCommandHandler : IRequestHandler<CloseReserv
                 "reservation.return_before_pickup",
                 "Return date cannot be before the pickup date.");
 
-        // A car returned on the pickup day still counts as one rental day.
-        var daysUsed = Math.Max(1, (returned - pickup).Days);
+        // An early return still pays for all booked days, and a late return adds the extra days.
+        var daysUsed = Math.Max(reservation.DaysCount, (returned - pickup).Days);
         var basePrice = daysUsed * reservation.Car.DailyPrice;
 
         if (request.Data.Discount > basePrice)
