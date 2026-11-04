@@ -7,6 +7,7 @@ public interface IAppDbContext
 {
     DbSet<Company> Companies { get; }
     DbSet<ApplicationSettings> ApplicationSettings { get; }
+    DbSet<Country> Countries { get; }
     DbSet<Branch> Branches { get; }
     DbSet<Person> People { get; }
     DbSet<Employee> Employees { get; }
