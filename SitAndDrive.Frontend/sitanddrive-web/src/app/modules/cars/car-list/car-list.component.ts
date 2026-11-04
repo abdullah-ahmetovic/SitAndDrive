@@ -19,7 +19,8 @@ import {
   CarFilter,
   LookupItem,
   CarModelLookup,
-  CarTransmission
+  CarTransmission,
+  EntityStatus
 } from '../../../models/car.model';
 
 @Component({
@@ -53,7 +54,10 @@ export class CarListComponent implements OnInit {
   manufacturers: LookupItem[] = [];
   carModels: CarModelLookup[] = [];
 
-  filter: CarFilter = {};
+  filter: CarFilter = { status: EntityStatus.Active };
+  errorMessage = '';
+  today = new Date().toISOString().slice(0, 10);
+  readonly EntityStatus = EntityStatus;
 
   constructor(
     public auth: AuthService,
@@ -75,13 +79,17 @@ export class CarListComponent implements OnInit {
 
   loadCars(): void {
     this.loading = true;
+    this.errorMessage = '';
     this.carService.getCars(this.page, this.pageSize, this.filter).subscribe({
       next: (result) => {
         this.cars = result.items;
         this.totalItems = result.totalItems;
         this.loading = false;
       },
-      error: () => {
+      error: (err) => {
+        this.cars = [];
+        this.totalItems = 0;
+        this.errorMessage = err.error?.message || 'Greska pri ucitavanju automobila.';
         this.loading = false;
       }
     });
@@ -103,16 +111,27 @@ export class CarListComponent implements OnInit {
     this.applyFilter();
   }
 
+  /** The availability filter needs both dates, so wait for the second one. */
+  onDatesChange(): void {
+    if (!!this.filter.availableFrom === !!this.filter.availableTo) {
+      this.applyFilter();
+    }
+  }
+
   applyFilter(): void {
     this.page = 1;
     this.loadCars();
   }
 
   resetFilter(): void {
-    this.filter = {};
+    this.filter = { status: EntityStatus.Active };
     this.page = 1;
     this.lookupService.getCarModels().subscribe(data => this.carModels = data);
     this.loadCars();
+  }
+
+  openDetails(id: number): void {
+    this.router.navigate(['/cars', id]);
   }
 
   addCar(): void {

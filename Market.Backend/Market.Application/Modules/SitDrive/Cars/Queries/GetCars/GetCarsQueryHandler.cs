@@ -46,6 +46,12 @@ public sealed class GetCarsQueryHandler : IRequestHandler<GetCarsQuery, PageResu
         if (request.PriceTo.HasValue)
             query = query.Where(x => x.DailyPrice <= request.PriceTo.Value);
 
+        if (request.Status.HasValue)
+            query = query.Where(x => x.Status == request.Status.Value);
+
+        if (request.AvailableFrom.HasValue && request.AvailableTo.HasValue)
+            query = query.AvailableBetween(request.AvailableFrom.Value, request.AvailableTo.Value);
+
         // Project to DTO (after filters)
         var dtoQuery = query
             .OrderByDescending(x => x.Id)

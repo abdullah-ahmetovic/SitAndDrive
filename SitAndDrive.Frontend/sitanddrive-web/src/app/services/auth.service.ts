@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { Observable, delay, finalize, of, shareReplay, tap } from 'rxjs';
+import { Observable, finalize, shareReplay, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 export interface LoginRequest {
@@ -27,11 +27,13 @@ export interface RefreshResponse {
 }
 
 export interface RegisterRequest {
-  username: string;
   firstName: string;
   lastName: string;
   email: string;
   password: string;
+  phoneNumber: string;
+  dateOfBirth: string;
+  driverLicenseNumber: string;
 }
 
 const TOKEN_KEY = 'sitdrive.token';
@@ -108,10 +110,13 @@ export class AuthService {
     return !!this.getToken();
   }
 
-  /** Simulated registration - replace with real API call later */
-  register(request: RegisterRequest): Observable<boolean> {
-    // TODO: Replace with this.http.post(`${environment.apiUrl}/api/sitdrive/auth/register`, request)
-    return of(true).pipe(delay(800));
+  register(request: RegisterRequest): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/register`, request);
+  }
+
+  isEmailAvailable(email: string): Observable<boolean> {
+    const params = new HttpParams().set('email', email);
+    return this.http.get<boolean>(`${this.baseUrl}/email-available`, { params });
   }
 
   private storeTokens(tokens: RefreshResponse): void {
