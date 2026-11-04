@@ -19,9 +19,11 @@
         <button mat-icon-button>
           <mat-icon>notifications_none</mat-icon>
         </button>
-        <button mat-icon-button>
-          <mat-icon>settings</mat-icon>
-        </button>
+        @if (auth.isAdmin()) {
+          <a mat-icon-button routerLink="/settings" matTooltip="Postavke">
+            <mat-icon>settings</mat-icon>
+          </a>
+        }
         <div class="avatar-wrapper" (click)="logout()">
           <mat-icon>person</mat-icon>
         </div>

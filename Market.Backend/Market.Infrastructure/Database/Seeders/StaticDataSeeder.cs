@@ -80,6 +80,18 @@ public partial class StaticDataSeeder
 
         modelBuilder.Entity<Company>().HasData(company);
         modelBuilder.Entity<Branch>().HasData(branch);
+        modelBuilder.Entity<ApplicationSettings>().HasData(new ApplicationSettings
+        {
+            Id = 7001,
+            FirmId = firmId,
+            CompanyId = companyId,
+            MinRentalDays = 1,
+            MaxRentalDays = 30,
+            CancellationHoursBeforePickup = 24,
+            CreatedAtUtc = DateTime,
+            ModifiedAtUtc = null,
+            IsDeleted = false
+        });
 
         // Manufacturers
         modelBuilder.Entity<Manufacturer>().HasData(
