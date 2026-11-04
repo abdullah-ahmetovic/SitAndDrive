@@ -104,4 +104,14 @@ export interface CarFilter {
   yearTo?: number | null;
   priceFrom?: number | null;
   priceTo?: number | null;
+  status?: EntityStatus | null;
+  availableFrom?: string | null;
+  availableTo?: string | null;
+}
+
+export interface CarAvailability {
+  carId: number;
+  from: string;
+  to: string;
+  isAvailable: boolean;
 }

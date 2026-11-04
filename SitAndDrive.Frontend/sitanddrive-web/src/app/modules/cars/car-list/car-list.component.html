@@ -60,6 +60,25 @@
           <input matInput type="number" [(ngModel)]="filter.priceTo" (change)="applyFilter()">
         </mat-form-field>
 
+        <mat-form-field>
+          <mat-label>Status</mat-label>
+          <mat-select [(ngModel)]="filter.status" (selectionChange)="applyFilter()">
+            <mat-option [value]="null">-- Svi --</mat-option>
+            <mat-option [value]="EntityStatus.Active">Aktivan</mat-option>
+            <mat-option [value]="EntityStatus.Inactive">Neaktivan</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Slobodan od</mat-label>
+          <input matInput type="date" [min]="today" [(ngModel)]="filter.availableFrom" (change)="onDatesChange()">
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Slobodan do</mat-label>
+          <input matInput type="date" [min]="filter.availableFrom || today" [(ngModel)]="filter.availableTo" (change)="onDatesChange()">
+        </mat-form-field>
+
         <button mat-button (click)="resetFilter()">
           <mat-icon>clear</mat-icon> Resetuj
         </button>
@@ -120,6 +139,9 @@
       <ng-container matColumnDef="actions">
         <th mat-header-cell *matHeaderCellDef>Akcije</th>
         <td mat-cell *matCellDef="let car">
+          <button mat-icon-button (click)="openDetails(car.id)" title="Detalji">
+            <mat-icon>visibility</mat-icon>
+          </button>
           <button mat-icon-button color="primary" (click)="editCar(car.id)" title="Uredi">
             <mat-icon>edit</mat-icon>
           </button>
@@ -133,7 +155,9 @@
       <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
     </table>
 
-    @if (!loading && cars.length === 0) {
+    @if (errorMessage) {
+      <div class="no-data">{{ errorMessage }}</div>
+    } @else if (!loading && cars.length === 0) {
       <div class="no-data">Nema automobila za prikaz.</div>
     }
   </div>
