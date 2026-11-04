@@ -26,6 +26,15 @@ public sealed class CreateReservationCommandHandler : IRequestHandler<CreateRese
 
         var pickup = request.PickupDate.Date;
         var returnDate = request.ReturnDate.Date;
+        var days = (returnDate - pickup).Days;
+
+        var settings = await _db.ApplicationSettings.FirstOrDefaultAsync(x => x.FirmId == car.FirmId, ct)
+            ?? throw new MarketNotFoundException("Application settings were not found.");
+
+        if (days < settings.MinRentalDays || days > settings.MaxRentalDays)
+            throw new MarketBusinessRuleException(
+                "reservation.rental_length",
+                $"Rental must last between {settings.MinRentalDays} and {settings.MaxRentalDays} days.");
 
         var isAvailable = await _db.Cars
             .Where(x => x.Id == car.Id)
@@ -42,7 +51,7 @@ public sealed class CreateReservationCommandHandler : IRequestHandler<CreateRese
             CustomerId = customer.Id,
             ReservationDate = _clock.GetUtcNow().UtcDateTime,
             PlannedPickupDate = pickup,
-            DaysCount = (returnDate - pickup).Days,
+            DaysCount = days,
             IsApproved = false // the admin approves it in the next flow step
         };
 

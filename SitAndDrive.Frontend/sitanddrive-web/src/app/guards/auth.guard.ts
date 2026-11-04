@@ -13,3 +13,15 @@ export const authGuard: CanActivateFn = () => {
   router.navigate(['/auth/login']);
   return false;
 };
+
+export const adminGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+
+  if (auth.isAdmin()) {
+    return true;
+  }
+
+  router.navigate([auth.isLoggedIn() ? '/cars' : '/auth/login']);
+  return false;
+};

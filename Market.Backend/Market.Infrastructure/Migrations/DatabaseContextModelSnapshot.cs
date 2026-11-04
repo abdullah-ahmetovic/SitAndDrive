@@ -69,6 +69,59 @@ namespace Market.Infrastructure.Migrations
                     b.ToTable("RefreshTokens", (string)null);
                 });
 
+            modelBuilder.Entity("Market.Domain.SitDrive.Entities.ApplicationSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CancellationHoursBeforePickup")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("FirmId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("MaxRentalDays")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MinRentalDays")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ModifiedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompanyId")
+                        .IsUnique();
+
+                    b.ToTable("ApplicationSettings", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 7001,
+                            CancellationHoursBeforePickup = 24,
+                            CompanyId = 1001,
+                            CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            FirmId = 1001,
+                            IsDeleted = false,
+                            MaxRentalDays = 30,
+                            MinRentalDays = 1
+                        });
+                });
+
             modelBuilder.Entity("Market.Domain.SitDrive.Entities.Branch", b =>
                 {
                     b.Property<int>("Id")
@@ -1105,6 +1158,17 @@ namespace Market.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Person");
+                });
+
+            modelBuilder.Entity("Market.Domain.SitDrive.Entities.ApplicationSettings", b =>
+                {
+                    b.HasOne("Market.Domain.SitDrive.Entities.Company", "Company")
+                        .WithOne()
+                        .HasForeignKey("Market.Domain.SitDrive.Entities.ApplicationSettings", "CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Company");
                 });
 
             modelBuilder.Entity("Market.Domain.SitDrive.Entities.Branch", b =>

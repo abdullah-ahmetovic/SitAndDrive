@@ -37,6 +37,7 @@ public class CreateReservationTests
 
         context.Customers.Add(new Customer { Id = CustomerId, PersonId = PersonId, FirmId = FirmId, DriverLicenseNumber = "DL-1" });
         context.Cars.AddRange(NewCar(CarId, EntityStatus.Active), NewCar(InactiveCarId, EntityStatus.Inactive));
+        context.ApplicationSettings.Add(new ApplicationSettings { FirmId = FirmId, MinRentalDays = 2, MaxRentalDays = 10 });
         context.SaveChanges();
 
         return context;
@@ -75,6 +76,30 @@ public class CreateReservationTests
         Assert.Equal(5, reservation.DaysCount);
         Assert.Equal(Now.UtcDateTime, reservation.ReservationDate);
         Assert.False(reservation.IsApproved);
+    }
+
+    [Theory]
+    [InlineData(10, 11)] // one day, below the minimum of two
+    [InlineData(10, 21)] // eleven days, above the maximum of ten
+    public async Task Handle_LengthOutsideSettings_ThrowsBusinessRule(int fromDay, int toDay)
+    {
+        using var context = GetInMemoryDbContext();
+
+        await Assert.ThrowsAsync<MarketBusinessRuleException>(() => Create(context, CarId, fromDay, toDay));
+
+        Assert.Equal(0, await context.Reservations.CountAsync());
+    }
+
+    [Theory]
+    [InlineData(10, 12)] // exactly the minimum
+    [InlineData(10, 20)] // exactly the maximum
+    public async Task Handle_LengthAtSettingsLimit_IsAllowed(int fromDay, int toDay)
+    {
+        using var context = GetInMemoryDbContext();
+
+        await Create(context, CarId, fromDay, toDay);
+
+        Assert.Equal(1, await context.Reservations.CountAsync());
     }
 
     [Fact]
