@@ -1,21 +1,44 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Market.Shared.Dtos;
 
 namespace Market.Tests.CarTests.IntegrationTests;
 
 // Runs the whole API on the in-memory database, including the seeded branch, manufacturer and model.
-public class CarValidationIntegrationTests : IClassFixture<CarValidationIntegrationTests.ApiFactory>
+public class CarValidationIntegrationTests : IClassFixture<CarValidationIntegrationTests.ApiFactory>, IAsyncLifetime
 {
     private const string CarsUrl = "api/sitdrive/cars";
     private const int SeededCarId = 5001;
 
     private readonly HttpClient _client;
 
+    private readonly ApiFactory _factory;
+
     public CarValidationIntegrationTests(ApiFactory factory)
     {
+        _factory = factory;
         _client = factory.CreateClient();
     }
+
+    public async Task InitializeAsync()
+    {
+        var token = await LoginAsync(_client, "admin@sitdrive.ba", "Admin123!");
+        _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+    }
+
+    public Task DisposeAsync() => Task.CompletedTask;
+
+    private static async Task<string> LoginAsync(HttpClient client, string email, string password)
+    {
+        var response = await client.PostAsJsonAsync("api/auth/login", new { email, password });
+        response.EnsureSuccessStatusCode();
+
+        var body = await response.Content.ReadFromJsonAsync<LoginResponse>();
+        return body!.AccessToken;
+    }
+
+    private sealed record LoginResponse(string AccessToken);
 
     public sealed class ApiFactory : WebApplicationFactory<Program>
     {
@@ -41,6 +64,38 @@ public class CarValidationIntegrationTests : IClassFixture<CarValidationIntegrat
         dailyPrice,
         status = 0
     };
+
+    [Fact]
+    public async Task Post_WithoutToken_ReturnsUnauthorized()
+    {
+        var anonymous = _factory.CreateClient();
+
+        var response = await anonymous.PostAsJsonAsync(CarsUrl, CreateBody("X-ANON-1", "VIN-ANON-1"));
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Post_AsCustomer_ReturnsForbidden()
+    {
+        var customer = _factory.CreateClient();
+        var token = await LoginAsync(customer, "customer@sitdrive.ba", "Customer123!");
+        customer.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+        var response = await customer.PostAsJsonAsync(CarsUrl, CreateBody("X-CUST-1", "VIN-CUST-1"));
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Get_WithoutToken_ReturnsOk()
+    {
+        var anonymous = _factory.CreateClient();
+
+        var response = await anonymous.GetAsync($"{CarsUrl}?page=1&pageSize=1");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
 
     [Fact]
     public async Task Post_InvalidCar_ReturnsBadRequestWithValidationError()

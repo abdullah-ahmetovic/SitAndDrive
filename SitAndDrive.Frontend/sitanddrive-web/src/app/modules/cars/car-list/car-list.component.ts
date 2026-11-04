@@ -11,6 +11,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatInputModule } from '@angular/material/input';
 import { MatCardModule } from '@angular/material/card';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AuthService } from '../../../services/auth.service';
 import { CarService } from '../../../services/car.service';
 import { LookupService } from '../../../services/lookup.service';
 import {
@@ -55,6 +56,7 @@ export class CarListComponent implements OnInit {
   filter: CarFilter = {};
 
   constructor(
+    public auth: AuthService,
     private carService: CarService,
     private lookupService: LookupService,
     private router: Router
