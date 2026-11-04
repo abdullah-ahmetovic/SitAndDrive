@@ -3,8 +3,10 @@ using Market.Application.Modules.SitDrive.Cars.Commands.CreateCar;
 using Market.Application.Modules.SitDrive.Cars.Commands.DeleteCar;
 using Market.Application.Modules.SitDrive.Cars.Commands.PatchCar;
 using Market.Application.Modules.SitDrive.Cars.Commands.UpdateCar;
+using Market.Application.Modules.SitDrive.Cars.Queries.GetCarAvailability;
 using Market.Application.Modules.SitDrive.Cars.Queries.GetCarById;
 using Market.Application.Modules.SitDrive.Cars.Queries.GetCars;
+using Market.Domain.SitDrive.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -30,6 +32,9 @@ public sealed class CarsController : ControllerBase
         [FromQuery] int? yearTo = null,
         [FromQuery] decimal? priceFrom = null,
         [FromQuery] decimal? priceTo = null,
+        [FromQuery] EntityStatus? status = null,
+        [FromQuery] DateTime? availableFrom = null,
+        [FromQuery] DateTime? availableTo = null,
         CancellationToken ct = default)
     {
         var query = new GetCarsQuery(
@@ -44,7 +49,10 @@ public sealed class CarsController : ControllerBase
             YearFrom: yearFrom,
             YearTo: yearTo,
             PriceFrom: priceFrom,
-            PriceTo: priceTo
+            PriceTo: priceTo,
+            Status: status,
+            AvailableFrom: availableFrom,
+            AvailableTo: availableTo
         );
 
         var result = await _mediator.Send(query, ct);
@@ -56,6 +64,19 @@ public sealed class CarsController : ControllerBase
     public async Task<ActionResult<CarDetailsDto>> GetCarById([FromRoute] int id, CancellationToken ct = default)
     {
         var dto = await _mediator.Send(new GetCarByIdQuery(id), ct);
+        if (dto is null) return NotFound();
+        return Ok(dto);
+    }
+
+    [AllowAnonymous]
+    [HttpGet("{id:int}/availability")]
+    public async Task<ActionResult<CarAvailabilityDto>> GetCarAvailability(
+        [FromRoute] int id,
+        [FromQuery] DateTime from,
+        [FromQuery] DateTime to,
+        CancellationToken ct = default)
+    {
+        var dto = await _mediator.Send(new GetCarAvailabilityQuery(id, from, to), ct);
         if (dto is null) return NotFound();
         return Ok(dto);
     }
