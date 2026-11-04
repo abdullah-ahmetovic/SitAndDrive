@@ -3,6 +3,7 @@ using Market.Application.Modules.SitDrive.Reservations.Commands.ApproveReservati
 using Market.Application.Modules.SitDrive.Reservations.Commands.CancelReservation;
 using Market.Application.Modules.SitDrive.Reservations.Commands.CloseReservation;
 using Market.Application.Modules.SitDrive.Reservations.Commands.CreateReservation;
+using Market.Application.Modules.SitDrive.Reservations.Commands.CreateReview;
 using Market.Application.Modules.SitDrive.Reservations.Commands.RejectReservation;
 using Market.Application.Modules.SitDrive.Reservations.Queries.GetInvoice;
 using Market.Application.Modules.SitDrive.Reservations.Queries.GetMyReservations;
@@ -88,6 +89,17 @@ public sealed class ReservationsController : ControllerBase
     {
         await _mediator.Send(new CancelReservationCommand(id), ct);
         return NoContent();
+    }
+
+    [Authorize(Roles = nameof(UserRole.Customer))]
+    [HttpPost("{id:int}/review")]
+    public async Task<ActionResult<int>> CreateReview(
+        [FromRoute] int id,
+        [FromBody] CreateReviewRequestDto request,
+        CancellationToken ct = default)
+    {
+        var reviewId = await _mediator.Send(new CreateReviewCommand(id, request), ct);
+        return StatusCode(StatusCodes.Status201Created, reviewId);
     }
 
     [Authorize(Roles = nameof(UserRole.Admin))]

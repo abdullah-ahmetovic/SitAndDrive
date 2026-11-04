@@ -29,4 +29,7 @@ public sealed class CarDetailsDto
     public decimal PricePerDay { get; init; }
 
     public EntityStatus Status { get; init; }
+
+    public double? AverageRating { get; init; }
+    public int ReviewCount { get; init; }
 }

@@ -22,6 +22,8 @@ export interface CarListItem {
   carModelName: string;
   branchId: number;
   branchName: string;
+  averageRating: number | null;
+  reviewCount: number;
 }
 
 export interface CarDetails {
@@ -42,6 +44,8 @@ export interface CarDetails {
   fuelConsumption: number;
   pricePerDay: number;
   status: EntityStatus;
+  averageRating: number | null;
+  reviewCount: number;
 }
 
 export interface CreateCarRequest {

@@ -1,6 +1,35 @@
 <div class="my-reservations-container">
   <h2>Moje rezervacije</h2>
 
+  @if (reviewing) {
+    <mat-card class="review-card">
+      <mat-card-content>
+        <h3>Ocjena za {{ reviewing.carName }}</h3>
+        <div class="review-row">
+          <mat-form-field>
+            <mat-label>Ocjena</mat-label>
+            <mat-select [(ngModel)]="rating">
+              @for (value of ratings; track value) {
+                <mat-option [value]="value">{{ value }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field class="comment">
+            <mat-label>Komentar</mat-label>
+            <input matInput maxlength="500" [(ngModel)]="comment">
+          </mat-form-field>
+
+          <button mat-raised-button color="primary" [disabled]="saving" (click)="saveReview()">Sacuvaj</button>
+          <button mat-button (click)="cancelReview()">Odustani</button>
+        </div>
+        @if (reviewError) {
+          <p class="error">{{ reviewError }}</p>
+        }
+      </mat-card-content>
+    </mat-card>
+  }
+
   @if (loading) {
     <div class="spinner-wrapper">
       <mat-spinner diameter="40"></mat-spinner>
@@ -42,6 +71,9 @@
           }
           @if (hasInvoice(r)) {
             <button mat-button color="primary" (click)="downloadInvoice(r)">Racun PDF</button>
+          }
+          @if (canReview(r)) {
+            <button mat-button color="primary" (click)="startReview(r)">Ocijeni</button>
           }
         </td>
       </ng-container>

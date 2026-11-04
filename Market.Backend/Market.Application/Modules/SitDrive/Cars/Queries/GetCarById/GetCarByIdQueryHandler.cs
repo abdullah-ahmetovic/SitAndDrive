@@ -46,7 +46,10 @@ public sealed class GetCarByIdQueryHandler : IRequestHandler<GetCarByIdQuery, Ca
                 FuelConsumption = x.FuelConsumption,
 
                 PricePerDay = x.DailyPrice,
-                Status = x.Status
+                Status = x.Status,
+
+                AverageRating = x.Reservations.Where(r => r.Review != null).Average(r => (double?)r.Review!.Rating),
+                ReviewCount = x.Reservations.Count(r => r.Review != null)
             })
             .FirstOrDefaultAsync(ct);
     }

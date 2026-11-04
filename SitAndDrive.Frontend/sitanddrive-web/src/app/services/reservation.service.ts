@@ -6,6 +6,7 @@ import { PageResult } from '../models/car.model';
 import {
   CloseReservationRequest,
   CreateReservationRequest,
+  CreateReviewRequest,
   Invoice,
   ReservationFilter,
   ReservationListItem
@@ -40,6 +41,10 @@ export class ReservationService {
 
   cancel(id: number): Observable<void> {
     return this.http.post<void>(`${this.baseUrl}/${id}/cancel`, null);
+  }
+
+  createReview(id: number, request: CreateReviewRequest): Observable<number> {
+    return this.http.post<number>(`${this.baseUrl}/${id}/review`, request);
   }
 
   approve(id: number): Observable<void> {

@@ -31,7 +31,8 @@ public sealed class GetMyReservationsQueryHandler
                 PickupDate = x.PlannedPickupDate,
                 ReturnDate = x.PlannedPickupDate.AddDays(x.DaysCount),
                 DaysCount = x.DaysCount,
-                Status = x.Status
+                Status = x.Status,
+                IsReviewed = x.Review != null
             });
 
         return await PageResult<ReservationListItemDto>.FromQueryableAsync(dtoQuery, request.Paging, ct);

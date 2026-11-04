@@ -31,6 +31,12 @@ export interface ReservationListItem {
   returnDate: string;
   daysCount: number;
   status: ReservationStatus;
+  isReviewed: boolean;
+}
+
+export interface CreateReviewRequest {
+  rating: number;
+  comment: string | null;
 }
 
 export interface CloseReservationRequest {

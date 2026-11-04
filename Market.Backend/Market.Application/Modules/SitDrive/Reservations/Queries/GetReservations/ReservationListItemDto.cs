@@ -18,4 +18,6 @@ public sealed class ReservationListItemDto
     public int DaysCount { get; init; }
 
     public ReservationStatus Status { get; init; }
+
+    public bool IsReviewed { get; init; }
 }

@@ -12,6 +12,12 @@
   } @else if (car) {
     <h2>{{ car.manufacturerName }} {{ car.carModelName }}</h2>
 
+    @if (car.averageRating !== null) {
+      <p class="rating">Ocjena: {{ car.averageRating | number:'1.1-1' }} / 5 ({{ car.reviewCount }})</p>
+    } @else {
+      <p class="rating">Jos nema ocjena</p>
+    }
+
     <mat-card class="section">
       <mat-card-content>
         <dl class="details-grid">

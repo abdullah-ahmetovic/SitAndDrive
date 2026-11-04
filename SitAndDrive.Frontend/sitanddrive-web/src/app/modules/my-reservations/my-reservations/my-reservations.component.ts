@@ -1,8 +1,13 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
 import { ReservationService } from '../../../services/reservation.service';
 import {
@@ -14,7 +19,18 @@ import {
 @Component({
   selector: 'app-my-reservations',
   standalone: true,
-  imports: [CommonModule, MatButtonModule, MatPaginatorModule, MatProgressSpinnerModule, MatTableModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatButtonModule,
+    MatCardModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatPaginatorModule,
+    MatProgressSpinnerModule,
+    MatSelectModule,
+    MatTableModule,
+  ],
   templateUrl: './my-reservations.component.html',
   styleUrl: './my-reservations.component.scss'
 })
@@ -26,6 +42,13 @@ export class MyReservationsComponent implements OnInit {
   pageSize = 10;
   loading = false;
   errorMessage = '';
+
+  readonly ratings = [5, 4, 3, 2, 1];
+  reviewing?: ReservationListItem;
+  rating = 5;
+  comment = '';
+  reviewError = '';
+  saving = false;
 
   constructor(private reservationService: ReservationService) {}
 
@@ -63,6 +86,44 @@ export class MyReservationsComponent implements OnInit {
 
   hasInvoice(reservation: ReservationListItem): boolean {
     return reservation.status === ReservationStatus.Completed;
+  }
+
+  canReview(reservation: ReservationListItem): boolean {
+    return reservation.status === ReservationStatus.Completed && !reservation.isReviewed;
+  }
+
+  startReview(reservation: ReservationListItem): void {
+    this.reviewing = reservation;
+    this.rating = 5;
+    this.comment = '';
+    this.reviewError = '';
+  }
+
+  cancelReview(): void {
+    this.reviewing = undefined;
+  }
+
+  saveReview(): void {
+    if (!this.reviewing) {
+      return;
+    }
+
+    this.saving = true;
+
+    this.reservationService.createReview(this.reviewing.id, {
+      rating: this.rating,
+      comment: this.comment || null
+    }).subscribe({
+      next: () => {
+        this.saving = false;
+        this.reviewing = undefined;
+        this.loadReservations();
+      },
+      error: (err) => {
+        this.saving = false;
+        this.reviewError = err.error?.message || 'Greska pri spremanju ocjene.';
+      }
+    });
   }
 
   downloadInvoice(reservation: ReservationListItem): void {
