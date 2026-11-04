@@ -43,6 +43,7 @@ export interface CarDetails {
   powerKw: number;
   fuelConsumption: number;
   pricePerDay: number;
+  depositAmount: number;
   status: EntityStatus;
   averageRating: number | null;
   reviewCount: number;

@@ -9,4 +9,5 @@ public sealed class SettingsDto
     public int MinRentalDays { get; init; }
     public int MaxRentalDays { get; init; }
     public int CancellationHoursBeforePickup { get; init; }
+    public decimal DepositAmount { get; init; }
 }

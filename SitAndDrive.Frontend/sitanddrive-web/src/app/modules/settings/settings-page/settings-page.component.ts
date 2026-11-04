@@ -49,6 +49,7 @@ export class SettingsPageComponent implements OnInit {
         minRentalDays: [1, [Validators.required, Validators.min(1)]],
         maxRentalDays: [30, [Validators.required, Validators.min(1)]],
         cancellationHoursBeforePickup: [24, [Validators.required, Validators.min(0), Validators.max(720)]],
+        depositAmount: [0, [Validators.required, Validators.min(0)]],
       },
       { validators: this.rentalDaysValidator }
     );

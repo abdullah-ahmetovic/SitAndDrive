@@ -48,6 +48,11 @@
               <input matInput type="number" min="0" max="720" formControlName="cancellationHoursBeforePickup">
               <mat-error>Unesite broj od 0 do 720</mat-error>
             </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Kaucija (KM)</mat-label>
+              <input matInput type="number" min="0" step="0.01" formControlName="depositAmount">
+              <mat-error>Unesite iznos 0 ili veci</mat-error>
+            </mat-form-field>
           </div>
 
           @if (form.hasError('rentalDays')) {

@@ -27,6 +27,7 @@ public sealed class CarDetailsDto
     public double FuelConsumption { get; init; }
 
     public decimal PricePerDay { get; init; }
+    public decimal DepositAmount { get; init; }
 
     public EntityStatus Status { get; init; }
 

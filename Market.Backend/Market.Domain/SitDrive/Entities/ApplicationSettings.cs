@@ -15,4 +15,7 @@ public sealed class ApplicationSettings : BaseEntity, ITenant
     public int MinRentalDays { get; set; }
     public int MaxRentalDays { get; set; }
     public int CancellationHoursBeforePickup { get; set; }
+
+    /// <summary>Taken at the counter at pickup. The app records no deposit payment.</summary>
+    public decimal DepositAmount { get; set; }
 }

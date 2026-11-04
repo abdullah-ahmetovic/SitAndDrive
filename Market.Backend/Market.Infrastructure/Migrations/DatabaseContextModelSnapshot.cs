@@ -86,6 +86,10 @@ namespace Market.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("datetime2");
 
+                    b.Property<decimal>("DepositAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<int>("FirmId")
                         .HasColumnType("int");
 
@@ -115,6 +119,7 @@ namespace Market.Infrastructure.Migrations
                             CancellationHoursBeforePickup = 24,
                             CompanyId = 1001,
                             CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
+                            DepositAmount = 200m,
                             FirmId = 1001,
                             IsDeleted = false,
                             MaxRentalDays = 30,

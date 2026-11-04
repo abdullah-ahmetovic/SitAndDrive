@@ -38,6 +38,13 @@
         <h3>Provjera dostupnosti</h3>
 
         @if (isActive) {
+          @if (car.depositAmount > 0) {
+            <p class="deposit">
+              Kaucija: {{ car.depositAmount | number:'1.2-2' }} KM. Uzima se na salteru pri preuzimanju
+              i vraca se nakon sto se auto vrati neosteceno.
+            </p>
+          }
+
           <div class="date-row">
             <mat-form-field>
               <mat-label>Datum preuzimanja</mat-label>

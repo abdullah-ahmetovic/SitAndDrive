@@ -17,6 +17,7 @@ public sealed class UpdateSettingsCommandHandler(IAppDbContext ctx) : IRequestHa
         settings.MinRentalDays = request.MinRentalDays;
         settings.MaxRentalDays = request.MaxRentalDays;
         settings.CancellationHoursBeforePickup = request.CancellationHoursBeforePickup;
+        settings.DepositAmount = request.DepositAmount;
 
         await ctx.SaveChangesAsync(ct);
     }

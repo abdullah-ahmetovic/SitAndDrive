@@ -14,7 +14,8 @@ public sealed class GetSettingsQueryHandler(IAppDbContext ctx) : IRequestHandler
                 PhoneNumber = x.Company.PhoneNumber,
                 MinRentalDays = x.MinRentalDays,
                 MaxRentalDays = x.MaxRentalDays,
-                CancellationHoursBeforePickup = x.CancellationHoursBeforePickup
+                CancellationHoursBeforePickup = x.CancellationHoursBeforePickup,
+                DepositAmount = x.DepositAmount
             })
             .FirstOrDefaultAsync(ct)
             ?? throw new MarketNotFoundException("Postavke nisu pronađene.");
