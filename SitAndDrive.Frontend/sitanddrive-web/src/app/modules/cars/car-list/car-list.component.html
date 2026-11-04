@@ -1,9 +1,11 @@
 <div class="car-list-container">
   <div class="header">
     <h2>Automobili</h2>
-    <button mat-raised-button color="primary" (click)="addCar()">
-      <mat-icon>add</mat-icon> Dodaj auto
-    </button>
+    @if (auth.isAdmin()) {
+      <button mat-raised-button color="primary" (click)="addCar()">
+        <mat-icon>add</mat-icon> Dodaj auto
+      </button>
+    }
   </div>
 
   <!-- Filters -->
@@ -142,12 +144,14 @@
           <button mat-icon-button (click)="openDetails(car.id)" title="Detalji">
             <mat-icon>visibility</mat-icon>
           </button>
-          <button mat-icon-button color="primary" (click)="editCar(car.id)" title="Uredi">
-            <mat-icon>edit</mat-icon>
-          </button>
-          <button mat-icon-button color="warn" (click)="deleteCar(car)" title="Obrisi">
-            <mat-icon>delete</mat-icon>
-          </button>
+          @if (auth.isAdmin()) {
+            <button mat-icon-button color="primary" (click)="editCar(car.id)" title="Uredi">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button color="warn" (click)="deleteCar(car)" title="Obrisi">
+              <mat-icon>delete</mat-icon>
+            </button>
+          }
         </td>
       </ng-container>
 
