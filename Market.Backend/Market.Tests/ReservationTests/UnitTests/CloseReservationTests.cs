@@ -49,34 +49,36 @@ public class CloseReservationTests
     {
         using var context = GetInMemoryDbContext();
 
-        var invoiceId = await Close(context, Pickup.AddDays(4), discount: 20m);
+        var invoiceId = await Close(context, Pickup.AddDays(5), discount: 20m);
 
         var invoice = await context.Invoices.SingleAsync(x => x.Id == invoiceId);
         Assert.Equal(1, invoice.ReservationId);
         Assert.Equal(7, invoice.FirmId);
-        Assert.Equal(4, invoice.DaysUsed);
-        Assert.Equal(320m, invoice.BasePrice);
+        Assert.Equal(5, invoice.DaysUsed);
+        Assert.Equal(400m, invoice.BasePrice);
         Assert.Equal(20m, invoice.Discount);
-        Assert.Equal(300m, invoice.TotalPrice);
+        Assert.Equal(380m, invoice.TotalPrice);
         Assert.True(invoice.IsClosed);
         Assert.Equal(Now.UtcDateTime, invoice.IssuedAt);
         Assert.Equal(ReservationStatus.Completed, (await context.Reservations.SingleAsync()).Status);
     }
 
-    [Fact]
-    public async Task Close_ReturnedOnPickupDay_CountsOneDay()
+    [Theory]
+    [InlineData(0)] // returned on the pickup day
+    [InlineData(4)] // one day before the booked end
+    public async Task Close_ReturnedEarly_StillPaysAllBookedDays(int daysAfterPickup)
     {
         using var context = GetInMemoryDbContext();
 
-        await Close(context, Pickup);
+        await Close(context, Pickup.AddDays(daysAfterPickup));
 
         var invoice = await context.Invoices.SingleAsync();
-        Assert.Equal(1, invoice.DaysUsed);
-        Assert.Equal(DailyPrice, invoice.TotalPrice);
+        Assert.Equal(5, invoice.DaysUsed);
+        Assert.Equal(5 * DailyPrice, invoice.TotalPrice);
     }
 
     [Fact]
-    public async Task Close_ReturnedLate_ChargesTheDaysActuallyUsed()
+    public async Task Close_ReturnedLate_AddsTheExtraDays()
     {
         using var context = GetInMemoryDbContext();
 
@@ -90,7 +92,7 @@ public class CloseReservationTests
     {
         using var context = GetInMemoryDbContext();
 
-        await Close(context, Pickup.AddDays(1), discount: DailyPrice);
+        await Close(context, Pickup.AddDays(5), discount: 5 * DailyPrice);
 
         Assert.Equal(0m, (await context.Invoices.SingleAsync()).TotalPrice);
     }
@@ -100,7 +102,7 @@ public class CloseReservationTests
     {
         using var context = GetInMemoryDbContext();
 
-        await Assert.ThrowsAsync<MarketBusinessRuleException>(() => Close(context, Pickup.AddDays(1), discount: 80.01m));
+        await Assert.ThrowsAsync<MarketBusinessRuleException>(() => Close(context, Pickup.AddDays(5), discount: 400.01m));
 
         Assert.Empty(context.Invoices);
     }
