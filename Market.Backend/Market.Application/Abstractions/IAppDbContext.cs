@@ -6,6 +6,7 @@ namespace Market.Application.Abstractions;
 public interface IAppDbContext
 {
     DbSet<Company> Companies { get; }
+    DbSet<Country> Countries { get; }
     DbSet<Branch> Branches { get; }
     DbSet<Person> People { get; }
     DbSet<Employee> Employees { get; }
