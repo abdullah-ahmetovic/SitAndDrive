@@ -1,0 +1,62 @@
+.exchange-rates-container {
+  padding: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+
+  h2 {
+    margin: 0 0 8px;
+  }
+}
+
+.hint {
+  margin: 0 0 16px;
+  color: #666;
+}
+
+.filter-card {
+  margin-bottom: 16px;
+
+  h3 {
+    margin: 0 0 12px;
+  }
+}
+
+.error {
+  color: #c62828;
+}
+
+.success {
+  color: #2e7d32;
+}
+
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+
+  mat-form-field {
+    flex: 1;
+    min-width: 160px;
+  }
+}
+
+.spinner-wrapper {
+  display: flex;
+  justify-content: center;
+  padding: 24px;
+}
+
+.table-container {
+  overflow-x: auto;
+
+  table {
+    width: 100%;
+  }
+}
+
+.no-data {
+  text-align: center;
+  padding: 24px;
+  color: #666;
+}

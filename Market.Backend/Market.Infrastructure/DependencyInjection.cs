@@ -1,4 +1,4 @@
-﻿using Market.Application.Abstractions;
+using Market.Application.Abstractions;
 using Market.Domain.SitDrive.Entities;
 using Market.Infrastructure.Common;
 using Market.Infrastructure.Database;
@@ -57,6 +57,29 @@ public static class DependencyInjection
         // TimeProvider (if used in handlers/services)
         services.AddSingleton<TimeProvider>(TimeProvider.System);
 
+        // Currency conversion (reads rates from the database) - from the 2026/27 course starter
+        services.AddScoped<ICurrencyConverter, CurrencyConverter>();
+        AddExchangeRateProvider(services, configuration);
+
         return services;
+    }
+
+    /// <summary>
+    /// Optional download of exchange rates ("ExchangeRates" section). The network is used only when an
+    /// administrator calls POST /Currencies/rates/refresh with Provider = "Frankfurter".
+    /// </summary>
+    private static void AddExchangeRateProvider(IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<ExchangeRatesOptions>()
+            .Bind(configuration.GetSection(ExchangeRatesOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddHttpClient<IExchangeRateProvider, FrankfurterExchangeRateProvider>((sp, client) =>
+        {
+            var options = sp.GetRequiredService<IOptions<ExchangeRatesOptions>>().Value;
+            client.BaseAddress = new Uri(options.FrankfurterBaseUrl.TrimEnd('/') + "/");
+            client.Timeout = TimeSpan.FromSeconds(10);
+        });
     }
 }
