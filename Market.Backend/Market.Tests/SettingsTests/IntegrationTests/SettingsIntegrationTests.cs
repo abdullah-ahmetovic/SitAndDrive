@@ -1,26 +1,20 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using Market.Tests.CarTests.IntegrationTests;
 
 namespace Market.Tests.SettingsTests.IntegrationTests;
 
-public class SettingsIntegrationTests : IClassFixture<SettingsIntegrationTests.ApiFactory>
+[Collection(CarApiCollection.Name)]
+public class SettingsIntegrationTests
 {
     private const string SettingsUrl = "api/sitdrive/settings";
 
-    private readonly ApiFactory _factory;
+    private readonly CarApiFactory _factory;
 
-    public SettingsIntegrationTests(ApiFactory factory)
+    public SettingsIntegrationTests(CarApiFactory factory)
     {
         _factory = factory;
-    }
-
-    public sealed class ApiFactory : WebApplicationFactory<Program>
-    {
-        protected override void ConfigureWebHost(IWebHostBuilder builder)
-        {
-            builder.UseEnvironment("IntegrationTests");
-        }
     }
 
     private sealed record LoginResponse(string AccessToken);

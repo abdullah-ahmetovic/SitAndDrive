@@ -1,0 +1,63 @@
+using Market.Application.Modules.SitDrive.Cars.Queries;
+using Market.Domain.SitDrive.Entities;
+
+namespace Market.Application.Modules.SitDrive.Reservations.Commands.CreateReservation;
+
+public sealed class CreateReservationCommandHandler : IRequestHandler<CreateReservationCommand, int>
+{
+    private readonly IAppDbContext _db;
+    private readonly IAppCurrentUser _currentUser;
+    private readonly TimeProvider _clock;
+
+    public CreateReservationCommandHandler(IAppDbContext db, IAppCurrentUser currentUser, TimeProvider clock)
+    {
+        _db = db;
+        _currentUser = currentUser;
+        _clock = clock;
+    }
+
+    public async Task<int> Handle(CreateReservationCommand request, CancellationToken ct)
+    {
+        var customer = await _db.Customers.FirstOrDefaultAsync(x => x.PersonId == _currentUser.UserId, ct)
+            ?? throw new MarketNotFoundException("Customer profile was not found.");
+
+        var car = await _db.Cars.FirstOrDefaultAsync(x => x.Id == request.CarId, ct)
+            ?? throw new MarketNotFoundException("Car was not found.");
+
+        var pickup = request.PickupDate.Date;
+        var returnDate = request.ReturnDate.Date;
+        var days = (returnDate - pickup).Days;
+
+        var settings = await _db.ApplicationSettings.FirstOrDefaultAsync(x => x.FirmId == car.FirmId, ct)
+            ?? throw new MarketNotFoundException("Application settings were not found.");
+
+        if (days < settings.MinRentalDays || days > settings.MaxRentalDays)
+            throw new MarketBusinessRuleException(
+                "reservation.rental_length",
+                $"Rental must last between {settings.MinRentalDays} and {settings.MaxRentalDays} days.");
+
+        var isAvailable = await _db.Cars
+            .Where(x => x.Id == car.Id)
+            .AvailableBetween(pickup, returnDate)
+            .AnyAsync(ct);
+
+        if (!isAvailable)
+            throw new MarketConflictException("Car is not available for the chosen dates.");
+
+        var reservation = new Reservation
+        {
+            FirmId = car.FirmId,
+            CarId = car.Id,
+            CustomerId = customer.Id,
+            ReservationDate = _clock.GetUtcNow().UtcDateTime,
+            PlannedPickupDate = pickup,
+            DaysCount = days,
+            IsApproved = false // the admin approves it in the next flow step
+        };
+
+        _db.Reservations.Add(reservation);
+        await _db.SaveChangesAsync(ct);
+
+        return reservation.Id;
+    }
+}
