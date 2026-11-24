@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { adminGuard } from './guards/auth.guard';
+import { adminGuard, authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
   {
@@ -24,6 +24,11 @@ export const routes: Routes = [
     path: 'reservations',
     canActivate: [adminGuard],
     loadChildren: () => import('./modules/reservations/reservations.module').then((m) => m.ReservationsModule),
+  },
+  {
+    path: 'my-reservations',
+    canActivate: [authGuard],
+    loadChildren: () => import('./modules/my-reservations/my-reservations.module').then((m) => m.MyReservationsModule),
   },
   { path: '**', redirectTo: '' },
 ];

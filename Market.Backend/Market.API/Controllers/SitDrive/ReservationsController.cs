@@ -1,6 +1,8 @@
 using Market.Application.Modules.SitDrive.Reservations.Commands.ApproveReservation;
+using Market.Application.Modules.SitDrive.Reservations.Commands.CancelReservation;
 using Market.Application.Modules.SitDrive.Reservations.Commands.CreateReservation;
 using Market.Application.Modules.SitDrive.Reservations.Commands.RejectReservation;
+using Market.Application.Modules.SitDrive.Reservations.Queries.GetMyReservations;
 using Market.Application.Modules.SitDrive.Reservations.Queries.GetReservations;
 using Market.Domain.SitDrive.Enums;
 
@@ -35,6 +37,17 @@ public sealed class ReservationsController : ControllerBase
     }
 
     [Authorize(Roles = nameof(UserRole.Customer))]
+    [HttpGet("mine")]
+    public async Task<ActionResult<PageResult<ReservationListItemDto>>> GetMyReservations(
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 10,
+        CancellationToken ct = default)
+    {
+        var query = new GetMyReservationsQuery(new PageRequest { Page = page, PageSize = pageSize });
+        return Ok(await _mediator.Send(query, ct));
+    }
+
+    [Authorize(Roles = nameof(UserRole.Customer))]
     [HttpPost]
     public async Task<ActionResult<int>> CreateReservation(
         [FromBody] CreateReservationCommand command,
@@ -42,6 +55,14 @@ public sealed class ReservationsController : ControllerBase
     {
         var id = await _mediator.Send(command, ct);
         return StatusCode(StatusCodes.Status201Created, id);
+    }
+
+    [Authorize(Roles = nameof(UserRole.Customer))]
+    [HttpPost("{id:int}/cancel")]
+    public async Task<IActionResult> CancelReservation([FromRoute] int id, CancellationToken ct = default)
+    {
+        await _mediator.Send(new CancelReservationCommand(id), ct);
+        return NoContent();
     }
 
     [Authorize(Roles = nameof(UserRole.Admin))]

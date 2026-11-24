@@ -62,7 +62,10 @@
           }
 
           @if (reserved) {
-            <p class="result available">Rezervacija je poslana. Ceka odobrenje administratora.</p>
+            <p class="result available">
+              Rezervacija je poslana. Ceka odobrenje administratora.
+              <a routerLink="/my-reservations">Moje rezervacije</a>
+            </p>
           }
 
           @if (availabilityError) {
