@@ -1,8 +1,13 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { CreateReservationRequest } from '../models/reservation.model';
+import { PageResult } from '../models/car.model';
+import {
+  CreateReservationRequest,
+  ReservationFilter,
+  ReservationListItem
+} from '../models/reservation.model';
 
 @Injectable({ providedIn: 'root' })
 export class ReservationService {
@@ -10,7 +15,27 @@ export class ReservationService {
 
   constructor(private http: HttpClient) {}
 
+  getReservations(page: number, pageSize: number, filter: ReservationFilter): Observable<PageResult<ReservationListItem>> {
+    let params = new HttpParams().set('page', page).set('pageSize', pageSize);
+
+    // Pending is 0, so a plain truthy check would drop it.
+    if (filter.status != null) params = params.set('status', filter.status);
+    if (filter.search) params = params.set('search', filter.search);
+    if (filter.pickupFrom) params = params.set('pickupFrom', filter.pickupFrom);
+    if (filter.pickupTo) params = params.set('pickupTo', filter.pickupTo);
+
+    return this.http.get<PageResult<ReservationListItem>>(this.baseUrl, { params });
+  }
+
   createReservation(request: CreateReservationRequest): Observable<number> {
     return this.http.post<number>(this.baseUrl, request);
+  }
+
+  approve(id: number): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/${id}/approve`, null);
+  }
+
+  reject(id: number): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/${id}/reject`, null);
   }
 }

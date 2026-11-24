@@ -1,0 +1,115 @@
+<div class="reservation-admin-container">
+  <h2>Rezervacije</h2>
+
+  <mat-card class="filter-card">
+    <mat-card-content>
+      <div class="filter-row">
+        <mat-form-field>
+          <mat-label>Status</mat-label>
+          <mat-select [(ngModel)]="filter.status" (selectionChange)="applyFilter()">
+            <mat-option [value]="null">-- Svi --</mat-option>
+            @for (s of statuses; track s.value) {
+              <mat-option [value]="s.value">{{ s.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Kupac ili tablica</mat-label>
+          <input matInput [(ngModel)]="filter.search" (change)="applyFilter()">
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Preuzimanje od</mat-label>
+          <input matInput type="date" [(ngModel)]="filter.pickupFrom" (change)="applyFilter()">
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Preuzimanje do</mat-label>
+          <input matInput type="date" [(ngModel)]="filter.pickupTo" (change)="applyFilter()">
+        </mat-form-field>
+
+        <button mat-button (click)="resetFilter()">
+          <mat-icon>clear</mat-icon> Resetuj
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  @if (loading) {
+    <div class="spinner-wrapper">
+      <mat-spinner diameter="40"></mat-spinner>
+    </div>
+  }
+
+  <div class="table-container">
+    <table mat-table [dataSource]="reservations">
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef>ID</th>
+        <td mat-cell *matCellDef="let r">{{ r.id }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="car">
+        <th mat-header-cell *matHeaderCellDef>Auto</th>
+        <td mat-cell *matCellDef="let r">{{ r.carName }} ({{ r.licensePlate }})</td>
+      </ng-container>
+
+      <ng-container matColumnDef="customer">
+        <th mat-header-cell *matHeaderCellDef>Kupac</th>
+        <td mat-cell *matCellDef="let r">{{ r.customerName }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="pickup">
+        <th mat-header-cell *matHeaderCellDef>Preuzimanje</th>
+        <td mat-cell *matCellDef="let r">{{ r.pickupDate | date:'dd.MM.yyyy' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="return">
+        <th mat-header-cell *matHeaderCellDef>Povratak</th>
+        <td mat-cell *matCellDef="let r">{{ r.returnDate | date:'dd.MM.yyyy' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="days">
+        <th mat-header-cell *matHeaderCellDef>Dana</th>
+        <td mat-cell *matCellDef="let r">{{ r.daysCount }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td mat-cell *matCellDef="let r">{{ statusLabel(r.status) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Akcije</th>
+        <td mat-cell *matCellDef="let r">
+          @if (isPending(r)) {
+            <button mat-icon-button color="primary" (click)="approve(r)" title="Odobri">
+              <mat-icon>check_circle</mat-icon>
+            </button>
+            <button mat-icon-button color="warn" (click)="reject(r)" title="Odbij">
+              <mat-icon>cancel</mat-icon>
+            </button>
+          }
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+
+    @if (errorMessage) {
+      <div class="no-data">{{ errorMessage }}</div>
+    } @else if (!loading && reservations.length === 0) {
+      <div class="no-data">Nema rezervacija za prikaz.</div>
+    }
+  </div>
+
+  <mat-paginator
+    [length]="totalItems"
+    [pageSize]="pageSize"
+    [pageIndex]="page - 1"
+    [pageSizeOptions]="[5, 10, 25, 50]"
+    (page)="onPageChange($event)"
+    showFirstLastButtons>
+  </mat-paginator>
+</div>

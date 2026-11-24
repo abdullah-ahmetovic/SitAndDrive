@@ -115,6 +115,23 @@ public class CarAvailabilityTests
         Assert.True(await IsAvailable(context, CarId, new DateTime(2030, 6, 11), new DateTime(2030, 6, 13)));
     }
 
+    [Theory]
+    [InlineData(ReservationStatus.Pending, false)]
+    [InlineData(ReservationStatus.Approved, false)]
+    [InlineData(ReservationStatus.Rejected, true)]
+    [InlineData(ReservationStatus.Cancelled, true)]
+    [InlineData(ReservationStatus.Completed, true)]
+    public async Task Handle_ReservationStatus_DecidesIfTheCarIsHeld(ReservationStatus status, bool expected)
+    {
+        using var context = GetInMemoryDbContext();
+        context.Reservations.Single().Status = status;
+        context.SaveChanges();
+
+        var result = await IsAvailable(context, CarId, new DateTime(2030, 6, 11), new DateTime(2030, 6, 13));
+
+        Assert.Equal(expected, result);
+    }
+
     [Fact]
     public async Task Handle_InactiveCar_IsNotAvailable()
     {
