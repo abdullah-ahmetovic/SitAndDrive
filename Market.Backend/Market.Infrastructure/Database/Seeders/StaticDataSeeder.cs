@@ -1,4 +1,5 @@
-﻿using Market.Domain.SitDrive.Entities;
+using Market.Domain.Entities.Finance;
+using Market.Domain.SitDrive.Entities;
 using Market.Domain.SitDrive.Enums;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,6 +12,36 @@ public partial class StaticDataSeeder
     public static void Seed(ModelBuilder modelBuilder)
     {
         SeedSitDrive(modelBuilder);
+        SeedCurrencies(modelBuilder);
+    }
+
+    private static readonly DateTime CurrencySeedDateUtc = new(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
+    /// <summary>
+    /// Currencies and the fixed EUR rate (from the 2026/27 course starter). Rates of the other currencies change
+    /// every day, so in development they come from DynamicDataSeeder, otherwise the administrator enters them.
+    /// </summary>
+    private static void SeedCurrencies(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<CurrencyEntity>().HasData(
+            new CurrencyEntity { Id = 1, Code = "BAM", Name = "Konvertibilna marka", Symbol = "KM", DecimalPlaces = 2, IsBase = true, IsEnabled = true, CreatedAtUtc = CurrencySeedDateUtc },
+            new CurrencyEntity { Id = 2, Code = "EUR", Name = "Euro", Symbol = "€", DecimalPlaces = 2, IsBase = false, IsEnabled = true, CreatedAtUtc = CurrencySeedDateUtc },
+            new CurrencyEntity { Id = 3, Code = "USD", Name = "Američki dolar", Symbol = "$", DecimalPlaces = 2, IsBase = false, IsEnabled = true, CreatedAtUtc = CurrencySeedDateUtc },
+            new CurrencyEntity { Id = 4, Code = "CHF", Name = "Švicarski franak", Symbol = "CHF", DecimalPlaces = 2, IsBase = false, IsEnabled = true, CreatedAtUtc = CurrencySeedDateUtc },
+            new CurrencyEntity { Id = 5, Code = "GBP", Name = "Britanska funta", Symbol = "£", DecimalPlaces = 2, IsBase = false, IsEnabled = true, CreatedAtUtc = CurrencySeedDateUtc },
+            new CurrencyEntity { Id = 6, Code = "RSD", Name = "Srpski dinar", Symbol = "RSD", DecimalPlaces = 2, IsBase = false, IsEnabled = true, CreatedAtUtc = CurrencySeedDateUtc });
+
+        // The KM has been pegged to the euro since 1999 (currency board): 1 EUR = 1.95583 KM.
+        modelBuilder.Entity<ExchangeRateEntity>().HasData(
+            new ExchangeRateEntity
+            {
+                Id = 1,
+                CurrencyId = 2,
+                RateToBase = ExchangeRateEntity.EurRateToBam,
+                ValidFromUtc = new DateTime(1999, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+                Source = "CBBiH (fiksni kurs)",
+                CreatedAtUtc = CurrencySeedDateUtc
+            });
     }
 
     private static void SeedSitDrive(ModelBuilder modelBuilder)

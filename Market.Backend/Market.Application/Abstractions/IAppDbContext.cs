@@ -1,4 +1,5 @@
-﻿using Market.Domain.SitDrive.Entities;
+using Market.Domain.Entities.Finance;
+using Market.Domain.SitDrive.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace Market.Application.Abstractions;
@@ -27,6 +28,10 @@ public interface IAppDbContext
     DbSet<Transaction> Transactions { get; }
 
     DbSet<RefreshTokenEntity> RefreshTokens { get; }
+
+    // Currencies and exchange rates (from the 2026/27 course starter)
+    DbSet<CurrencyEntity> Currencies { get; }
+    DbSet<ExchangeRateEntity> ExchangeRates { get; }
 
     Task<int> SaveChangesAsync(CancellationToken ct = default);
 }

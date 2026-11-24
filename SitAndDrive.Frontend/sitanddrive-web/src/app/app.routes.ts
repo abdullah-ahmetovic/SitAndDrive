@@ -26,6 +26,11 @@ export const routes: Routes = [
     loadChildren: () => import('./modules/reservations/reservations.module').then((m) => m.ReservationsModule),
   },
   {
+    path: 'exchange-rates',
+    canActivate: [adminGuard],
+    loadChildren: () => import('./modules/exchange-rates/exchange-rates.module').then((m) => m.ExchangeRatesModule),
+  },
+  {
     path: 'my-reservations',
     canActivate: [authGuard],
     loadChildren: () => import('./modules/my-reservations/my-reservations.module').then((m) => m.MyReservationsModule),

@@ -1,4 +1,5 @@
-﻿using Market.Application.Abstractions;
+using Market.Application.Abstractions;
+using Market.Domain.Entities.Finance;
 using Market.Domain.Entities.Identity;
 using Market.Domain.SitDrive.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -29,6 +30,9 @@ public partial class DatabaseContext : DbContext, IAppDbContext
     public DbSet<Transaction> Transactions => Set<Transaction>();
 
     public DbSet<RefreshTokenEntity> RefreshTokens => Set<RefreshTokenEntity>();
+
+    public DbSet<CurrencyEntity> Currencies => Set<CurrencyEntity>();
+    public DbSet<ExchangeRateEntity> ExchangeRates => Set<ExchangeRateEntity>();
 
     private readonly TimeProvider _clock;
     public DatabaseContext(DbContextOptions<DatabaseContext> options, TimeProvider clock) : base(options)
