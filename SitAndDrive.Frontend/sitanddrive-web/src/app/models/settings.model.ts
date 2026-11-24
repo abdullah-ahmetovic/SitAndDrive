@@ -6,4 +6,5 @@ export interface AppSettings {
   minRentalDays: number;
   maxRentalDays: number;
   cancellationHoursBeforePickup: number;
+  depositAmount: number;
 }

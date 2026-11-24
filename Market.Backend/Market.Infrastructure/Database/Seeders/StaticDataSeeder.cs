@@ -88,6 +88,7 @@ public partial class StaticDataSeeder
             MinRentalDays = 1,
             MaxRentalDays = 30,
             CancellationHoursBeforePickup = 24,
+            DepositAmount = 200m,
             CreatedAtUtc = DateTime,
             ModifiedAtUtc = null,
             IsDeleted = false

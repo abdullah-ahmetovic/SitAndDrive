@@ -30,5 +30,9 @@ public sealed class UpdateSettingsCommandValidator : AbstractValidator<UpdateSet
 
         RuleFor(x => x.CancellationHoursBeforePickup)
             .InclusiveBetween(0, 720).WithMessage("Cancellation hours must be between 0 and 720.");
+
+        RuleFor(x => x.DepositAmount)
+            .GreaterThanOrEqualTo(0m).WithMessage("Deposit cannot be negative.")
+            .PrecisionScale(18, 2, true).WithMessage("Deposit can have at most 2 decimal places.");
     }
 }
