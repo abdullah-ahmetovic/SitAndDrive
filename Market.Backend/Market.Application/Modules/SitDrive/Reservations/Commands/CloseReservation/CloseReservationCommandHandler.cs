@@ -19,10 +19,10 @@ public sealed class CloseReservationCommandHandler : IRequestHandler<CloseReserv
         var reservation = await _db.Reservations
             .Include(x => x.Car)
             .FirstOrDefaultAsync(x => x.Id == request.Id, ct)
-            ?? throw new MarketNotFoundException("Reservation was not found.");
+            ?? throw new MarketNotFoundException("Rezervacija nije pronađena.");
 
         if (reservation.Status != ReservationStatus.Approved)
-            throw new MarketConflictException("Only an approved reservation can be closed.");
+            throw new MarketConflictException("Zatvoriti se može samo odobrena rezervacija.");
 
         var pickup = reservation.PlannedPickupDate.Date;
         var returned = request.Data.ReturnedDate.Date;
@@ -30,7 +30,7 @@ public sealed class CloseReservationCommandHandler : IRequestHandler<CloseReserv
         if (returned < pickup)
             throw new MarketBusinessRuleException(
                 "reservation.return_before_pickup",
-                "Return date cannot be before the pickup date.");
+                "Datum povratka ne može biti prije datuma preuzimanja.");
 
         // Policy: the customer pays only the days the car was used, so an early return pays less and a late
         // return adds the extra days. A return on the pickup day still counts as 1 day.
@@ -40,7 +40,7 @@ public sealed class CloseReservationCommandHandler : IRequestHandler<CloseReserv
         if (request.Data.Discount > basePrice)
             throw new MarketBusinessRuleException(
                 "reservation.discount_too_high",
-                "Discount cannot be higher than the base price.");
+                "Popust ne može biti veći od osnovice.");
 
         var invoice = new Invoice
         {

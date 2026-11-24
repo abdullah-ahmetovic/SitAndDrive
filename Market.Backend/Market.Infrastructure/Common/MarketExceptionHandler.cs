@@ -55,7 +55,7 @@ public sealed class MarketExceptionHandler(
     private static ErrorDto BuildErrorDto(Exception ex, bool isDev, string traceId)
     {
         string code = "internal.error";
-        string message = "An error occurred. Please try again.";
+        string message = "Došlo je do greške. Pokušajte ponovo.";
 
         switch (ex)
         {
@@ -68,8 +68,8 @@ public sealed class MarketExceptionHandler(
 
             case ValidationException vex:
                 code = "validation.error";
-                message = "Validation failed: " +
-                          string.Join("; ", vex.Errors.Select(e => $"{e.PropertyName}: {e.ErrorMessage}"));
+                // Only the messages, because the property names are English names from the code.
+                message = "Neispravan unos: " + string.Join(" ", vex.Errors.Select(e => e.ErrorMessage).Distinct());
                 break;
         }
 

@@ -57,7 +57,7 @@ public sealed class GetInvoiceQueryHandler : IRequestHandler<GetInvoiceQuery, In
                     .ToList()
             })
             .FirstOrDefaultAsync(ct)
-            ?? throw new MarketNotFoundException("Invoice was not found.");
+            ?? throw new MarketNotFoundException("Račun nije pronađen.");
 
         var payment = invoice.Transactions.FirstOrDefault(t => t.Type == TransactionType.Payment);
         if (payment is not null)

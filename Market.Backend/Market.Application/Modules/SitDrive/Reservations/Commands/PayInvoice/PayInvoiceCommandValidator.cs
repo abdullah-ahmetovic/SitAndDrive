@@ -9,15 +9,15 @@ public sealed class PayInvoiceCommandValidator : AbstractValidator<PayInvoiceCom
         // At the counter the customer pays in cash or by card.
         RuleFor(x => x.Data.PaymentMethod)
             .Must(x => x is PaymentMethod.Cash or PaymentMethod.Card)
-            .WithMessage("Payment method must be cash or card.");
+            .WithMessage("Način plaćanja mora biti gotovina ili kartica.");
 
         RuleFor(x => x.Data.ApprovalNumber)
-            .NotNull().WithMessage("Approval number is required for a card payment.")
-            .GreaterThan(0).WithMessage("Approval number must be a positive number.")
+            .NotNull().WithMessage("Broj odobrenja je obavezan za plaćanje karticom.")
+            .GreaterThan(0).WithMessage("Broj odobrenja mora biti pozitivan broj.")
             .When(x => x.Data.PaymentMethod == PaymentMethod.Card);
 
         RuleFor(x => x.Data.ApprovalNumber)
-            .Null().WithMessage("A cash payment has no approval number.")
+            .Null().WithMessage("Plaćanje gotovinom nema broj odobrenja.")
             .When(x => x.Data.PaymentMethod == PaymentMethod.Cash);
     }
 }

@@ -21,15 +21,12 @@ public static class DependencyInjection
             {
                 opts.InvalidModelStateResponseFactory = ctx =>
                 {
-                    var msg = string.Join("; ",
-                        ctx.ModelState.Values.SelectMany(v => v.Errors)
-                                             .Select(e => string.IsNullOrWhiteSpace(e.ErrorMessage)
-                                                 ? "Validation error"
-                                                 : e.ErrorMessage));
+                    // Model binding fails only when the request body has a wrong format (e.g. text for a number).
+                    // The framework's own messages are in English, so one Bosnian message is returned.
                     return new Microsoft.AspNetCore.Mvc.BadRequestObjectResult(new ErrorDto
                     {
                         Code = "validation.failed",
-                        Message = msg
+                        Message = "Neispravan format podataka u zahtjevu."
                     });
                 };
             });

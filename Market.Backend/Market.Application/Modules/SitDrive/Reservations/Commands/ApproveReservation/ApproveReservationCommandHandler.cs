@@ -18,13 +18,13 @@ public sealed class ApproveReservationCommandHandler : IRequestHandler<ApproveRe
     public async Task Handle(ApproveReservationCommand request, CancellationToken ct)
     {
         var reservation = await _db.Reservations.FirstOrDefaultAsync(x => x.Id == request.Id, ct)
-            ?? throw new MarketNotFoundException("Reservation was not found.");
+            ?? throw new MarketNotFoundException("Rezervacija nije pronađena.");
 
         if (reservation.Status != ReservationStatus.Pending)
-            throw new MarketConflictException("Only a pending reservation can be approved.");
+            throw new MarketConflictException("Odobriti se može samo rezervacija koja čeka.");
 
         var employee = await _db.Employees.FirstOrDefaultAsync(x => x.PersonId == _currentUser.UserId, ct)
-            ?? throw new MarketNotFoundException("Employee profile was not found.");
+            ?? throw new MarketNotFoundException("Profil zaposlenika nije pronađen.");
 
         reservation.Status = ReservationStatus.Approved;
         reservation.ApprovedAtUtc = _clock.GetUtcNow().UtcDateTime;

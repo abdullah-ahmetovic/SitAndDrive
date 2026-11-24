@@ -20,13 +20,13 @@ public sealed class CreateReviewCommandHandler : IRequestHandler<CreateReviewCom
         var reservation = await _db.Reservations
             .Include(x => x.Review)
             .FirstOrDefaultAsync(x => x.Id == request.ReservationId && x.Customer.PersonId == _currentUser.UserId, ct)
-            ?? throw new MarketNotFoundException("Reservation was not found.");
+            ?? throw new MarketNotFoundException("Rezervacija nije pronađena.");
 
         if (reservation.Status != ReservationStatus.Completed)
-            throw new MarketConflictException("Only a completed rental can be reviewed.");
+            throw new MarketConflictException("Ocijeniti se može samo završen najam.");
 
         if (reservation.Review is not null)
-            throw new MarketConflictException("This rental has already been reviewed.");
+            throw new MarketConflictException("Ovaj najam je već ocijenjen.");
 
         var comment = request.Data.Comment?.Trim();
 

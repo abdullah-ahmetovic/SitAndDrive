@@ -20,20 +20,20 @@ public sealed class CancelReservationCommandHandler : IRequestHandler<CancelRese
         // Another customer's reservation looks missing, so nobody can probe which ids exist.
         var reservation = await _db.Reservations.FirstOrDefaultAsync(
                 x => x.Id == request.Id && x.Customer.PersonId == _currentUser.UserId, ct)
-            ?? throw new MarketNotFoundException("Reservation was not found.");
+            ?? throw new MarketNotFoundException("Rezervacija nije pronađena.");
 
         if (reservation.Status != ReservationStatus.Pending && reservation.Status != ReservationStatus.Approved)
-            throw new MarketConflictException("Only a pending or approved reservation can be cancelled.");
+            throw new MarketConflictException("Otkazati se može samo rezervacija koja čeka ili je odobrena.");
 
         var now = _clock.GetUtcNow().UtcDateTime;
 
         if (now >= reservation.PlannedPickupDate)
             throw new MarketBusinessRuleException(
                 "reservation.pickup_passed",
-                "A reservation can be cancelled only before pickup.");
+                "Rezervacija se može otkazati samo prije preuzimanja.");
 
         var settings = await _db.ApplicationSettings.FirstOrDefaultAsync(x => x.FirmId == reservation.FirmId, ct)
-            ?? throw new MarketNotFoundException("Application settings were not found.");
+            ?? throw new MarketNotFoundException("Postavke aplikacije nisu pronađene.");
 
         var lateFrom = reservation.PlannedPickupDate.AddHours(-settings.CancellationHoursBeforePickup);
 

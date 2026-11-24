@@ -12,11 +12,11 @@ public sealed class CloseReservationCommandValidator
         RuleFor(x => x.Id).GreaterThan(0);
 
         RuleFor(x => x.Data.ReturnedDate)
-            .LessThanOrEqualTo(today).WithMessage("Return date cannot be in the future.");
+            .LessThanOrEqualTo(today).WithMessage("Datum povratka ne može biti u budućnosti.");
 
         RuleFor(x => x.Data.Discount)
-            .GreaterThanOrEqualTo(0m).WithMessage("Discount cannot be negative.")
+            .GreaterThanOrEqualTo(0m).WithMessage("Popust ne može biti negativan.")
             .PrecisionScale(Car.Constraints.DailyPricePrecision, Car.Constraints.DailyPriceScale, true)
-            .WithMessage($"Discount can have at most {Car.Constraints.DailyPriceScale} decimal places.");
+            .WithMessage($"Popust može imati najviše {Car.Constraints.DailyPriceScale} decimale.");
     }
 }

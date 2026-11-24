@@ -99,8 +99,8 @@ public class CarValidationIntegrationTests : IAsyncLifetime
 
         var error = await response.Content.ReadFromJsonAsync<ErrorDto>();
         Assert.Equal("validation.error", error!.Code);
-        Assert.Contains("License plate is required.", error.Message);
-        Assert.Contains("Daily price can have at most 2 decimal places.", error.Message);
+        Assert.Contains("Registarska oznaka je obavezna.", error.Message);
+        Assert.Contains("Cijena po danu može imati najviše 2 decimale.", error.Message);
     }
 
     [Fact]

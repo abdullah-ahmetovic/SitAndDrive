@@ -5,34 +5,34 @@ public sealed class UpdateSettingsCommandValidator : AbstractValidator<UpdateSet
     public UpdateSettingsCommandValidator()
     {
         RuleFor(x => x.CompanyName)
-            .NotEmpty().WithMessage("Company name is required.")
-            .MaximumLength(120).WithMessage("Company name can have at most 120 characters.");
+            .NotEmpty().WithMessage("Naziv firme je obavezan.")
+            .MaximumLength(120).WithMessage("Naziv firme može imati najviše 120 znakova.");
 
         RuleFor(x => x.Address)
-            .NotEmpty().WithMessage("Address is required.")
-            .MaximumLength(200).WithMessage("Address can have at most 200 characters.");
+            .NotEmpty().WithMessage("Adresa je obavezna.")
+            .MaximumLength(200).WithMessage("Adresa može imati najviše 200 znakova.");
 
         RuleFor(x => x.Email)
-            .NotEmpty().WithMessage("Email is required.")
-            .EmailAddress().WithMessage("Email is not valid.")
-            .MaximumLength(150).WithMessage("Email can have at most 150 characters.");
+            .NotEmpty().WithMessage("Email je obavezan.")
+            .EmailAddress().WithMessage("Email nije ispravan.")
+            .MaximumLength(150).WithMessage("Email može imati najviše 150 znakova.");
 
         RuleFor(x => x.PhoneNumber)
-            .NotEmpty().WithMessage("Phone number is required.")
-            .MaximumLength(30).WithMessage("Phone number can have at most 30 characters.");
+            .NotEmpty().WithMessage("Broj telefona je obavezan.")
+            .MaximumLength(30).WithMessage("Broj telefona može imati najviše 30 znakova.");
 
         RuleFor(x => x.MinRentalDays)
-            .GreaterThan(0).WithMessage("Minimum rental days must be above 0.");
+            .GreaterThan(0).WithMessage("Najkraći najam mora biti bar 1 dan.");
 
         RuleFor(x => x.MaxRentalDays)
             .GreaterThanOrEqualTo(x => x.MinRentalDays)
-            .WithMessage("Maximum rental days cannot be below the minimum.");
+            .WithMessage("Najduži najam ne može biti kraći od najkraćeg.");
 
         RuleFor(x => x.CancellationHoursBeforePickup)
-            .InclusiveBetween(0, 720).WithMessage("Cancellation hours must be between 0 and 720.");
+            .InclusiveBetween(0, 720).WithMessage("Broj sati za otkazivanje mora biti između 0 i 720.");
 
         RuleFor(x => x.DepositAmount)
-            .GreaterThanOrEqualTo(0m).WithMessage("Deposit cannot be negative.")
-            .PrecisionScale(18, 2, true).WithMessage("Deposit can have at most 2 decimal places.");
+            .GreaterThanOrEqualTo(0m).WithMessage("Kaucija ne može biti negativna.")
+            .PrecisionScale(18, 2, true).WithMessage("Kaucija može imati najviše 2 decimale.");
     }
 }

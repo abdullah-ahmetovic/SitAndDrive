@@ -17,32 +17,32 @@ public sealed class UpdateCarCommandValidator
         RuleFor(x => x.Data.CarModelId).GreaterThan(0);
 
         RuleFor(x => x.Data.LicensePlate)
-            .NotEmpty().WithMessage("License plate is required.")
-            .MaximumLength(Car.Constraints.LicensePlateMaxLength).WithMessage($"License plate can be at most {Car.Constraints.LicensePlateMaxLength} characters long.");
+            .NotEmpty().WithMessage("Registarska oznaka je obavezna.")
+            .MaximumLength(Car.Constraints.LicensePlateMaxLength).WithMessage($"Registarska oznaka može imati najviše {Car.Constraints.LicensePlateMaxLength} znakova.");
 
         RuleFor(x => x.Data.Vin)
-            .NotEmpty().WithMessage("VIN is required.")
-            .MaximumLength(Car.Constraints.VinMaxLength).WithMessage($"VIN can be at most {Car.Constraints.VinMaxLength} characters long.");
+            .NotEmpty().WithMessage("VIN je obavezan.")
+            .MaximumLength(Car.Constraints.VinMaxLength).WithMessage($"VIN može imati najviše {Car.Constraints.VinMaxLength} znakova.");
 
         RuleFor(x => x.Data.Color)
-            .NotEmpty().WithMessage("Color is required.")
-            .MaximumLength(Car.Constraints.ColorMaxLength).WithMessage($"Color can be at most {Car.Constraints.ColorMaxLength} characters long.");
+            .NotEmpty().WithMessage("Boja je obavezna.")
+            .MaximumLength(Car.Constraints.ColorMaxLength).WithMessage($"Boja može imati najviše {Car.Constraints.ColorMaxLength} znakova.");
 
         RuleFor(x => x.Data.Transmission).IsInEnum();
         RuleFor(x => x.Data.Status).IsInEnum();
 
         RuleFor(x => x.Data.Year)
-            .InclusiveBetween(Car.Constraints.MinYear, maxYear).WithMessage($"Year must be between {Car.Constraints.MinYear} and {maxYear}.");
+            .InclusiveBetween(Car.Constraints.MinYear, maxYear).WithMessage($"Godište mora biti između {Car.Constraints.MinYear} i {maxYear}.");
 
         RuleFor(x => x.Data.PowerKw)
-            .GreaterThan(0d).WithMessage("Power must be greater than 0.");
+            .GreaterThan(0d).WithMessage("Snaga mora biti veća od 0.");
 
         // Zero is valid for electric cars.
         RuleFor(x => x.Data.FuelConsumption)
-            .GreaterThanOrEqualTo(0d).WithMessage("Fuel consumption cannot be negative.");
+            .GreaterThanOrEqualTo(0d).WithMessage("Potrošnja goriva ne može biti negativna.");
 
         RuleFor(x => x.Data.DailyPrice)
-            .GreaterThan(0m).WithMessage("Daily price must be greater than 0.")
-            .PrecisionScale(Car.Constraints.DailyPricePrecision, Car.Constraints.DailyPriceScale, true).WithMessage($"Daily price can have at most {Car.Constraints.DailyPriceScale} decimal places.");
+            .GreaterThan(0m).WithMessage("Cijena po danu mora biti veća od 0.")
+            .PrecisionScale(Car.Constraints.DailyPricePrecision, Car.Constraints.DailyPriceScale, true).WithMessage($"Cijena po danu može imati najviše {Car.Constraints.DailyPriceScale} decimale.");
     }
 }

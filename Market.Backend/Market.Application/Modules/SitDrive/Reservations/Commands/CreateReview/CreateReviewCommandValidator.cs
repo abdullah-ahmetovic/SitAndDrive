@@ -11,10 +11,10 @@ public sealed class CreateReviewCommandValidator
 
         RuleFor(x => x.Data.Rating)
             .InclusiveBetween(CarReview.Constraints.MinRating, CarReview.Constraints.MaxRating)
-            .WithMessage($"Rating must be between {CarReview.Constraints.MinRating} and {CarReview.Constraints.MaxRating}.");
+            .WithMessage($"Ocjena mora biti između {CarReview.Constraints.MinRating} i {CarReview.Constraints.MaxRating}.");
 
         RuleFor(x => x.Data.Comment)
             .MaximumLength(CarReview.Constraints.CommentMaxLength)
-            .WithMessage($"Comment can be at most {CarReview.Constraints.CommentMaxLength} characters long.");
+            .WithMessage($"Komentar može imati najviše {CarReview.Constraints.CommentMaxLength} znakova.");
     }
 }

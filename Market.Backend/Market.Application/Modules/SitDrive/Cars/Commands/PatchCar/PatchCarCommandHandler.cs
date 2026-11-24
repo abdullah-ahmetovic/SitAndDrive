@@ -22,24 +22,24 @@ public sealed class PatchCarCommandHandler : IRequestHandler<PatchCarCommand, bo
 
         // FK checks only if provided
         if (d.BranchId.HasValue && !await _db.Branches.AnyAsync(x => x.Id == d.BranchId.Value, ct))
-            throw new InvalidOperationException("BranchId ne postoji.");
+            throw new InvalidOperationException("Odabrana poslovnica ne postoji.");
 
         if (d.ManufacturerId.HasValue && !await _db.Manufacturers.AnyAsync(x => x.Id == d.ManufacturerId.Value, ct))
-            throw new InvalidOperationException("ManufacturerId ne postoji.");
+            throw new InvalidOperationException("Odabrani proizvođač ne postoji.");
 
         if (d.CarModelId.HasValue && !await _db.CarModels.AnyAsync(x => x.Id == d.CarModelId.Value, ct))
-            throw new InvalidOperationException("CarModelId ne postoji.");
+            throw new InvalidOperationException("Odabrani model auta ne postoji.");
 
         // Unique checks only if changing LicensePlate/Vin
         if (d.LicensePlate is not null)
         {
             var plate = d.LicensePlate.Trim();
-            if (plate.Length == 0) throw new InvalidOperationException("LicensePlate ne smije biti prazan.");
+            if (plate.Length == 0) throw new InvalidOperationException("Registarska oznaka ne smije biti prazna.");
 
             var plateExists = await _db.Cars.AnyAsync(x =>
                 x.Id != car.Id && x.FirmId == car.FirmId && x.LicensePlate == plate, ct);
 
-            if (plateExists) throw new InvalidOperationException("LicensePlate već postoji za ovaj FirmId.");
+            if (plateExists) throw new InvalidOperationException("Auto s ovom registarskom oznakom već postoji.");
 
             car.LicensePlate = plate;
         }
@@ -47,12 +47,12 @@ public sealed class PatchCarCommandHandler : IRequestHandler<PatchCarCommand, bo
         if (d.Vin is not null)
         {
             var vin = d.Vin.Trim();
-            if (vin.Length == 0) throw new InvalidOperationException("Vin ne smije biti prazan.");
+            if (vin.Length == 0) throw new InvalidOperationException("VIN ne smije biti prazan.");
 
             var vinExists = await _db.Cars.AnyAsync(x =>
                 x.Id != car.Id && x.FirmId == car.FirmId && x.Vin == vin, ct);
 
-            if (vinExists) throw new InvalidOperationException("Vin već postoji za ovaj FirmId.");
+            if (vinExists) throw new InvalidOperationException("Auto s ovim VIN brojem već postoji.");
 
             car.Vin = vin;
         }
@@ -61,28 +61,28 @@ public sealed class PatchCarCommandHandler : IRequestHandler<PatchCarCommand, bo
         if (d.Color is not null)
         {
             var color = d.Color.Trim();
-            if (color.Length == 0) throw new InvalidOperationException("Color ne smije biti prazan.");
+            if (color.Length == 0) throw new InvalidOperationException("Boja ne smije biti prazna.");
             car.Color = color;
         }
         if (d.BranchId.HasValue)
         {
-            if (d.BranchId.Value <= 0) throw new InvalidOperationException("BranchId mora biti > 0.");
+            if (d.BranchId.Value <= 0) throw new InvalidOperationException("Poslovnica je obavezna.");
             if (!await _db.Branches.AnyAsync(x => x.Id == d.BranchId.Value, ct))
-                throw new InvalidOperationException("BranchId ne postoji.");
+                throw new InvalidOperationException("Odabrana poslovnica ne postoji.");
         }
 
         if (d.ManufacturerId.HasValue)
         {
-            if (d.ManufacturerId.Value <= 0) throw new InvalidOperationException("ManufacturerId mora biti > 0.");
+            if (d.ManufacturerId.Value <= 0) throw new InvalidOperationException("Proizvođač je obavezan.");
             if (!await _db.Manufacturers.AnyAsync(x => x.Id == d.ManufacturerId.Value, ct))
-                throw new InvalidOperationException("ManufacturerId ne postoji.");
+                throw new InvalidOperationException("Odabrani proizvođač ne postoji.");
         }
 
         if (d.CarModelId.HasValue)
         {
-            if (d.CarModelId.Value <= 0) throw new InvalidOperationException("CarModelId mora biti > 0.");
+            if (d.CarModelId.Value <= 0) throw new InvalidOperationException("Model auta je obavezan.");
             if (!await _db.CarModels.AnyAsync(x => x.Id == d.CarModelId.Value, ct))
-                throw new InvalidOperationException("CarModelId ne postoji.");
+                throw new InvalidOperationException("Odabrani model auta ne postoji.");
         }
 
         if (d.Transmission.HasValue) car.Transmission = d.Transmission.Value;
