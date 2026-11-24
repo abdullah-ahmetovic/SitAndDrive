@@ -1,9 +1,11 @@
 using Market.Application.Abstractions;
 using Market.Application.Modules.SitDrive.Reservations.Commands.ApproveReservation;
 using Market.Application.Modules.SitDrive.Reservations.Commands.CancelReservation;
+using Market.Application.Modules.SitDrive.Reservations.Commands.ChangeInvoiceCurrency;
 using Market.Application.Modules.SitDrive.Reservations.Commands.CloseReservation;
 using Market.Application.Modules.SitDrive.Reservations.Commands.CreateReservation;
 using Market.Application.Modules.SitDrive.Reservations.Commands.CreateReview;
+using Market.Application.Modules.SitDrive.Reservations.Commands.PayInvoice;
 using Market.Application.Modules.SitDrive.Reservations.Commands.RejectReservation;
 using Market.Application.Modules.SitDrive.Reservations.Queries.GetInvoice;
 using Market.Application.Modules.SitDrive.Reservations.Queries.GetMyReservations;
@@ -71,6 +73,29 @@ public sealed class ReservationsController : ControllerBase
     {
         var invoice = await _mediator.Send(new GetInvoiceQuery(id), ct);
         return File(_invoicePdf.Generate(invoice), "application/pdf", $"racun-{invoice.ReservationId}.pdf");
+    }
+
+    // The owner of the invoice or an admin chooses the payment currency, only before the payment.
+    [Authorize]
+    [HttpPut("{id:int}/invoice/currency")]
+    public async Task<IActionResult> ChangeInvoiceCurrency(
+        [FromRoute] int id,
+        [FromBody] ChangeInvoiceCurrencyRequestDto request,
+        CancellationToken ct = default)
+    {
+        await _mediator.Send(new ChangeInvoiceCurrencyCommand(id, request.CurrencyCode), ct);
+        return NoContent();
+    }
+
+    [Authorize(Roles = nameof(UserRole.Admin))]
+    [HttpPost("{id:int}/invoice/payments")]
+    public async Task<ActionResult<int>> PayInvoice(
+        [FromRoute] int id,
+        [FromBody] PayInvoiceRequestDto request,
+        CancellationToken ct = default)
+    {
+        var transactionId = await _mediator.Send(new PayInvoiceCommand(id, request), ct);
+        return StatusCode(StatusCodes.Status201Created, transactionId);
     }
 
     [Authorize(Roles = nameof(UserRole.Customer))]

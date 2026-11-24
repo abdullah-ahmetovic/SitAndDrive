@@ -1,0 +1,91 @@
+<mat-card class="invoice-card">
+  <mat-card-content>
+    @if (invoice) {
+      <div class="header">
+        <h3>Racun #{{ invoice.id }}</h3>
+        <button mat-button (click)="closed.emit()">Zatvori</button>
+      </div>
+      <p>{{ invoice.customerName }}, {{ invoice.carName }} ({{ invoice.licensePlate }})</p>
+      <p>Dana: {{ invoice.daysUsed }}</p>
+      <p>Osnovica: {{ invoice.basePrice | number:'1.2-2' }} KM</p>
+      <p>Popust: {{ invoice.discount | number:'1.2-2' }} KM</p>
+      <p class="total">Ukupno: {{ invoice.totalPrice | number:'1.2-2' }} KM</p>
+
+      <div class="payment">
+        @if (!invoice.isPaid) {
+          <div class="row">
+            <mat-form-field>
+              <mat-label>Valuta placanja</mat-label>
+              <mat-select [ngModel]="invoice.currencyCode" [disabled]="busy" (selectionChange)="changeCurrency($event.value)">
+                @for (c of currencies; track c.code) {
+                  <mat-option [value]="c.code">{{ c.code }} - {{ c.name }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <div>
+              @if (invoice.amountDue !== null) {
+                <p class="total">Za platiti: {{ invoice.amountDue | number:'1.2-2' }} {{ invoice.currencySymbol }}</p>
+                @if (invoice.currencyCode !== 'BAM') {
+                  <p class="hint">Danasnji kurs: 1 {{ invoice.currencyCode }} = {{ invoice.rateToBase | number:'1.2-6' }} KM. Iznos se racuna po kursu na dan placanja.</p>
+                }
+              } @else {
+                <p class="error">Za ovu valutu danas nema kursa.</p>
+              }
+            </div>
+          </div>
+
+          @if (canRecordPayment) {
+            <div class="row">
+              <mat-form-field>
+                <mat-label>Nacin placanja</mat-label>
+                <mat-select [(ngModel)]="paymentMethod">
+                  @for (m of paymentMethods; track m) {
+                    <mat-option [value]="m">{{ methodLabel(m) }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              @if (isCard) {
+                <mat-form-field>
+                  <mat-label>Broj odobrenja</mat-label>
+                  <input matInput type="number" min="1" [(ngModel)]="approvalNumber">
+                </mat-form-field>
+              }
+              <button mat-raised-button color="primary" [disabled]="busy || invoice.amountDue === null" (click)="recordPayment()">
+                Evidentiraj uplatu
+              </button>
+            </div>
+          } @else {
+            <p class="hint">Racun placate na salteru, u izabranoj valuti.</p>
+          }
+        } @else {
+          <p class="paid">Placeno</p>
+        }
+
+        @if (payments.length > 0) {
+          <table class="transactions">
+            <tr><th>Datum</th><th>Nacin</th><th>Iznos</th><th>Kurs</th><th>U KM</th></tr>
+            @for (t of payments; track t.id) {
+              <tr>
+                <td>{{ asUtc(t.paidAt) | date:'dd.MM.yyyy. HH:mm' }}</td>
+                <td>{{ methodLabel(t.paymentMethod) }}{{ t.approvalNumber ? ' #' + t.approvalNumber : '' }}</td>
+                <td>{{ t.amount | number:'1.2-2' }} {{ t.currencyCode }}</td>
+                <td>{{ t.exchangeRate | number:'1.2-6' }}</td>
+                <td>{{ t.amountInBase | number:'1.2-2' }} KM</td>
+              </tr>
+            }
+          </table>
+        }
+      </div>
+
+      @if (errorMessage) {
+        <p class="error">{{ errorMessage }}</p>
+      }
+      @if (successMessage) {
+        <p class="success">{{ successMessage }}</p>
+      }
+      <button mat-button color="primary" (click)="downloadPdf()">Preuzmi PDF</button>
+    } @else if (errorMessage) {
+      <p class="error">{{ errorMessage }}</p>
+    }
+  </mat-card-content>
+</mat-card>

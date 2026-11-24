@@ -10,6 +10,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
 import { ReservationService } from '../../../services/reservation.service';
+import { InvoicePanelComponent } from '../../../components/invoice-panel/invoice-panel.component';
 import {
   RESERVATION_STATUS_LABELS,
   ReservationListItem,
@@ -30,6 +31,7 @@ import {
     MatProgressSpinnerModule,
     MatSelectModule,
     MatTableModule,
+    InvoicePanelComponent,
   ],
   templateUrl: './my-reservations.component.html',
   styleUrl: './my-reservations.component.scss'
@@ -49,6 +51,9 @@ export class MyReservationsComponent implements OnInit {
   comment = '';
   reviewError = '';
   saving = false;
+
+  /** Reservation whose invoice is open: the customer chooses the payment currency there. */
+  invoiceReservationId?: number;
 
   constructor(private reservationService: ReservationService) {}
 

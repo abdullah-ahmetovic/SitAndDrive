@@ -1,6 +1,10 @@
 <div class="my-reservations-container">
   <h2>Moje rezervacije</h2>
 
+  @if (invoiceReservationId) {
+    <app-invoice-panel [reservationId]="invoiceReservationId" (closed)="invoiceReservationId = undefined"></app-invoice-panel>
+  }
+
   @if (reviewing) {
     <mat-card class="review-card">
       <mat-card-content>
@@ -70,6 +74,7 @@
             <button mat-button color="warn" (click)="cancel(r)">Otkazi</button>
           }
           @if (hasInvoice(r)) {
+            <button mat-button color="primary" (click)="invoiceReservationId = r.id">Racun</button>
             <button mat-button color="primary" (click)="downloadInvoice(r)">Racun PDF</button>
           }
           @if (canReview(r)) {

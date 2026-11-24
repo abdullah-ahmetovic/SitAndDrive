@@ -9,6 +9,11 @@ namespace Market.Domain.Entities.Finance;
 public class CurrencyEntity : BaseEntity
 {
     /// <summary>
+    /// Id of the base currency KM (BAM) from the static seed.
+    /// </summary>
+    public const int BaseCurrencyId = 1;
+
+    /// <summary>
     /// ISO 4217 code in upper case, e.g. "BAM", "EUR".
     /// </summary>
     public string Code { get; set; } = string.Empty;

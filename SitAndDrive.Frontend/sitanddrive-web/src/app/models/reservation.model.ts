@@ -58,6 +58,48 @@ export interface Invoice {
   discount: number;
   totalPrice: number;
   issuedAt: string;
+  /** Currency the customer pays in, e.g. "EUR". */
+  currencyCode: string;
+  currencySymbol: string;
+  /** Before the payment: the total with today's rate. After it: the amount that was paid. */
+  amountDue: number | null;
+  /** KM for 1 unit of the currency: today's rate before the payment, the applied rate after it. */
+  rateToBase: number | null;
+  isPaid: boolean;
+  transactions: InvoiceTransaction[];
+}
+
+export enum TransactionType {
+  Payment = 0,
+  Refund = 1
+}
+
+/** Payment methods at the counter (values from the backend PaymentMethod enum). */
+export enum PaymentMethod {
+  Cash = 2,
+  Card = 4
+}
+
+export const PAYMENT_METHOD_LABELS: Record<number, string> = {
+  [PaymentMethod.Cash]: 'Gotovina',
+  [PaymentMethod.Card]: 'Kartica'
+};
+
+export interface InvoiceTransaction {
+  id: number;
+  type: TransactionType;
+  paymentMethod: number;
+  approvalNumber: number | null;
+  currencyCode: string;
+  amount: number;
+  exchangeRate: number;
+  amountInBase: number;
+  paidAt: string;
+}
+
+export interface PayInvoiceRequest {
+  paymentMethod: PaymentMethod;
+  approvalNumber: number | null;
 }
 
 export interface ReservationFilter {

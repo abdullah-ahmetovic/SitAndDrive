@@ -61,18 +61,12 @@
     </mat-card>
   }
 
-  @if (invoice) {
-    <mat-card class="filter-card">
-      <mat-card-content>
-        <h3>Racun #{{ invoice.id }}</h3>
-        <p>{{ invoice.customerName }}, {{ invoice.carName }} ({{ invoice.licensePlate }})</p>
-        <p>Dana: {{ invoice.daysUsed }}</p>
-        <p>Osnovica: {{ invoice.basePrice | number:'1.2-2' }} KM</p>
-        <p>Popust: {{ invoice.discount | number:'1.2-2' }} KM</p>
-        <p class="total">Ukupno: {{ invoice.totalPrice | number:'1.2-2' }} KM</p>
-        <button mat-button color="primary" (click)="downloadPdf(invoice.reservationId)">Preuzmi PDF</button>
-      </mat-card-content>
-    </mat-card>
+  @if (invoiceReservationId) {
+    <app-invoice-panel
+      [reservationId]="invoiceReservationId"
+      [canRecordPayment]="true"
+      (closed)="invoiceReservationId = undefined">
+    </app-invoice-panel>
   }
 
   @if (loading) {
