@@ -13,6 +13,7 @@ import { MatTableModule } from '@angular/material/table';
 import { finalize } from 'rxjs/operators';
 import { Currency, ExchangeRate } from '../../../models/currency.model';
 import { CurrencyService } from '../../../services/currency.service';
+import { NotificationService } from '../../../services/notification.service';
 
 /**
  * Exchange rate list for administrators: rate history, a new rate and deleting a rate.
@@ -57,7 +58,7 @@ export class ExchangeRatesPageComponent implements OnInit {
   successMessage = '';
   today = new Date().toISOString().slice(0, 10);
 
-  constructor(private fb: FormBuilder, private currencyService: CurrencyService) {
+  constructor(private fb: FormBuilder, private currencyService: CurrencyService, private notify: NotificationService) {
     this.form = this.fb.group({
       currencyCode: ['', Validators.required],
       // the smallest positive number with 6 decimals
@@ -136,18 +137,21 @@ export class ExchangeRatesPageComponent implements OnInit {
 
   deleteRate(rate: ExchangeRate): void {
     const validFrom = formatDate(rate.validFromUtc, 'dd.MM.yyyy.', 'en-US');
-    if (!confirm(`Obrisati kurs ${rate.currencyCode} koji vazi od ${validFrom}?`)) {
-      return;
-    }
-
-    this.successMessage = '';
-    this.currencyService.deleteRate(rate.id).subscribe({
-      next: () => {
-        this.successMessage = 'Kurs je obrisan.';
-        this.loadRates();
-      },
-      error: (err) => (this.errorMessage = err.error?.message || 'Kurs nije obrisan.'),
-    });
+    this.notify
+      .confirm('Brisanje kursa', `Obrisati kurs ${rate.currencyCode} koji vazi od ${validFrom}? Ranija placanja zadrzavaju svoj kurs.`, 'Obrisi', true)
+      .subscribe((confirmed) => {
+        if (!confirmed) {
+          return;
+        }
+        this.successMessage = '';
+        this.currencyService.deleteRate(rate.id).subscribe({
+          next: () => {
+            this.notify.success('Kurs je obrisan.');
+            this.loadRates();
+          },
+          error: (err) => this.notify.errorFrom(err, 'Kurs nije obrisan.'),
+        });
+      });
   }
 
   refreshRates(): void {

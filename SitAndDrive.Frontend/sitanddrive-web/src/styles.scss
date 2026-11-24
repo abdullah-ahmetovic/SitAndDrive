@@ -36,3 +36,19 @@ body {
   height: 100%;
 }
 /* You can add global styles to this file, and also import other style files */
+
+/* Snackbar messages from NotificationService: green after a successful action, red for an error. */
+.snack-success .mdc-snackbar__surface {
+  background-color: #2e7d32 !important;
+}
+
+.snack-error .mdc-snackbar__surface {
+  background-color: #c62828 !important;
+}
+
+.snack-success .mdc-snackbar__label,
+.snack-error .mdc-snackbar__label,
+.snack-success .mat-mdc-snack-bar-action,
+.snack-error .mat-mdc-snack-bar-action {
+  color: #fff !important;
+}

@@ -19,6 +19,7 @@ import {
   ReservationListItem,
   ReservationStatus
 } from '../../../models/reservation.model';
+import { NotificationService } from '../../../services/notification.service';
 
 @Component({
   selector: 'app-reservation-admin',
@@ -66,7 +67,7 @@ export class ReservationAdminComponent implements OnInit {
   /** Reservation whose invoice is open in the invoice panel. */
   invoiceReservationId?: number;
 
-  constructor(private reservationService: ReservationService) {}
+  constructor(private reservationService: ReservationService, private notify: NotificationService) {}
 
   ngOnInit(): void {
     this.loadReservations();
@@ -125,15 +126,23 @@ export class ReservationAdminComponent implements OnInit {
   }
 
   approve(reservation: ReservationListItem): void {
-    if (confirm(`Odobriti rezervaciju #${reservation.id} za ${reservation.customerName}?`)) {
-      this.decide(this.reservationService.approve(reservation.id));
-    }
+    this.notify
+      .confirm('Odobravanje rezervacije', `Odobriti rezervaciju #${reservation.id} za ${reservation.customerName}?`, 'Odobri')
+      .subscribe((confirmed) => {
+        if (confirmed) {
+          this.decide(this.reservationService.approve(reservation.id), 'Rezervacija je odobrena.');
+        }
+      });
   }
 
   reject(reservation: ReservationListItem): void {
-    if (confirm(`Odbiti rezervaciju #${reservation.id} za ${reservation.customerName}?`)) {
-      this.decide(this.reservationService.reject(reservation.id));
-    }
+    this.notify
+      .confirm('Odbijanje rezervacije', `Odbiti rezervaciju #${reservation.id} za ${reservation.customerName}?`, 'Odbij', true)
+      .subscribe((confirmed) => {
+        if (confirmed) {
+          this.decide(this.reservationService.reject(reservation.id), 'Rezervacija je odbijena.');
+        }
+      });
   }
 
   startClosing(reservation: ReservationListItem): void {
@@ -178,10 +187,13 @@ export class ReservationAdminComponent implements OnInit {
     this.invoiceReservationId = id;
   }
 
-  private decide(request: Observable<void>): void {
+  private decide(request: Observable<void>, successMessage: string): void {
     request.subscribe({
-      next: () => this.loadReservations(),
-      error: (err) => alert('Greska: ' + (err.error?.message || err.message))
+      next: () => {
+        this.notify.success(successMessage);
+        this.loadReservations();
+      },
+      error: (err) => this.notify.errorFrom(err, 'Akcija nije uspjela.')
     });
   }
 }

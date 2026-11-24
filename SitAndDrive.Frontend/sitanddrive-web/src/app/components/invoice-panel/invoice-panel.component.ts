@@ -17,6 +17,7 @@ import {
 } from '../../models/reservation.model';
 import { CurrencyService } from '../../services/currency.service';
 import { ReservationService } from '../../services/reservation.service';
+import { NotificationService } from '../../services/notification.service';
 
 /**
  * Invoice of a closed rental. The invoice is in KM. Before the payment the owner or the admin chooses the
@@ -52,6 +53,7 @@ export class InvoicePanelComponent implements OnChanges {
   constructor(
     private reservationService: ReservationService,
     private currencyService: CurrencyService,
+    private notify: NotificationService,
     @Inject(LOCALE_ID) private locale: string
   ) {}
 
@@ -122,10 +124,12 @@ export class InvoicePanelComponent implements OnChanges {
     }
 
     const amount = `${this.money(this.invoice.amountDue ?? 0)} ${this.invoice.currencyCode}`;
-    if (!confirm(`Evidentirati uplatu ${amount} (${this.methodLabel(this.paymentMethod)})? Nakon uplate valuta se ne moze mijenjati.`)) {
-      return;
-    }
+    this.notify
+      .confirm('Evidentiranje uplate', `Evidentirati uplatu ${amount} (${this.methodLabel(this.paymentMethod)})? Nakon uplate valuta se ne moze mijenjati.`, 'Evidentiraj uplatu')
+      .subscribe((confirmed) => confirmed && this.sendPayment());
+  }
 
+  private sendPayment(): void {
     this.busy = true;
     this.errorMessage = '';
     this.reservationService
@@ -136,7 +140,7 @@ export class InvoicePanelComponent implements OnChanges {
       .pipe(finalize(() => (this.busy = false)))
       .subscribe({
         next: () => {
-          this.successMessage = 'Uplata je evidentirana.';
+          this.notify.success('Uplata je evidentirana.');
           this.approvalNumber = null;
           this.load();
         },
@@ -157,10 +161,12 @@ export class InvoicePanelComponent implements OnChanges {
       this.errorMessage = 'Razlog povrata je obavezan.';
       return;
     }
-    if (!confirm(`Vratiti ${this.money(amount)} ${this.invoice.currencyCode} kupcu (${this.methodLabel(this.payments[0].paymentMethod)})? Povrat se ne moze ponistiti.`)) {
-      return;
-    }
+    this.notify
+      .confirm('Povrat novca', `Vratiti ${this.money(amount)} ${this.invoice.currencyCode} kupcu (${this.methodLabel(this.payments[0].paymentMethod)})? Povrat se ne moze ponistiti.`, 'Vrati novac', true)
+      .subscribe((confirmed) => confirmed && this.sendRefund(amount));
+  }
 
+  private sendRefund(amount: number): void {
     this.busy = true;
     this.errorMessage = '';
     this.successMessage = '';
@@ -169,7 +175,7 @@ export class InvoicePanelComponent implements OnChanges {
       .pipe(finalize(() => (this.busy = false)))
       .subscribe({
         next: () => {
-          this.successMessage = 'Povrat je evidentiran.';
+          this.notify.success('Povrat je evidentiran.');
           this.refundAmount = null;
           this.refundReason = '';
           this.load();
