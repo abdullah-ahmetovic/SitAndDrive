@@ -46,6 +46,9 @@ export class InvoicePanelComponent implements OnChanges {
   paymentMethod = PaymentMethod.Cash;
   approvalNumber: number | null = null;
 
+  refundAmount: number | null = null;
+  refundReason = '';
+
   constructor(private reservationService: ReservationService, private currencyService: CurrencyService) {}
 
   ngOnChanges(): void {
@@ -63,8 +66,16 @@ export class InvoicePanelComponent implements OnChanges {
     return this.paymentMethod === PaymentMethod.Card;
   }
 
-  get payments(): InvoiceTransaction[] {
-    return this.invoice?.transactions.filter((t) => t.type === TransactionType.Payment) ?? [];
+  get transactions(): InvoiceTransaction[] {
+    return this.invoice?.transactions ?? [];
+  }
+
+  get canRefund(): boolean {
+    return this.canRecordPayment && !!this.invoice?.isPaid && this.invoice.refundableAmount > 0;
+  }
+
+  isRefund(transaction: InvoiceTransaction): boolean {
+    return transaction.type === TransactionType.Refund;
   }
 
   /** The backend saves UTC, but SQL Server returns it without "Z", so it is marked here to show local time. */
@@ -122,6 +133,44 @@ export class InvoicePanelComponent implements OnChanges {
         },
         error: (err) => (this.errorMessage = err.error?.message || 'Uplata nije evidentirana.'),
       });
+  }
+
+  refund(): void {
+    if (!this.invoice || this.busy) {
+      return;
+    }
+    const amount = Number(this.refundAmount);
+    if (!(amount > 0) || amount > this.invoice.refundableAmount || !/^\d+(\.\d{1,2})?$/.test(String(amount))) {
+      this.errorMessage = `Iznos povrata mora biti izmedju 0,01 i ${this.invoice.refundableAmount.toFixed(2)} ${this.invoice.currencyCode}.`;
+      return;
+    }
+    if (!this.refundReason.trim()) {
+      this.errorMessage = 'Razlog povrata je obavezan.';
+      return;
+    }
+    if (!confirm(`Vratiti ${amount.toFixed(2)} ${this.invoice.currencyCode} kupcu (${this.methodLabel(this.payments[0].paymentMethod)})? Povrat se ne moze ponistiti.`)) {
+      return;
+    }
+
+    this.busy = true;
+    this.errorMessage = '';
+    this.successMessage = '';
+    this.reservationService
+      .refundPayment(this.reservationId, { amount, reason: this.refundReason.trim() })
+      .pipe(finalize(() => (this.busy = false)))
+      .subscribe({
+        next: () => {
+          this.successMessage = 'Povrat je evidentiran.';
+          this.refundAmount = null;
+          this.refundReason = '';
+          this.load();
+        },
+        error: (err) => (this.errorMessage = err.error?.message || 'Povrat nije evidentiran.'),
+      });
+  }
+
+  get payments(): InvoiceTransaction[] {
+    return this.transactions.filter((t) => t.type === TransactionType.Payment);
   }
 
   downloadPdf(): void {

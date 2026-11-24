@@ -9,6 +9,7 @@ import {
   CreateReviewRequest,
   Invoice,
   PayInvoiceRequest,
+  RefundPaymentRequest,
   ReservationFilter,
   ReservationListItem
 } from '../models/reservation.model';
@@ -68,6 +69,11 @@ export class ReservationService {
   /** The admin records the payment of the whole invoice at the counter. */
   payInvoice(id: number, request: PayInvoiceRequest): Observable<number> {
     return this.http.post<number>(`${this.baseUrl}/${id}/invoice/payments`, request);
+  }
+
+  /** The admin returns all or part of the payment, in the payment currency. */
+  refundPayment(id: number, request: RefundPaymentRequest): Observable<number> {
+    return this.http.post<number>(`${this.baseUrl}/${id}/invoice/refunds`, request);
   }
 
   /** The PDF needs the login token, so it is fetched here instead of through a plain link. */

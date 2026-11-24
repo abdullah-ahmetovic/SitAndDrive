@@ -66,6 +66,9 @@ export interface Invoice {
   /** KM for 1 unit of the currency: today's rate before the payment, the applied rate after it. */
   rateToBase: number | null;
   isPaid: boolean;
+  /** Returned so far and still returnable, in the payment currency. */
+  refundedAmount: number;
+  refundableAmount: number;
   transactions: InvoiceTransaction[];
 }
 
@@ -95,6 +98,13 @@ export interface InvoiceTransaction {
   exchangeRate: number;
   amountInBase: number;
   paidAt: string;
+  reason: string | null;
+}
+
+export interface RefundPaymentRequest {
+  /** In the payment currency. */
+  amount: number;
+  reason: string;
 }
 
 export interface PayInvoiceRequest {

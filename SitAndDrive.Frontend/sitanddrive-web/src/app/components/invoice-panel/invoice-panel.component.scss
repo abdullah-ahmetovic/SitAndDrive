@@ -66,3 +66,20 @@
     border-bottom: 1px solid #e0e0e0;
   }
 }
+
+.refunded {
+  color: #c62828;
+  font-weight: normal;
+}
+
+.refund-row td {
+  color: #c62828;
+}
+
+.refund {
+  margin-top: 12px;
+
+  .reason {
+    flex: 1;
+  }
+}

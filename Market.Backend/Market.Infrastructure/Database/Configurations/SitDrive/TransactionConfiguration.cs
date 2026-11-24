@@ -22,6 +22,8 @@ public sealed class TransactionConfiguration : IEntityTypeConfiguration<Transact
         builder.Property(x => x.ExchangeRate)
             .HasPrecision(Transaction.Constraints.RatePrecision, Transaction.Constraints.RateScale);
 
+        builder.Property(x => x.Reason).HasMaxLength(Transaction.Constraints.ReasonMaxLength);
+
         builder.HasOne(x => x.Currency)
             .WithMany()
             .HasForeignKey(x => x.CurrencyId)

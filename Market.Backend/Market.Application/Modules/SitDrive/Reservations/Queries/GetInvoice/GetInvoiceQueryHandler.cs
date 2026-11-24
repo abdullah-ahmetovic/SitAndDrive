@@ -51,7 +51,8 @@ public sealed class GetInvoiceQueryHandler : IRequestHandler<GetInvoiceQuery, In
                         Amount = t.Amount,
                         ExchangeRate = t.ExchangeRate,
                         AmountInBase = t.AmountInBase,
-                        PaidAt = t.PaidAt
+                        PaidAt = t.PaidAt,
+                        Reason = t.Reason
                     })
                     .ToList()
             })
@@ -63,6 +64,8 @@ public sealed class GetInvoiceQueryHandler : IRequestHandler<GetInvoiceQuery, In
         {
             invoice.AmountDue = payment.Amount;
             invoice.RateToBase = payment.ExchangeRate;
+            invoice.RefundedAmount = invoice.Transactions.Where(t => t.Type == TransactionType.Refund).Sum(t => t.Amount);
+            invoice.RefundableAmount = payment.Amount - invoice.RefundedAmount;
             return invoice;
         }
 
