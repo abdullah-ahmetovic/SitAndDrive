@@ -117,8 +117,9 @@ export class ReservationAdminComponent implements OnInit {
     return reservation.status === ReservationStatus.Completed;
   }
 
-  statusLabel(status: ReservationStatus): string {
-    return RESERVATION_STATUS_LABELS[status];
+  statusText(reservation: ReservationListItem): string {
+    const label = RESERVATION_STATUS_LABELS[reservation.status];
+    return reservation.isLateCancellation ? `${label} (kasno)` : label;
   }
 
   approve(reservation: ReservationListItem): void {

@@ -79,7 +79,6 @@ export class MyReservationsComponent implements OnInit {
     this.loadReservations();
   }
 
-  /** The server decides about the deadline, so a late attempt shows its message. */
   canCancel(reservation: ReservationListItem): boolean {
     return reservation.status === ReservationStatus.Pending || reservation.status === ReservationStatus.Approved;
   }

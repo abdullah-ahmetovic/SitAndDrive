@@ -20,4 +20,7 @@ public sealed class ReservationListItemDto
     public ReservationStatus Status { get; init; }
 
     public bool IsReviewed { get; init; }
+
+    public DateTime? CancelledAtUtc { get; init; }
+    public bool IsLateCancellation { get; init; }
 }

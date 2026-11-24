@@ -32,6 +32,8 @@ export interface ReservationListItem {
   daysCount: number;
   status: ReservationStatus;
   isReviewed: boolean;
+  cancelledAtUtc: string | null;
+  isLateCancellation: boolean;
 }
 
 export interface CreateReviewRequest {

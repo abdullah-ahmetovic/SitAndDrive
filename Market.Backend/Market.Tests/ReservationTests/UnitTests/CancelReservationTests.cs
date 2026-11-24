@@ -16,7 +16,7 @@ public class CancelReservationTests
     private const int FirmId = 7;
     private const int ReservationId = 1;
 
-    // Pickup is on 10 June and the settings allow cancelling until 24 hours before it.
+    // Pickup is on 10 June and a cancellation counts as late from 24 hours before it.
     private static readonly DateTime Pickup = new(2030, 6, 10);
 
     private sealed class FakeCurrentUser(int? userId) : IAppCurrentUser
@@ -73,24 +73,36 @@ public class CancelReservationTests
         Assert.Equal(ReservationStatus.Cancelled, (await context.Reservations.SingleAsync()).Status);
     }
 
-    [Fact]
-    public async Task Cancel_ExactlyAtTheDeadline_IsAllowed()
+    [Theory]
+    [InlineData(48, false)]
+    [InlineData(24, false)] // exactly at the deadline
+    [InlineData(23, true)]
+    [InlineData(1, true)]
+    public async Task Cancel_MarksLateCancellation(int hoursBeforePickup, bool expected)
     {
         using var context = GetInMemoryDbContext();
 
-        await Cancel(context, Before(24));
+        await Cancel(context, Before(hoursBeforePickup));
 
-        Assert.Equal(ReservationStatus.Cancelled, (await context.Reservations.SingleAsync()).Status);
+        var reservation = await context.Reservations.SingleAsync();
+        Assert.Equal(ReservationStatus.Cancelled, reservation.Status);
+        Assert.Equal(Before(hoursBeforePickup).UtcDateTime, reservation.CancelledAtUtc);
+        Assert.Equal(expected, reservation.IsLateCancellation);
     }
 
-    [Fact]
-    public async Task Cancel_AfterTheDeadline_ThrowsBusinessRule()
+    [Theory]
+    [InlineData(0)]   // at pickup
+    [InlineData(-5)]  // after pickup
+    public async Task Cancel_FromPickupOnwards_ThrowsBusinessRule(int hoursBeforePickup)
     {
         using var context = GetInMemoryDbContext();
 
-        await Assert.ThrowsAsync<MarketBusinessRuleException>(() => Cancel(context, Before(23)));
+        await Assert.ThrowsAsync<MarketBusinessRuleException>(() => Cancel(context, Before(hoursBeforePickup)));
 
-        Assert.Equal(ReservationStatus.Pending, (await context.Reservations.SingleAsync()).Status);
+        var reservation = await context.Reservations.SingleAsync();
+        Assert.Equal(ReservationStatus.Pending, reservation.Status);
+        Assert.Null(reservation.CancelledAtUtc);
+        Assert.False(reservation.IsLateCancellation);
     }
 
     [Theory]

@@ -20,6 +20,10 @@ public sealed class Reservation : BaseEntity, ITenant
     public int? ApprovedByEmployeeId { get; set; }
     public Employee? ApprovedByEmployee { get; set; }
 
+    public DateTime? CancelledAtUtc { get; set; }
+
+    public bool IsLateCancellation { get; set; }
+
     public int CustomerId { get; set; }
     public Customer Customer { get; set; } = default!;
 
