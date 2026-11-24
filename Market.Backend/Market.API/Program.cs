@@ -1,4 +1,4 @@
-﻿using Market.API;
+using Market.API;
 using Market.API.Middleware;
 using Market.Application;
 using Market.Infrastructure;
@@ -75,6 +75,19 @@ public partial class Program
                 app.UseSwagger();
                 app.UseSwaggerUI();
             }
+
+            // Regional format (numbers, dates) for texts the API builds, e.g. the invoice PDF.
+            // useUserOverride: false = the standard culture data (1.234,56), not the server's own Windows settings.
+            var culture = new System.Globalization.CultureInfo(
+                builder.Configuration["Localization:Culture"] ?? "bs-Latn-BA", useUserOverride: false);
+            app.UseRequestLocalization(options =>
+            {
+                options.DefaultRequestCulture = new Microsoft.AspNetCore.Localization.RequestCulture(culture);
+                options.SupportedCultures = [culture];
+                options.SupportedUICultures = [culture];
+                // One culture for everyone: the browser's Accept-Language does not change it.
+                options.RequestCultureProviders.Clear();
+            });
 
             // Global exception handler (IExceptionHandler)
             app.UseExceptionHandler();

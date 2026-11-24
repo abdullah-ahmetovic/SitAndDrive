@@ -12,7 +12,8 @@ namespace Market.Infrastructure.Common;
 /// </summary>
 public sealed class InvoicePdfGenerator : IInvoicePdfGenerator
 {
-    private static readonly CultureInfo Culture = CultureInfo.InvariantCulture;
+    // The request culture from configuration (Localization:Culture), e.g. 425,00 KM and 24.11.2026.
+    private static CultureInfo Culture => CultureInfo.CurrentCulture;
 
     static InvoicePdfGenerator()
     {
@@ -32,7 +33,7 @@ public sealed class InvoicePdfGenerator : IInvoicePdfGenerator
                 {
                     column.Item().Text("Sit & Drive").FontSize(22).Bold();
                     column.Item().Text($"Racun #{invoice.Id}").FontSize(16);
-                    column.Item().Text($"Datum izdavanja: {invoice.IssuedAt.ToString("dd.MM.yyyy", Culture)}");
+                    column.Item().Text($"Datum izdavanja: {invoice.IssuedAt.ToString("dd.MM.yyyy.", Culture)}");
                 });
 
                 page.Content().PaddingVertical(1, Unit.Centimetre).Column(column =>
@@ -42,7 +43,7 @@ public sealed class InvoicePdfGenerator : IInvoicePdfGenerator
                     Row(column, "Kupac", invoice.CustomerName);
                     Row(column, "Auto", invoice.CarName);
                     Row(column, "Tablica", invoice.LicensePlate);
-                    Row(column, "Preuzimanje", invoice.PickupDate.ToString("dd.MM.yyyy", Culture));
+                    Row(column, "Preuzimanje", invoice.PickupDate.ToString("dd.MM.yyyy.", Culture));
                     Row(column, "Broj dana", invoice.DaysUsed.ToString(Culture));
 
                     column.Item().PaddingVertical(6).LineHorizontal(1);
@@ -67,5 +68,5 @@ public sealed class InvoicePdfGenerator : IInvoicePdfGenerator
         });
     }
 
-    private static string Money(decimal amount) => $"{amount.ToString("0.00", Culture)} KM";
+    private static string Money(decimal amount) => $"{amount.ToString("N2", Culture)} KM";
 }
