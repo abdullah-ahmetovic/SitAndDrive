@@ -36,11 +36,15 @@ public sealed class Transaction : BaseEntity, ITenant
 
     public PaymentMethod PaymentMethod { get; set; }
 
+    /// <summary>Why the money was returned; only for a refund.</summary>
+    public string? Reason { get; set; }
+
     public static class Constraints
     {
         public const int AmountPrecision = 18;
         public const int AmountScale = 2;
         public const int RatePrecision = 18;
         public const int RateScale = 6;
+        public const int ReasonMaxLength = 200;
     }
 }

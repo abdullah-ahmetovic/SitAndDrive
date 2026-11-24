@@ -35,6 +35,12 @@ public sealed class InvoiceDto
 
     public bool IsPaid { get; init; }
 
+    /// <summary>Money returned so far, in the payment currency.</summary>
+    public decimal RefundedAmount { get; set; }
+
+    /// <summary>What can still be returned, in the payment currency (0 before the payment).</summary>
+    public decimal RefundableAmount { get; set; }
+
     public List<InvoiceTransactionDto> Transactions { get; init; } = new();
 }
 
@@ -49,4 +55,5 @@ public sealed class InvoiceTransactionDto
     public decimal ExchangeRate { get; init; }
     public decimal AmountInBase { get; init; }
     public DateTime PaidAt { get; init; }
+    public string? Reason { get; init; }
 }

@@ -111,6 +111,38 @@ public class InvoicePaymentIntegrationTests
     }
 
     [Fact]
+    public async Task AdminRefundsPartOfPayment_InvoiceShowsTheRefundAndWhatIsLeft()
+    {
+        var id = await ClosedReservationWithInvoice();
+        var admin = await Admin();
+        var customer = await Customer();
+
+        var refundBefore = await admin.PostAsJsonAsync($"{ReservationsUrl}/{id}/invoice/refunds", new { amount = 10, reason = "Test" });
+        (await admin.PostAsJsonAsync($"{ReservationsUrl}/{id}/invoice/payments",
+            new { paymentMethod = PaymentMethod.Cash, approvalNumber = (long?)null })).EnsureSuccessStatusCode();
+
+        var refund = await admin.PostAsJsonAsync($"{ReservationsUrl}/{id}/invoice/refunds", new { amount = 20, reason = "Auto vraceno ranije" });
+        var tooMuch = await admin.PostAsJsonAsync($"{ReservationsUrl}/{id}/invoice/refunds", new { amount = 100000, reason = "Previse" });
+        var byCustomer = await customer.PostAsJsonAsync($"{ReservationsUrl}/{id}/invoice/refunds", new { amount = 1, reason = "Ja" });
+        var noReason = await admin.PostAsJsonAsync($"{ReservationsUrl}/{id}/invoice/refunds", new { amount = 1, reason = "" });
+        var invoice = await customer.GetFromJsonAsync<InvoiceDto>($"{ReservationsUrl}/{id}/invoice");
+
+        Assert.Equal(HttpStatusCode.Conflict, refundBefore.StatusCode);
+        Assert.Equal(HttpStatusCode.Created, refund.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, tooMuch.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, byCustomer.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, noReason.StatusCode);
+
+        Assert.Equal(20m, invoice!.RefundedAmount);
+        Assert.Equal(invoice.TotalPrice - 20m, invoice.RefundableAmount);
+        var saved = Assert.Single(invoice.Transactions, t => t.Type == TransactionType.Refund);
+        Assert.Equal("BAM", saved.CurrencyCode);
+        Assert.Equal(1m, saved.ExchangeRate);
+        Assert.Equal(20m, saved.AmountInBase);
+        Assert.Equal("Auto vraceno ranije", saved.Reason);
+    }
+
+    [Fact]
     public async Task Pay_AsCustomer_ReturnsForbidden()
     {
         var customer = await Customer();

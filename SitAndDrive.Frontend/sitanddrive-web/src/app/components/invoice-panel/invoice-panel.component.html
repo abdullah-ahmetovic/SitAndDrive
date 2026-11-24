@@ -58,22 +58,45 @@
             <p class="hint">Racun placate na salteru, u izabranoj valuti.</p>
           }
         } @else {
-          <p class="paid">Placeno</p>
+          <p class="paid">
+            Placeno
+            @if (invoice.refundedAmount > 0) {
+              <span class="refunded">, vraceno {{ invoice.refundedAmount | number:'1.2-2' }} {{ invoice.currencyCode }}</span>
+            }
+          </p>
         }
 
-        @if (payments.length > 0) {
+        @if (transactions.length > 0) {
           <table class="transactions">
-            <tr><th>Datum</th><th>Nacin</th><th>Iznos</th><th>Kurs</th><th>U KM</th></tr>
-            @for (t of payments; track t.id) {
-              <tr>
+            <tr><th>Datum</th><th>Vrsta</th><th>Nacin</th><th>Iznos</th><th>Kurs</th><th>U KM</th><th>Razlog</th></tr>
+            @for (t of transactions; track t.id) {
+              <tr [class.refund-row]="isRefund(t)">
                 <td>{{ asUtc(t.paidAt) | date:'dd.MM.yyyy. HH:mm' }}</td>
+                <td>{{ isRefund(t) ? 'Povrat' : 'Uplata' }}</td>
                 <td>{{ methodLabel(t.paymentMethod) }}{{ t.approvalNumber ? ' #' + t.approvalNumber : '' }}</td>
-                <td>{{ t.amount | number:'1.2-2' }} {{ t.currencyCode }}</td>
+                <td>{{ isRefund(t) ? '-' : '' }}{{ t.amount | number:'1.2-2' }} {{ t.currencyCode }}</td>
                 <td>{{ t.exchangeRate | number:'1.2-6' }}</td>
-                <td>{{ t.amountInBase | number:'1.2-2' }} KM</td>
+                <td>{{ isRefund(t) ? '-' : '' }}{{ t.amountInBase | number:'1.2-2' }} KM</td>
+                <td>{{ t.reason || '' }}</td>
               </tr>
             }
           </table>
+        }
+
+        @if (canRefund) {
+          <div class="row refund">
+            <mat-form-field>
+              <mat-label>Iznos povrata ({{ invoice.currencyCode }})</mat-label>
+              <input matInput type="number" min="0.01" [max]="invoice.refundableAmount" step="0.01" [(ngModel)]="refundAmount">
+              <mat-hint>Najvise {{ invoice.refundableAmount | number:'1.2-2' }} {{ invoice.currencyCode }}</mat-hint>
+            </mat-form-field>
+            <mat-form-field class="reason">
+              <mat-label>Razlog povrata</mat-label>
+              <input matInput maxlength="200" [(ngModel)]="refundReason">
+            </mat-form-field>
+            <button mat-stroked-button color="warn" [disabled]="busy" (click)="refund()">Vrati novac</button>
+          </div>
+          <p class="hint">Novac se vraca u valuti i po kursu uplate, istim nacinom placanja.</p>
         }
       </div>
 

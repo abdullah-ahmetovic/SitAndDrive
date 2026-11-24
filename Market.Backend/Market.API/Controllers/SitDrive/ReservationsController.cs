@@ -6,6 +6,7 @@ using Market.Application.Modules.SitDrive.Reservations.Commands.CloseReservation
 using Market.Application.Modules.SitDrive.Reservations.Commands.CreateReservation;
 using Market.Application.Modules.SitDrive.Reservations.Commands.CreateReview;
 using Market.Application.Modules.SitDrive.Reservations.Commands.PayInvoice;
+using Market.Application.Modules.SitDrive.Reservations.Commands.RefundPayment;
 using Market.Application.Modules.SitDrive.Reservations.Commands.RejectReservation;
 using Market.Application.Modules.SitDrive.Reservations.Queries.GetInvoice;
 using Market.Application.Modules.SitDrive.Reservations.Queries.GetMyReservations;
@@ -95,6 +96,17 @@ public sealed class ReservationsController : ControllerBase
         CancellationToken ct = default)
     {
         var transactionId = await _mediator.Send(new PayInvoiceCommand(id, request), ct);
+        return StatusCode(StatusCodes.Status201Created, transactionId);
+    }
+
+    [Authorize(Roles = nameof(UserRole.Admin))]
+    [HttpPost("{id:int}/invoice/refunds")]
+    public async Task<ActionResult<int>> RefundPayment(
+        [FromRoute] int id,
+        [FromBody] RefundPaymentRequestDto request,
+        CancellationToken ct = default)
+    {
+        var transactionId = await _mediator.Send(new RefundPaymentCommand(id, request), ct);
         return StatusCode(StatusCodes.Status201Created, transactionId);
     }
 
