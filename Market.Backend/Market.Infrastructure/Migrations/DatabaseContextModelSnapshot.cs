@@ -585,6 +585,44 @@ namespace Market.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Market.Domain.SitDrive.Entities.CarReview", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("FirmId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ReservationId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReservationId")
+                        .IsUnique();
+
+                    b.ToTable("CarReviews", (string)null);
+                });
+
             modelBuilder.Entity("Market.Domain.SitDrive.Entities.Company", b =>
                 {
                     b.Property<int>("Id")
@@ -1238,6 +1276,17 @@ namespace Market.Infrastructure.Migrations
                     b.Navigation("Manufacturer");
                 });
 
+            modelBuilder.Entity("Market.Domain.SitDrive.Entities.CarReview", b =>
+                {
+                    b.HasOne("Market.Domain.SitDrive.Entities.Reservation", "Reservation")
+                        .WithOne("Review")
+                        .HasForeignKey("Market.Domain.SitDrive.Entities.CarReview", "ReservationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Reservation");
+                });
+
             modelBuilder.Entity("Market.Domain.SitDrive.Entities.Customer", b =>
                 {
                     b.HasOne("Market.Domain.SitDrive.Entities.Country", "Country")
@@ -1409,6 +1458,8 @@ namespace Market.Infrastructure.Migrations
                     b.Navigation("Extensions");
 
                     b.Navigation("Invoice");
+
+                    b.Navigation("Review");
                 });
 #pragma warning restore 612, 618
         }

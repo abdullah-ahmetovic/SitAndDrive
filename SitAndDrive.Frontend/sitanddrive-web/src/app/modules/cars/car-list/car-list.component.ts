@@ -43,7 +43,7 @@ import {
   styleUrl: './car-list.component.scss'
 })
 export class CarListComponent implements OnInit {
-  displayedColumns = ['id', 'licensePlate', 'manufacturer', 'model', 'year', 'transmission', 'pricePerDay', 'branch', 'actions'];
+  displayedColumns = ['id', 'licensePlate', 'manufacturer', 'model', 'year', 'transmission', 'pricePerDay', 'branch', 'rating', 'actions'];
   cars: CarListItem[] = [];
   totalItems = 0;
   page = 1;

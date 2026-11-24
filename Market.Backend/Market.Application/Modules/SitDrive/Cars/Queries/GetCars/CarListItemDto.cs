@@ -25,4 +25,7 @@ public sealed class CarListItemDto
 
     public int BranchId { get; init; }
     public string BranchName { get; init; } = default!;
+
+    public double? AverageRating { get; init; }
+    public int ReviewCount { get; init; }
 }

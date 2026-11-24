@@ -24,6 +24,7 @@ public partial class DatabaseContext : DbContext, IAppDbContext
     public DbSet<CarDamage> CarDamages => Set<CarDamage>();
 
     public DbSet<Invoice> Invoices => Set<Invoice>();
+    public DbSet<CarReview> CarReviews => Set<CarReview>();
     //public DbSet<InvoiceItem> InvoiceItems => Set<InvoiceItem>();
     public DbSet<Transaction> Transactions => Set<Transaction>();
 

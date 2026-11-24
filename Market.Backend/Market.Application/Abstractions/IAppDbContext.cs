@@ -22,6 +22,7 @@ public interface IAppDbContext
     DbSet<CarDamage> CarDamages { get; }
 
     DbSet<Invoice> Invoices { get; }
+    DbSet<CarReview> CarReviews { get; }
     //DbSet<InvoiceItem> InvoiceItems { get; }
     DbSet<Transaction> Transactions { get; }
 
