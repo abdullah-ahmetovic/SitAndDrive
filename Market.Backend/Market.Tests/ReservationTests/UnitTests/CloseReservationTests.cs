@@ -64,17 +64,19 @@ public class CloseReservationTests
     }
 
     [Theory]
-    [InlineData(0)] // returned on the pickup day
-    [InlineData(4)] // one day before the booked end
-    public async Task Close_ReturnedEarly_StillPaysAllBookedDays(int daysAfterPickup)
+    [InlineData(4, 4)] // one day before the booked end of 5 days
+    [InlineData(3, 3)] // two days early
+    [InlineData(1, 1)] // returned the day after pickup
+    [InlineData(0, 1)] // returned on the pickup day still counts as 1 day
+    public async Task Close_ReturnedEarly_PaysOnlyTheUsedDays(int daysAfterPickup, int billedDays)
     {
         using var context = GetInMemoryDbContext();
 
         await Close(context, Pickup.AddDays(daysAfterPickup));
 
         var invoice = await context.Invoices.SingleAsync();
-        Assert.Equal(5, invoice.DaysUsed);
-        Assert.Equal(5 * DailyPrice, invoice.TotalPrice);
+        Assert.Equal(billedDays, invoice.DaysUsed);
+        Assert.Equal(billedDays * DailyPrice, invoice.TotalPrice);
     }
 
     [Fact]
