@@ -36,6 +36,44 @@
     </mat-card-content>
   </mat-card>
 
+  @if (closing) {
+    <mat-card class="filter-card">
+      <mat-card-content>
+        <h3>Zatvaranje rezervacije #{{ closing.id }}: {{ closing.carName }}</h3>
+        <div class="filter-row">
+          <mat-form-field>
+            <mat-label>Datum povratka</mat-label>
+            <input matInput type="date" [max]="today" [(ngModel)]="returnedDate">
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Popust (KM)</mat-label>
+            <input matInput type="number" min="0" [(ngModel)]="discount">
+          </mat-form-field>
+
+          <button mat-raised-button color="primary" [disabled]="saving" (click)="closeRental()">Zatvori i napravi racun</button>
+          <button mat-button (click)="cancelClosing()">Odustani</button>
+        </div>
+        @if (closeError) {
+          <p class="error">{{ closeError }}</p>
+        }
+      </mat-card-content>
+    </mat-card>
+  }
+
+  @if (invoice) {
+    <mat-card class="filter-card">
+      <mat-card-content>
+        <h3>Racun #{{ invoice.id }}</h3>
+        <p>{{ invoice.customerName }}, {{ invoice.carName }} ({{ invoice.licensePlate }})</p>
+        <p>Dana: {{ invoice.daysUsed }}</p>
+        <p>Osnovica: {{ invoice.basePrice | number:'1.2-2' }} KM</p>
+        <p>Popust: {{ invoice.discount | number:'1.2-2' }} KM</p>
+        <p class="total">Ukupno: {{ invoice.totalPrice | number:'1.2-2' }} KM</p>
+      </mat-card-content>
+    </mat-card>
+  }
+
   @if (loading) {
     <div class="spinner-wrapper">
       <mat-spinner diameter="40"></mat-spinner>
@@ -89,6 +127,12 @@
             <button mat-icon-button color="warn" (click)="reject(r)" title="Odbij">
               <mat-icon>cancel</mat-icon>
             </button>
+          }
+          @if (isApproved(r)) {
+            <button mat-button color="primary" (click)="startClosing(r)">Zatvori</button>
+          }
+          @if (isCompleted(r)) {
+            <button mat-button (click)="showInvoice(r.id)">Racun</button>
           }
         </td>
       </ng-container>

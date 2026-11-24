@@ -33,6 +33,25 @@ export interface ReservationListItem {
   status: ReservationStatus;
 }
 
+export interface CloseReservationRequest {
+  returnedDate: string;
+  discount: number;
+}
+
+export interface Invoice {
+  id: number;
+  reservationId: number;
+  carName: string;
+  licensePlate: string;
+  customerName: string;
+  pickupDate: string;
+  daysUsed: number;
+  basePrice: number;
+  discount: number;
+  totalPrice: number;
+  issuedAt: string;
+}
+
 export interface ReservationFilter {
   status?: ReservationStatus | null;
   search?: string | null;
