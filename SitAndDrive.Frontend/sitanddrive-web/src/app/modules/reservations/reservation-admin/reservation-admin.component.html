@@ -70,6 +70,7 @@
         <p>Osnovica: {{ invoice.basePrice | number:'1.2-2' }} KM</p>
         <p>Popust: {{ invoice.discount | number:'1.2-2' }} KM</p>
         <p class="total">Ukupno: {{ invoice.totalPrice | number:'1.2-2' }} KM</p>
+        <button mat-button color="primary" (click)="downloadPdf(invoice.reservationId)">Preuzmi PDF</button>
       </mat-card-content>
     </mat-card>
   }

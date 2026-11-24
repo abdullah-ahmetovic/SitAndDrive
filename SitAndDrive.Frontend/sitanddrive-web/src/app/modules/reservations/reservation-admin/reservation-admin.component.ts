@@ -177,6 +177,12 @@ export class ReservationAdminComponent implements OnInit {
     });
   }
 
+  downloadPdf(id: number): void {
+    this.reservationService.downloadInvoicePdf(id).subscribe({
+      error: (err) => alert('Greska: ' + (err.error?.message || err.message))
+    });
+  }
+
   private decide(request: Observable<void>): void {
     request.subscribe({
       next: () => this.loadReservations(),

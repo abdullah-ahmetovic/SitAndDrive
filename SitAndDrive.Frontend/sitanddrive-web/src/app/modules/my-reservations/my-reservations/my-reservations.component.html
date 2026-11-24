@@ -40,6 +40,9 @@
           @if (canCancel(r)) {
             <button mat-button color="warn" (click)="cancel(r)">Otkazi</button>
           }
+          @if (hasInvoice(r)) {
+            <button mat-button color="primary" (click)="downloadInvoice(r)">Racun PDF</button>
+          }
         </td>
       </ng-container>
 
