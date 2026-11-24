@@ -8,6 +8,7 @@ import {
   CreateReservationRequest,
   CreateReviewRequest,
   Invoice,
+  PayInvoiceRequest,
   ReservationFilter,
   ReservationListItem
 } from '../models/reservation.model';
@@ -57,6 +58,16 @@ export class ReservationService {
 
   getInvoice(id: number): Observable<Invoice> {
     return this.http.get<Invoice>(`${this.baseUrl}/${id}/invoice`);
+  }
+
+  /** Chooses the payment currency of an unpaid invoice (owner or admin). */
+  changeInvoiceCurrency(id: number, currencyCode: string): Observable<void> {
+    return this.http.put<void>(`${this.baseUrl}/${id}/invoice/currency`, { currencyCode });
+  }
+
+  /** The admin records the payment of the whole invoice at the counter. */
+  payInvoice(id: number, request: PayInvoiceRequest): Observable<number> {
+    return this.http.post<number>(`${this.baseUrl}/${id}/invoice/payments`, request);
   }
 
   /** The PDF needs the login token, so it is fetched here instead of through a plain link. */

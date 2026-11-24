@@ -1,4 +1,4 @@
-﻿using Market.Domain.SitDrive.Entities;
+using Market.Domain.SitDrive.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -14,7 +14,18 @@ public sealed class TransactionConfiguration : IEntityTypeConfiguration<Transact
 
         builder.Property(x => x.FirmId).IsRequired();
 
-        builder.Property(x => x.Amount).HasPrecision(18, 2);
+        builder.Property(x => x.Amount)
+            .HasPrecision(Transaction.Constraints.AmountPrecision, Transaction.Constraints.AmountScale);
+        builder.Property(x => x.AmountInBase)
+            .HasPrecision(Transaction.Constraints.AmountPrecision, Transaction.Constraints.AmountScale);
+        // decimal(18,6) like the exchange rate list, so the saved rate is exactly the one that was applied.
+        builder.Property(x => x.ExchangeRate)
+            .HasPrecision(Transaction.Constraints.RatePrecision, Transaction.Constraints.RateScale);
+
+        builder.HasOne(x => x.Currency)
+            .WithMany()
+            .HasForeignKey(x => x.CurrencyId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(x => x.Invoice)
             .WithMany(x => x.Transactions)

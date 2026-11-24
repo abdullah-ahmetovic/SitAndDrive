@@ -1,0 +1,68 @@
+.invoice-card {
+  margin-bottom: 16px;
+
+  h3 {
+    margin: 0;
+  }
+
+  p {
+    margin: 4px 0;
+  }
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.payment {
+  margin: 12px 0;
+  padding-top: 12px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+
+  mat-form-field {
+    min-width: 200px;
+  }
+}
+
+.total {
+  font-weight: 500;
+}
+
+.hint {
+  color: #666;
+}
+
+.paid {
+  color: #2e7d32;
+  font-weight: 500;
+}
+
+.error {
+  color: #c62828;
+}
+
+.success {
+  color: #2e7d32;
+}
+
+.transactions {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+
+  th,
+  td {
+    text-align: left;
+    padding: 6px 8px;
+    border-bottom: 1px solid #e0e0e0;
+  }
+}

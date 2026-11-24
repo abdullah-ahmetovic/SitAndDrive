@@ -1,4 +1,4 @@
-﻿using Market.Domain.SitDrive.Entities;
+using Market.Domain.SitDrive.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -19,6 +19,13 @@ public sealed class InvoiceConfiguration : IEntityTypeConfiguration<Invoice>
         builder.Property(x => x.TotalPrice).HasPrecision(18, 2);
 
         builder.HasIndex(x => x.ReservationId).IsUnique();
+
+        builder.Property(x => x.CurrencyId).HasDefaultValue(Market.Domain.Entities.Finance.CurrencyEntity.BaseCurrencyId);
+
+        builder.HasOne(x => x.Currency)
+            .WithMany()
+            .HasForeignKey(x => x.CurrencyId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(x => x.Reservation)
             .WithOne(x => x.Invoice)

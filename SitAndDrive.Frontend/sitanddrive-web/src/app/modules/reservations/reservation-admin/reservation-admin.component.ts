@@ -12,8 +12,8 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
 import { ReservationService } from '../../../services/reservation.service';
+import { InvoicePanelComponent } from '../../../components/invoice-panel/invoice-panel.component';
 import {
-  Invoice,
   RESERVATION_STATUS_LABELS,
   ReservationFilter,
   ReservationListItem,
@@ -35,6 +35,7 @@ import {
     MatProgressSpinnerModule,
     MatSelectModule,
     MatTableModule,
+    InvoicePanelComponent,
   ],
   templateUrl: './reservation-admin.component.html',
   styleUrl: './reservation-admin.component.scss'
@@ -62,7 +63,8 @@ export class ReservationAdminComponent implements OnInit {
   discount = 0;
   closeError = '';
   saving = false;
-  invoice?: Invoice;
+  /** Reservation whose invoice is open in the invoice panel. */
+  invoiceReservationId?: number;
 
   constructor(private reservationService: ReservationService) {}
 
@@ -139,7 +141,7 @@ export class ReservationAdminComponent implements OnInit {
     this.returnedDate = this.today;
     this.discount = 0;
     this.closeError = '';
-    this.invoice = undefined;
+    this.invoiceReservationId = undefined;
   }
 
   cancelClosing(): void {
@@ -172,16 +174,8 @@ export class ReservationAdminComponent implements OnInit {
   }
 
   showInvoice(id: number): void {
-    this.reservationService.getInvoice(id).subscribe({
-      next: (invoice) => this.invoice = invoice,
-      error: (err) => alert('Greska: ' + (err.error?.message || err.message))
-    });
-  }
-
-  downloadPdf(id: number): void {
-    this.reservationService.downloadInvoicePdf(id).subscribe({
-      error: (err) => alert('Greska: ' + (err.error?.message || err.message))
-    });
+    this.closing = undefined;
+    this.invoiceReservationId = id;
   }
 
   private decide(request: Observable<void>): void {

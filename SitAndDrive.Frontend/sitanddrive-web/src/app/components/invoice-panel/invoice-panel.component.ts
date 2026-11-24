@@ -1,0 +1,139 @@
+import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { finalize } from 'rxjs/operators';
+import { Currency } from '../../models/currency.model';
+import {
+  Invoice,
+  InvoiceTransaction,
+  PAYMENT_METHOD_LABELS,
+  PaymentMethod,
+  TransactionType
+} from '../../models/reservation.model';
+import { CurrencyService } from '../../services/currency.service';
+import { ReservationService } from '../../services/reservation.service';
+
+/**
+ * Invoice of a closed rental. The invoice is in KM. Before the payment the owner or the admin chooses the
+ * currency, and the amount shows today's rate. The admin records the payment, which saves the currency,
+ * the amount and the applied rate.
+ */
+@Component({
+  selector: 'app-invoice-panel',
+  standalone: true,
+  imports: [CommonModule, FormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  templateUrl: './invoice-panel.component.html',
+  styleUrl: './invoice-panel.component.scss',
+})
+export class InvoicePanelComponent implements OnChanges {
+  @Input({ required: true }) reservationId!: number;
+  /** Only the admin records payments. */
+  @Input() canRecordPayment = false;
+  @Output() closed = new EventEmitter<void>();
+
+  invoice?: Invoice;
+  currencies: Currency[] = [];
+  errorMessage = '';
+  successMessage = '';
+  busy = false;
+
+  readonly paymentMethods = [PaymentMethod.Cash, PaymentMethod.Card];
+  paymentMethod = PaymentMethod.Cash;
+  approvalNumber: number | null = null;
+
+  constructor(private reservationService: ReservationService, private currencyService: CurrencyService) {}
+
+  ngOnChanges(): void {
+    this.successMessage = '';
+    this.load();
+    if (this.currencies.length === 0) {
+      // Only currencies with a rate can be chosen for a payment.
+      this.currencyService.getCurrencies().subscribe({
+        next: (currencies) => (this.currencies = currencies.filter((c) => c.rateToBase !== null)),
+      });
+    }
+  }
+
+  get isCard(): boolean {
+    return this.paymentMethod === PaymentMethod.Card;
+  }
+
+  get payments(): InvoiceTransaction[] {
+    return this.invoice?.transactions.filter((t) => t.type === TransactionType.Payment) ?? [];
+  }
+
+  /** The backend saves UTC, but SQL Server returns it without "Z", so it is marked here to show local time. */
+  asUtc(value: string): string {
+    return /Z|[+-]\d\d:\d\d$/.test(value) ? value : `${value}Z`;
+  }
+
+  methodLabel(method: number): string {
+    return PAYMENT_METHOD_LABELS[method] ?? String(method);
+  }
+
+  changeCurrency(code: string): void {
+    this.busy = true;
+    this.errorMessage = '';
+    this.successMessage = '';
+    this.reservationService
+      .changeInvoiceCurrency(this.reservationId, code)
+      .pipe(finalize(() => (this.busy = false)))
+      .subscribe({
+        next: () => this.load(),
+        error: (err) => {
+          this.errorMessage = err.error?.message || 'Valuta nije promijenjena.';
+          this.load();
+        },
+      });
+  }
+
+  recordPayment(): void {
+    if (!this.invoice || this.busy) {
+      return;
+    }
+    if (this.isCard && !(this.approvalNumber && this.approvalNumber > 0)) {
+      this.errorMessage = 'Broj odobrenja je obavezan za placanje karticom.';
+      return;
+    }
+
+    const amount = `${this.invoice.amountDue?.toFixed(2)} ${this.invoice.currencyCode}`;
+    if (!confirm(`Evidentirati uplatu ${amount} (${this.methodLabel(this.paymentMethod)})? Nakon uplate valuta se ne moze mijenjati.`)) {
+      return;
+    }
+
+    this.busy = true;
+    this.errorMessage = '';
+    this.reservationService
+      .payInvoice(this.reservationId, {
+        paymentMethod: this.paymentMethod,
+        approvalNumber: this.isCard ? this.approvalNumber : null,
+      })
+      .pipe(finalize(() => (this.busy = false)))
+      .subscribe({
+        next: () => {
+          this.successMessage = 'Uplata je evidentirana.';
+          this.approvalNumber = null;
+          this.load();
+        },
+        error: (err) => (this.errorMessage = err.error?.message || 'Uplata nije evidentirana.'),
+      });
+  }
+
+  downloadPdf(): void {
+    this.reservationService.downloadInvoicePdf(this.reservationId).subscribe({
+      error: (err) => (this.errorMessage = err.error?.message || 'PDF se ne moze preuzeti.'),
+    });
+  }
+
+  private load(): void {
+    this.reservationService.getInvoice(this.reservationId).subscribe({
+      next: (invoice) => (this.invoice = invoice),
+      error: (err) => (this.errorMessage = err.error?.message || 'Racun se ne moze ucitati.'),
+    });
+  }
+}
