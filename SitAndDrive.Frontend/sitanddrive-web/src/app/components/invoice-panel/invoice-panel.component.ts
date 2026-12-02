@@ -1,5 +1,5 @@
-import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, EventEmitter, Inject, Input, LOCALE_ID, OnChanges, Output } from '@angular/core';
+import { CommonModule, formatNumber } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -49,7 +49,16 @@ export class InvoicePanelComponent implements OnChanges {
   refundAmount: number | null = null;
   refundReason = '';
 
-  constructor(private reservationService: ReservationService, private currencyService: CurrencyService) {}
+  constructor(
+    private reservationService: ReservationService,
+    private currencyService: CurrencyService,
+    @Inject(LOCALE_ID) private locale: string
+  ) {}
+
+  /** Amount in the app's regional format, e.g. 1.234,56. */
+  money(value: number): string {
+    return formatNumber(value, this.locale, '1.2-2');
+  }
 
   ngOnChanges(): void {
     this.successMessage = '';
@@ -112,7 +121,7 @@ export class InvoicePanelComponent implements OnChanges {
       return;
     }
 
-    const amount = `${this.invoice.amountDue?.toFixed(2)} ${this.invoice.currencyCode}`;
+    const amount = `${this.money(this.invoice.amountDue ?? 0)} ${this.invoice.currencyCode}`;
     if (!confirm(`Evidentirati uplatu ${amount} (${this.methodLabel(this.paymentMethod)})? Nakon uplate valuta se ne moze mijenjati.`)) {
       return;
     }
@@ -141,14 +150,14 @@ export class InvoicePanelComponent implements OnChanges {
     }
     const amount = Number(this.refundAmount);
     if (!(amount > 0) || amount > this.invoice.refundableAmount || !/^\d+(\.\d{1,2})?$/.test(String(amount))) {
-      this.errorMessage = `Iznos povrata mora biti izmedju 0,01 i ${this.invoice.refundableAmount.toFixed(2)} ${this.invoice.currencyCode}.`;
+      this.errorMessage = `Iznos povrata mora biti izmedju 0,01 i ${this.money(this.invoice.refundableAmount)} ${this.invoice.currencyCode}.`;
       return;
     }
     if (!this.refundReason.trim()) {
       this.errorMessage = 'Razlog povrata je obavezan.';
       return;
     }
-    if (!confirm(`Vratiti ${amount.toFixed(2)} ${this.invoice.currencyCode} kupcu (${this.methodLabel(this.payments[0].paymentMethod)})? Povrat se ne moze ponistiti.`)) {
+    if (!confirm(`Vratiti ${this.money(amount)} ${this.invoice.currencyCode} kupcu (${this.methodLabel(this.payments[0].paymentMethod)})? Povrat se ne moze ponistiti.`)) {
       return;
     }
 
