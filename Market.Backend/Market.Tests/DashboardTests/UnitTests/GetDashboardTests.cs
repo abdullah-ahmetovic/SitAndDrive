@@ -1,4 +1,5 @@
 using Market.Application.Modules.SitDrive.Dashboard.Queries.GetDashboard;
+using Market.Domain.Entities.Finance;
 using Market.Domain.SitDrive.Entities;
 using Market.Domain.SitDrive.Enums;
 using Microsoft.Extensions.Time.Testing;
@@ -20,6 +21,7 @@ public class GetDashboardTests
         var context = new DatabaseContext(options, _clock);
 
         context.Manufacturers.Add(new Manufacturer { Id = 1, Name = "VW" });
+        context.Currencies.Add(new CurrencyEntity { Id = 1, Code = "BAM", Name = "Konvertibilna marka", Symbol = "KM", DecimalPlaces = 2, IsBase = true, IsEnabled = true });
         context.CarModels.AddRange(
             new CarModel { Id = 1, ManufacturerId = 1, Name = "Golf" },
             new CarModel { Id = 2, ManufacturerId = 1, Name = "Passat" });
@@ -173,5 +175,23 @@ public class GetDashboardTests
         Assert.Null(dashboard.AverageRating);
         Assert.Empty(dashboard.TopCars);
         Assert.All(dashboard.RevenueByMonth, x => Assert.Equal(0m, x.Amount));
+    }
+
+    [Fact]
+    public async Task RecentTransactions_NewestFirstWithCarAndCurrency()
+    {
+        using var context = GetInMemoryDbContext();
+
+        var dashboard = await Get(context);
+
+        Assert.Equal(GetDashboardQuery.RecentTransactionsCount, dashboard.RecentTransactions.Count);
+        var latest = dashboard.RecentTransactions[0];
+        Assert.Equal(TransactionType.Refund, latest.Type);
+        Assert.Equal("VW Passat", latest.CarName);
+        Assert.Equal(6, latest.ReservationId);
+        Assert.Equal("BAM", latest.CurrencyCode);
+        Assert.Equal(new DateTime(2030, 6, 6), dashboard.RecentTransactions[1].PaidAt);
+        Assert.Equal("VW Golf", dashboard.RecentTransactions[1].CarName);
+        Assert.Equal(new DateTime(2029, 11, 30), dashboard.RecentTransactions[4].PaidAt);
     }
 }

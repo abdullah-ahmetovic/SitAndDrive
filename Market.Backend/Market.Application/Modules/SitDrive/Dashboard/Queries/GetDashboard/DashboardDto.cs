@@ -22,6 +22,7 @@ public sealed class DashboardDto
     public List<StatusCountDto> ReservationsByStatus { get; init; } = new();
     public List<MonthRevenueDto> RevenueByMonth { get; init; } = new();
     public List<TopCarDto> TopCars { get; init; } = new();
+    public List<RecentTransactionDto> RecentTransactions { get; init; } = new();
 }
 
 public sealed record StatusCountDto(ReservationStatus Status, int Count);
@@ -30,3 +31,15 @@ public sealed record MonthRevenueDto(int Year, int Month, decimal Amount);
 
 /// <param name="Revenue">Sum of the invoices of the finished rentals, in KM (refunds are not subtracted here).</param>
 public sealed record TopCarDto(int CarId, string CarName, string LicensePlate, int Rentals, decimal Revenue);
+
+/// <param name="Amount">In the payment currency, as the customer paid or got it back.</param>
+/// <param name="AmountInBase">The same amount in KM.</param>
+public sealed record RecentTransactionDto(
+    int Id,
+    int ReservationId,
+    string CarName,
+    TransactionType Type,
+    decimal Amount,
+    string CurrencyCode,
+    decimal AmountInBase,
+    DateTime PaidAt);

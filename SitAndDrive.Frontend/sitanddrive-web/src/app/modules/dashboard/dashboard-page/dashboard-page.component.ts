@@ -34,6 +34,10 @@ export class DashboardPageComponent implements OnInit {
   revenueBars: ChartBar[] = [];
   statusBars: (ChartBar & { status: ReservationStatus })[] = [];
   loading = true;
+  /** Blue shades of the Karent "Top 5 Car Rental" donut, darkest for the most rented car. */
+  readonly donutColors = ['#0D3559', '#175D9C', '#2185DE', '#63A9E8', '#A6CEF2'];
+  donutBackground = '';
+  totalTopRentals = 0;
   errorMessage = '';
 
   constructor(private dashboardService: DashboardService) {}
@@ -51,9 +55,23 @@ export class DashboardPageComponent implements OnInit {
           this.statusBars = this.toBars(
             dashboard.reservationsByStatus.map((s) => ({ label: RESERVATION_STATUS_LABELS[s.status], value: s.count }))
           ).map((bar, i) => ({ ...bar, status: dashboard.reservationsByStatus[i].status }));
+          this.buildDonut(dashboard);
         },
         error: (err) => (this.errorMessage = err.error?.message || 'Dashboard se ne može učitati.'),
       });
+  }
+
+  /** A donut drawn with a CSS conic gradient: each car gets a slice the size of its share of the rentals. */
+  private buildDonut(dashboard: Dashboard): void {
+    this.totalTopRentals = dashboard.topCars.reduce((sum, car) => sum + car.rentals, 0);
+    let start = 0;
+    const slices = dashboard.topCars.map((car, i) => {
+      const end = start + (this.totalTopRentals > 0 ? (car.rentals / this.totalTopRentals) * 100 : 0);
+      const slice = `${this.donutColors[i]} ${start}% ${end}%`;
+      start = end;
+      return slice;
+    });
+    this.donutBackground = `conic-gradient(${slices.join(', ')})`;
   }
 
   statusClass(status: ReservationStatus): string {

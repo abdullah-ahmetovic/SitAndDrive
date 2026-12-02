@@ -156,3 +156,144 @@
     border-bottom: 1px solid #e0e0e0;
   }
 }
+
+/* "Top 5 auta" donut and "Zadnje transakcije" list, after the Karent admin page */
+.donut-row {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+
+.donut {
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.donut-hole {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  .donut-value {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #1a202c;
+  }
+
+  .donut-label {
+    font-size: 0.8rem;
+    color: #90a3bf;
+  }
+}
+
+.legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  min-width: 180px;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+  }
+
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .legend-name {
+    flex: 1;
+    color: #596780;
+  }
+
+  .legend-value {
+    font-weight: 600;
+    color: #1a202c;
+  }
+}
+
+.transactions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #f3f5f7;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  .tx-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: #ebf0ff;
+    color: #3563E9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    &.refund {
+      background: #fdecec;
+      color: #d32f2f;
+    }
+  }
+
+  .tx-text,
+  .tx-amount {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .tx-text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .tx-amount {
+    align-items: flex-end;
+    font-weight: 600;
+    color: #1a202c;
+  }
+
+  .tx-car {
+    font-weight: 600;
+    color: #1a202c;
+  }
+
+  .tx-sub,
+  .tx-date {
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: #90a3bf;
+  }
+
+  .refund {
+    color: #d32f2f;
+  }
+}
