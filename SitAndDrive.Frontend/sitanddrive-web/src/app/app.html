@@ -20,6 +20,9 @@
           <mat-icon>notifications_none</mat-icon>
         </button>
         @if (auth.isAdmin()) {
+          <a mat-icon-button routerLink="/dashboard" matTooltip="Dashboard">
+            <mat-icon>dashboard</mat-icon>
+          </a>
           <a mat-icon-button routerLink="/reservations" matTooltip="Rezervacije">
             <mat-icon>event_note</mat-icon>
           </a>

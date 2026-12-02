@@ -1,0 +1,95 @@
+<div class="dashboard-container">
+  <h2>Dashboard</h2>
+
+  @if (loading) {
+    <div class="spinner-wrapper">
+      <mat-spinner diameter="40"></mat-spinner>
+    </div>
+  } @else if (errorMessage) {
+    <p class="error">{{ errorMessage }}</p>
+  } @else if (dashboard) {
+    <div class="kpis">
+      <a class="kpi link" routerLink="/reservations">
+        <mat-icon>pending_actions</mat-icon>
+        <span class="value">{{ dashboard.pendingReservations }}</span>
+        <span class="label">Rezervacija na cekanju</span>
+      </a>
+      <div class="kpi">
+        <mat-icon>directions_car</mat-icon>
+        <span class="value">{{ dashboard.activeRentals }} / {{ dashboard.activeCars }}</span>
+        <span class="label">Auta danas iznajmljeno</span>
+      </div>
+      <div class="kpi">
+        <mat-icon>donut_large</mat-icon>
+        <span class="value">{{ dashboard.fleetUtilizationPercent | number:'1.0-1' }} %</span>
+        <span class="label">Iskoristenost flote</span>
+      </div>
+      <div class="kpi">
+        <mat-icon>payments</mat-icon>
+        <span class="value">{{ dashboard.revenueThisMonth | number:'1.2-2' }} KM</span>
+        <span class="label">Prihod ovaj mjesec</span>
+      </div>
+      <div class="kpi">
+        <mat-icon>star</mat-icon>
+        <span class="value">
+          @if (dashboard.averageRating !== null) {
+            {{ dashboard.averageRating | number:'1.1-1' }} / 5
+          } @else {
+            -
+          }
+        </span>
+        <span class="label">Prosjecna ocjena ({{ dashboard.reviewCount }})</span>
+      </div>
+    </div>
+
+    <div class="charts">
+      <mat-card class="chart">
+        <h3>Prihod po mjesecima (KM)</h3>
+        <p class="hint">Uplate minus povrati, u KM, za zadnjih 6 mjeseci.</p>
+        <div class="columns">
+          @for (bar of revenueBars; track bar.label) {
+            <div class="column" [title]="bar.label + ': ' + (bar.value | number:'1.2-2') + ' KM'">
+              <span class="amount">{{ bar.value | number:'1.0-0' }}</span>
+              <div class="bar-area">
+                <div class="bar" [style.height.%]="bar.percent"></div>
+              </div>
+              <span class="month">{{ bar.label }}</span>
+            </div>
+          }
+        </div>
+      </mat-card>
+
+      <mat-card class="chart">
+        <h3>Rezervacije po statusu</h3>
+        @for (bar of statusBars; track bar.status) {
+          <div class="row">
+            <span class="row-label">{{ bar.label }}</span>
+            <div class="row-track">
+              <div [class]="statusClass(bar.status)" [style.width.%]="bar.percent"></div>
+            </div>
+            <span class="row-value">{{ bar.value }}</span>
+          </div>
+        }
+      </mat-card>
+    </div>
+
+    <mat-card class="chart">
+      <h3>Najcesce iznajmljivana auta</h3>
+      @if (dashboard.topCars.length === 0) {
+        <p class="hint">Jos nema zavrsenih najmova.</p>
+      } @else {
+        <table class="top-cars">
+          <tr><th>Auto</th><th>Tablica</th><th>Zavrseni najmovi</th><th>Fakturisano (KM)</th></tr>
+          @for (car of dashboard.topCars; track car.carId) {
+            <tr>
+              <td>{{ car.carName }}</td>
+              <td>{{ car.licensePlate }}</td>
+              <td>{{ car.rentals }}</td>
+              <td>{{ car.revenue | number:'1.2-2' }}</td>
+            </tr>
+          }
+        </table>
+      }
+    </mat-card>
+  }
+</div>
