@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MatTableModule } from '@angular/material/table';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatButtonModule } from '@angular/material/button';
@@ -65,10 +65,21 @@ export class CarListComponent implements OnInit {
     private carService: CarService,
     private lookupService: LookupService,
     private router: Router,
+    private route: ActivatedRoute,
     private notify: NotificationService
   ) {}
 
   ngOnInit(): void {
+    // The search on the landing page opens this list with the dates (and branch) already set.
+    const query = this.route.snapshot.queryParamMap;
+    if (query.get('availableFrom') && query.get('availableTo')) {
+      this.filter.availableFrom = query.get('availableFrom');
+      this.filter.availableTo = query.get('availableTo');
+    }
+    if (query.get('branchId')) {
+      this.filter.branchId = Number(query.get('branchId'));
+    }
+
     this.loadLookups();
     this.loadCars();
   }
@@ -91,7 +102,7 @@ export class CarListComponent implements OnInit {
       error: (err) => {
         this.cars = [];
         this.totalItems = 0;
-        this.errorMessage = err.error?.message || 'Greska pri ucitavanju automobila.';
+        this.errorMessage = err.error?.message || 'Greška pri učitavanju automobila.';
         this.loading = false;
       }
     });
@@ -146,7 +157,7 @@ export class CarListComponent implements OnInit {
 
   deleteCar(car: CarListItem): void {
     this.notify
-      .confirm('Brisanje auta', `Da li ste sigurni da zelite obrisati auto ${car.licensePlate}?`, 'Obrisi', true)
+      .confirm('Brisanje auta', `Da li ste sigurni da želite obrisati auto ${car.licensePlate}?`, 'Obriši', true)
       .subscribe((confirmed) => {
         if (!confirmed) {
           return;
@@ -162,6 +173,6 @@ export class CarListComponent implements OnInit {
   }
 
   getTransmissionLabel(t: CarTransmission): string {
-    return t === CarTransmission.Automatic ? 'Automatik' : 'Manual';
+    return t === CarTransmission.Automatic ? 'Automatik' : 'Manuelni';
   }
 }

@@ -72,7 +72,7 @@ export class ExchangeRatesPageComponent implements OnInit {
   ngOnInit(): void {
     this.currencyService.getCurrencies().subscribe({
       next: (currencies) => (this.currencies = currencies.filter((c) => !c.isBase)),
-      error: (err) => (this.errorMessage = err.error?.message || 'Valute se ne mogu ucitati.'),
+      error: (err) => (this.errorMessage = err.error?.message || 'Valute se ne mogu učitati.'),
     });
     this.loadRates();
   }
@@ -91,7 +91,7 @@ export class ExchangeRatesPageComponent implements OnInit {
         error: (err) => {
           this.rates = [];
           this.totalItems = 0;
-          this.errorMessage = err.error?.message || 'Greska pri ucitavanju kursne liste.';
+          this.errorMessage = err.error?.message || 'Greška pri učitavanju kursne liste.';
         },
       });
   }
@@ -128,19 +128,19 @@ export class ExchangeRatesPageComponent implements OnInit {
       .pipe(finalize(() => (this.saving = false)))
       .subscribe({
         next: () => {
-          this.successMessage = `Kurs za ${value.currencyCode} je sacuvan.`;
+          this.successMessage = `Kurs za ${value.currencyCode} je sačuvan.`;
           this.form.patchValue({ rateToBase: null });
           this.form.controls['rateToBase'].markAsUntouched();
           this.loadRates();
         },
-        error: (err) => (this.formError = err.error?.message || 'Kurs nije sacuvan.'),
+        error: (err) => (this.formError = err.error?.message || 'Kurs nije sačuvan.'),
       });
   }
 
   deleteRate(rate: ExchangeRate): void {
     const validFrom = formatDate(rate.validFromUtc, 'dd.MM.yyyy.', 'en-US');
     this.notify
-      .confirm('Brisanje kursa', `Obrisati kurs ${rate.currencyCode} koji vazi od ${validFrom}? Ranija placanja zadrzavaju svoj kurs.`, 'Obrisi', true)
+      .confirm('Brisanje kursa', `Obrisati kurs ${rate.currencyCode} koji važi od ${validFrom}? Ranija plaćanja zadržavaju svoj kurs.`, 'Obriši', true)
       .subscribe((confirmed) => {
         if (!confirmed) {
           return;

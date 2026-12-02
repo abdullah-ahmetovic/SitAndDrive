@@ -1,11 +1,15 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { LookupService } from '../../../services/lookup.service';
+import { LookupItem } from '../../../models/car.model';
+import { toDay } from '../../../validators/form-validators';
 
 @Component({
   selector: 'app-search-bar',
@@ -22,21 +26,42 @@ import { MatIconModule } from '@angular/material/icon';
   templateUrl: './search-bar.component.html',
   styleUrl: './search-bar.component.scss'
 })
-export class SearchBarComponent {
-  pickUpLocation = '';
-  pickUpDate = '';
-  pickUpTime = '';
-  dropOffLocation = '';
-  dropOffDate = '';
-  dropOffTime = '';
+export class SearchBarComponent implements OnInit {
+  branches: LookupItem[] = [];
+  branchId: number | null = null;
+  pickupDate = '';
+  returnDate = '';
+  error = '';
+  today = new Date().toISOString().slice(0, 10);
 
-  locations = ['Sarajevo', 'Mostar', 'Tuzla', 'Zenica', 'Banja Luka', 'Bihac'];
-  times = ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00'];
+  constructor(private lookupService: LookupService, private router: Router) {}
 
+  ngOnInit(): void {
+    this.lookupService.getBranches().subscribe(data => this.branches = data);
+  }
+
+  /** Opens the catalogue with the cars that are free for the chosen dates. */
   onSearch(): void {
-    console.log('Search:', {
-      pickUp: { location: this.pickUpLocation, date: this.pickUpDate, time: this.pickUpTime },
-      dropOff: { location: this.dropOffLocation, date: this.dropOffDate, time: this.dropOffTime }
+    this.error = '';
+    if (!this.pickupDate || !this.returnDate) {
+      this.error = 'Odaberite datum preuzimanja i povratka.';
+      return;
+    }
+    if (toDay(this.pickupDate) < toDay(this.today)) {
+      this.error = 'Datum preuzimanja ne može biti u prošlosti.';
+      return;
+    }
+    if (toDay(this.returnDate) <= toDay(this.pickupDate)) {
+      this.error = 'Datum povratka mora biti poslije datuma preuzimanja.';
+      return;
+    }
+
+    this.router.navigate(['/cars'], {
+      queryParams: {
+        availableFrom: this.pickupDate,
+        availableTo: this.returnDate,
+        branchId: this.branchId ?? undefined
+      }
     });
   }
 }

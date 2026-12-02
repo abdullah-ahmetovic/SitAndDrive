@@ -13,11 +13,11 @@ export enum ReservationStatus {
 }
 
 export const RESERVATION_STATUS_LABELS: Record<ReservationStatus, string> = {
-  [ReservationStatus.Pending]: 'Na cekanju',
+  [ReservationStatus.Pending]: 'Na čekanju',
   [ReservationStatus.Approved]: 'Odobrena',
   [ReservationStatus.Rejected]: 'Odbijena',
   [ReservationStatus.Cancelled]: 'Otkazana',
-  [ReservationStatus.Completed]: 'Zavrsena'
+  [ReservationStatus.Completed]: 'Završena'
 };
 
 export interface ReservationListItem {

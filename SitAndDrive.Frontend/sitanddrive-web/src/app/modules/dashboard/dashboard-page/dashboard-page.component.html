@@ -12,7 +12,7 @@
       <a class="kpi link" routerLink="/reservations">
         <mat-icon>pending_actions</mat-icon>
         <span class="value">{{ dashboard.pendingReservations }}</span>
-        <span class="label">Rezervacija na cekanju</span>
+        <span class="label">Rezervacija na čekanju</span>
       </a>
       <div class="kpi">
         <mat-icon>directions_car</mat-icon>
@@ -22,7 +22,7 @@
       <div class="kpi">
         <mat-icon>donut_large</mat-icon>
         <span class="value">{{ dashboard.fleetUtilizationPercent | number:'1.0-1' }} %</span>
-        <span class="label">Iskoristenost flote</span>
+        <span class="label">Iskorištenost flote</span>
       </div>
       <div class="kpi">
         <mat-icon>payments</mat-icon>
@@ -38,7 +38,7 @@
             -
           }
         </span>
-        <span class="label">Prosjecna ocjena ({{ dashboard.reviewCount }})</span>
+        <span class="label">Prosječna ocjena ({{ dashboard.reviewCount }})</span>
       </div>
     </div>
 
@@ -74,12 +74,12 @@
     </div>
 
     <mat-card class="chart">
-      <h3>Najcesce iznajmljivana auta</h3>
+      <h3>Najčešće iznajmljivana auta</h3>
       @if (dashboard.topCars.length === 0) {
-        <p class="hint">Jos nema zavrsenih najmova.</p>
+        <p class="hint">Još nema završenih najmova.</p>
       } @else {
         <table class="top-cars">
-          <tr><th>Auto</th><th>Tablica</th><th>Zavrseni najmovi</th><th>Fakturisano (KM)</th></tr>
+          <tr><th>Auto</th><th>Tablica</th><th>Završeni najmovi</th><th>Fakturisano (KM)</th></tr>
           @for (car of dashboard.topCars; track car.carId) {
             <tr>
               <td>{{ car.carName }}</td>

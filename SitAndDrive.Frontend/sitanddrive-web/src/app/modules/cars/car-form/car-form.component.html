@@ -14,7 +14,7 @@
           <div class="form-grid">
             <!-- Manufacturer -->
             <mat-form-field>
-              <mat-label>Proizvodac</mat-label>
+              <mat-label>Proizvođač</mat-label>
               <mat-select formControlName="manufacturerId" (selectionChange)="onManufacturerChange()">
                 @for (m of manufacturers; track m.id) {
                   <mat-option [value]="m.id">{{ m.name }}</mat-option>
@@ -68,7 +68,7 @@
 
             <!-- Transmission -->
             <mat-form-field>
-              <mat-label>Mjenjac</mat-label>
+              <mat-label>Mjenjač</mat-label>
               <mat-select formControlName="transmission">
                 @for (t of transmissions; track t.value) {
                   <mat-option [value]="t.value">{{ t.label }}</mat-option>
@@ -92,7 +92,7 @@
 
             <!-- Fuel Consumption -->
             <mat-form-field>
-              <mat-label>Potrosnja (L/100km)</mat-label>
+              <mat-label>Potrošnja (L/100km)</mat-label>
               <input matInput type="number" formControlName="fuelConsumption">
               <mat-error>{{ fieldError(form.get('fuelConsumption')) }}</mat-error>
             </mat-form-field>
@@ -121,7 +121,7 @@
               @if (saving) {
                 <mat-spinner diameter="20"></mat-spinner>
               } @else {
-                {{ isEdit ? 'Sacuvaj' : 'Kreiraj' }}
+                {{ isEdit ? 'Sačuvaj' : 'Kreiraj' }}
               }
             </button>
           </div>

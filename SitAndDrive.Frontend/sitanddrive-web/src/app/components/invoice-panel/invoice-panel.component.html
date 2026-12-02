@@ -2,7 +2,7 @@
   <mat-card-content>
     @if (invoice) {
       <div class="header">
-        <h3>Racun #{{ invoice.id }}</h3>
+        <h3>Račun #{{ invoice.id }}</h3>
         <button mat-button (click)="closed.emit()">Zatvori</button>
       </div>
       <p>{{ invoice.customerName }}, {{ invoice.carName }} ({{ invoice.licensePlate }})</p>
@@ -15,7 +15,7 @@
         @if (!invoice.isPaid) {
           <div class="row">
             <mat-form-field>
-              <mat-label>Valuta placanja</mat-label>
+              <mat-label>Valuta plaćanja</mat-label>
               <mat-select [ngModel]="invoice.currencyCode" [disabled]="busy" (selectionChange)="changeCurrency($event.value)">
                 @for (c of currencies; track c.code) {
                   <mat-option [value]="c.code">{{ c.code }} - {{ c.name }}</mat-option>
@@ -26,7 +26,7 @@
               @if (invoice.amountDue !== null) {
                 <p class="total">Za platiti: {{ invoice.amountDue | number:'1.2-2' }} {{ invoice.currencySymbol }}</p>
                 @if (invoice.currencyCode !== 'BAM') {
-                  <p class="hint">Danasnji kurs: 1 {{ invoice.currencyCode }} = {{ invoice.rateToBase | number:'1.2-6' }} KM. Iznos se racuna po kursu na dan placanja.</p>
+                  <p class="hint">Današnji kurs: 1 {{ invoice.currencyCode }} = {{ invoice.rateToBase | number:'1.2-6' }} KM. Iznos se računa po kursu na dan plaćanja.</p>
                 }
               } @else {
                 <p class="error">Za ovu valutu danas nema kursa.</p>
@@ -37,7 +37,7 @@
           @if (canRecordPayment) {
             <div class="row">
               <mat-form-field>
-                <mat-label>Nacin placanja</mat-label>
+                <mat-label>Način plaćanja</mat-label>
                 <mat-select [(ngModel)]="paymentMethod">
                   @for (m of paymentMethods; track m) {
                     <mat-option [value]="m">{{ methodLabel(m) }}</mat-option>
@@ -55,20 +55,20 @@
               </button>
             </div>
           } @else {
-            <p class="hint">Racun placate na salteru, u izabranoj valuti.</p>
+            <p class="hint">Račun plaćate na šalteru, u izabranoj valuti.</p>
           }
         } @else {
           <p class="paid">
-            Placeno
+            Plaćeno
             @if (invoice.refundedAmount > 0) {
-              <span class="refunded">, vraceno {{ invoice.refundedAmount | number:'1.2-2' }} {{ invoice.currencyCode }}</span>
+              <span class="refunded">, vraćeno {{ invoice.refundedAmount | number:'1.2-2' }} {{ invoice.currencyCode }}</span>
             }
           </p>
         }
 
         @if (transactions.length > 0) {
           <table class="transactions">
-            <tr><th>Datum</th><th>Vrsta</th><th>Nacin</th><th>Iznos</th><th>Kurs</th><th>U KM</th><th>Razlog</th></tr>
+            <tr><th>Datum</th><th>Vrsta</th><th>Način</th><th>Iznos</th><th>Kurs</th><th>U KM</th><th>Razlog</th></tr>
             @for (t of transactions; track t.id) {
               <tr [class.refund-row]="isRefund(t)">
                 <td>{{ asUtc(t.paidAt) | date:'dd.MM.yyyy. HH:mm' }}</td>
@@ -88,7 +88,7 @@
             <mat-form-field>
               <mat-label>Iznos povrata ({{ invoice.currencyCode }})</mat-label>
               <input matInput type="number" min="0.01" [max]="invoice.refundableAmount" step="0.01" [(ngModel)]="refundAmount">
-              <mat-hint>Najvise {{ invoice.refundableAmount | number:'1.2-2' }} {{ invoice.currencyCode }}</mat-hint>
+              <mat-hint>Najviše {{ invoice.refundableAmount | number:'1.2-2' }} {{ invoice.currencyCode }}</mat-hint>
             </mat-form-field>
             <mat-form-field class="reason">
               <mat-label>Razlog povrata</mat-label>
@@ -96,7 +96,7 @@
             </mat-form-field>
             <button mat-stroked-button color="warn" [disabled]="busy" (click)="refund()">Vrati novac</button>
           </div>
-          <p class="hint">Novac se vraca u valuti i po kursu uplate, istim nacinom placanja.</p>
+          <p class="hint">Novac se vraća u valuti i po kursu uplate, istim načinom plaćanja.</p>
         }
       </div>
 

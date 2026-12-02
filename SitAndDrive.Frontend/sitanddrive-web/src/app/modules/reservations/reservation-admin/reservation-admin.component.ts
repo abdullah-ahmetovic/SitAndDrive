@@ -93,7 +93,7 @@ export class ReservationAdminComponent implements OnInit {
       error: (err) => {
         this.reservations = [];
         this.totalItems = 0;
-        this.errorMessage = err.error?.message || 'Greska pri ucitavanju rezervacija.';
+        this.errorMessage = err.error?.message || 'Greška pri učitavanju rezervacija.';
         this.loading = false;
       }
     });
@@ -190,7 +190,7 @@ export class ReservationAdminComponent implements OnInit {
       },
       error: (err) => {
         this.saving = false;
-        this.closeError = err.error?.message || 'Greska pri zatvaranju rezervacije.';
+        this.closeError = err.error?.message || 'Greška pri zatvaranju rezervacije.';
       }
     });
   }

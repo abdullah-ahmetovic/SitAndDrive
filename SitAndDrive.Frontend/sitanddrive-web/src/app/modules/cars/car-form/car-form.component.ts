@@ -52,7 +52,7 @@ export class CarFormComponent implements OnInit {
   carModels: CarModelLookup[] = [];
 
   transmissions = [
-    { value: CarTransmission.Manual, label: 'Manual' },
+    { value: CarTransmission.Manual, label: 'Manuelni' },
     { value: CarTransmission.Automatic, label: 'Automatik' }
   ];
 
@@ -131,7 +131,7 @@ export class CarFormComponent implements OnInit {
       },
       error: () => {
         this.loading = false;
-        this.notify.error('Greska pri ucitavanju automobila.');
+        this.notify.error('Greška pri učitavanju automobila.');
         this.router.navigate(['/cars']);
       }
     });
@@ -174,12 +174,12 @@ export class CarFormComponent implements OnInit {
       this.carService.updateCar(this.carId, request).subscribe({
         next: () => {
           this.saving = false;
-          this.notify.success('Auto je sacuvan.');
+          this.notify.success('Auto je sačuvan.');
           this.router.navigate(['/cars']);
         },
         error: (err) => {
           this.saving = false;
-          this.notify.errorFrom(err, 'Auto nije sacuvan.');
+          this.notify.errorFrom(err, 'Auto nije sačuvan.');
         }
       });
     } else {

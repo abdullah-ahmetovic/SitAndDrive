@@ -2,7 +2,7 @@
   <mat-card class="register-card">
     <mat-card-header>
       <mat-card-title>SitAndDrive</mat-card-title>
-      <mat-card-subtitle>Kreiraj novi racun</mat-card-subtitle>
+      <mat-card-subtitle>Kreiraj novi račun</mat-card-subtitle>
     </mat-card-header>
 
     <mat-card-content>
@@ -41,13 +41,13 @@
               </mat-form-field>
 
               <mat-form-field appearance="outline" class="full-width">
-                <mat-label>Datum rodjenja</mat-label>
+                <mat-label>Datum rođenja</mat-label>
                 <input matInput type="date" formControlName="dateOfBirth" autocomplete="bday">
                 <mat-error>{{ fieldError(basicForm.get('dateOfBirth')) }}</mat-error>
               </mat-form-field>
 
               <mat-form-field appearance="outline" class="full-width">
-                <mat-label>Broj vozacke dozvole</mat-label>
+                <mat-label>Broj vozačke dozvole</mat-label>
                 <input matInput formControlName="driverLicenseNumber">
                 <mat-error>{{ fieldError(basicForm.get('driverLicenseNumber')) }}</mat-error>
               </mat-form-field>
@@ -160,11 +160,11 @@
                 <span class="summary-value">{{ basicForm.value.phoneNumber }}</span>
               </div>
               <div class="summary-row">
-                <span class="summary-label">Datum rodjenja:</span>
+                <span class="summary-label">Datum rođenja:</span>
                 <span class="summary-value">{{ basicForm.value.dateOfBirth | date: 'dd.MM.yyyy.' }}</span>
               </div>
               <div class="summary-row">
-                <span class="summary-label">Vozacka dozvola:</span>
+                <span class="summary-label">Vozačka dozvola:</span>
                 <span class="summary-value">{{ basicForm.value.driverLicenseNumber }}</span>
               </div>
               <div class="summary-row">
@@ -187,7 +187,7 @@
                 @if (loading) {
                   <mat-spinner diameter="22" class="btn-spinner"></mat-spinner>
                 } @else {
-                  Kreiraj racun
+                  Kreiraj račun
                 }
               </button>
             </div>
@@ -195,7 +195,7 @@
         </mat-stepper>
 
         <div class="auth-link">
-          Vec imas racun? <a routerLink="/auth/login">Prijavi se</a>
+          Već imaš račun? <a routerLink="/auth/login">Prijavi se</a>
         </div>
       }
     </mat-card-content>

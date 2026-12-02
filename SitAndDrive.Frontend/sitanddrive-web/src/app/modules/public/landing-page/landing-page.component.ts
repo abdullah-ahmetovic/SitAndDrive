@@ -51,7 +51,7 @@ export class LandingPageComponent implements OnInit {
         this.loading = false;
       },
       error: () => {
-        this.error = 'Greska pri ucitavanju automobila. Pokusajte ponovo.';
+        this.error = 'Greška pri učitavanju automobila. Pokušajte ponovo.';
         this.loading = false;
       }
     });
