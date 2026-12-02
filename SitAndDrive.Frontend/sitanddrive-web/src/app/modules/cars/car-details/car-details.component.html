@@ -15,7 +15,7 @@
     @if (car.averageRating !== null) {
       <p class="rating">Ocjena: {{ car.averageRating | number:'1.1-1' }} / 5 ({{ car.reviewCount }})</p>
     } @else {
-      <p class="rating">Jos nema ocjena</p>
+      <p class="rating">Još nema ocjena</p>
     }
 
     <mat-card class="section">
@@ -23,9 +23,9 @@
         <dl class="details-grid">
           <div><dt>Godina</dt><dd>{{ car.year }}</dd></div>
           <div><dt>Boja</dt><dd>{{ car.color }}</dd></div>
-          <div><dt>Mjenjac</dt><dd>{{ transmissionLabel }}</dd></div>
+          <div><dt>Mjenjač</dt><dd>{{ transmissionLabel }}</dd></div>
           <div><dt>Snaga</dt><dd>{{ car.powerKw }} kW</dd></div>
-          <div><dt>Potrosnja</dt><dd>{{ car.fuelConsumption }} L/100 km</dd></div>
+          <div><dt>Potrošnja</dt><dd>{{ car.fuelConsumption | number:'1.1-1' }} L/100 km</dd></div>
           <div><dt>Poslovnica</dt><dd>{{ car.branchName }}</dd></div>
           <div><dt>Tablica</dt><dd>{{ car.licensePlate }}</dd></div>
           <div><dt>Cijena/dan</dt><dd>{{ car.pricePerDay | number:'1.2-2' }} KM</dd></div>
@@ -40,8 +40,8 @@
         @if (isActive) {
           @if (car.depositAmount > 0) {
             <p class="deposit">
-              Kaucija: {{ car.depositAmount | number:'1.2-2' }} KM. Uzima se na salteru pri preuzimanju
-              i vraca se nakon sto se auto vrati neosteceno.
+              Kaucija: {{ car.depositAmount | number:'1.2-2' }} KM. Uzima se na šalteru pri preuzimanju
+              i vraća se nakon što se auto vrati neoštećeno.
             </p>
           }
 
@@ -66,7 +66,7 @@
               <p class="result available">Auto je dostupan za odabrane datume.</p>
               @if (canReserve) {
                 <button mat-raised-button color="primary" class="reserve-button" [disabled]="reserving" (click)="reserve()">
-                  Rezervisi
+                  Rezerviši
                 </button>
               }
             } @else {
@@ -76,7 +76,7 @@
 
           @if (reserved) {
             <p class="result available">
-              Rezervacija je poslana. Ceka odobrenje administratora.
+              Rezervacija je poslana. Čeka odobrenje administratora.
               <a routerLink="/my-reservations">Moje rezervacije</a>
             </p>
           }

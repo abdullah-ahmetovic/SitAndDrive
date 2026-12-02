@@ -73,7 +73,7 @@ export class MyReservationsComponent implements OnInit {
         this.loading = false;
       },
       error: (err) => {
-        this.errorMessage = err.error?.message || 'Greska pri ucitavanju rezervacija.';
+        this.errorMessage = err.error?.message || 'Greška pri učitavanju rezervacija.';
         this.loading = false;
       }
     });
@@ -128,14 +128,14 @@ export class MyReservationsComponent implements OnInit {
       },
       error: (err) => {
         this.saving = false;
-        this.reviewError = err.error?.message || 'Greska pri spremanju ocjene.';
+        this.reviewError = err.error?.message || 'Greška pri spremanju ocjene.';
       }
     });
   }
 
   downloadInvoice(reservation: ReservationListItem): void {
     this.reservationService.downloadInvoicePdf(reservation.id).subscribe({
-      error: (err) => this.notify.errorFrom(err, 'PDF se ne moze preuzeti.')
+      error: (err) => this.notify.errorFrom(err, 'PDF se ne može preuzeti.')
     });
   }
 
@@ -145,7 +145,7 @@ export class MyReservationsComponent implements OnInit {
 
   cancel(reservation: ReservationListItem): void {
     this.notify
-      .confirm('Otkazivanje rezervacije', `Otkazati rezervaciju za ${reservation.carName}?`, 'Otkazi rezervaciju', true)
+      .confirm('Otkazivanje rezervacije', `Otkazati rezervaciju za ${reservation.carName}?`, 'Otkaži rezervaciju', true)
       .subscribe((confirmed) => {
         if (!confirmed) {
           return;

@@ -62,7 +62,7 @@ export class CarDetailsComponent implements OnInit {
         this.loading = false;
       },
       error: (err) => {
-        this.loadError = err.status === 404 ? 'Auto nije pronaden.' : 'Greska pri ucitavanju automobila.';
+        this.loadError = err.status === 404 ? 'Auto nije pronađen.' : 'Greška pri učitavanju automobila.';
         this.loading = false;
       }
     });
@@ -78,7 +78,7 @@ export class CarDetailsComponent implements OnInit {
   }
 
   get transmissionLabel(): string {
-    return this.car?.transmission === CarTransmission.Automatic ? 'Automatik' : 'Manual';
+    return this.car?.transmission === CarTransmission.Automatic ? 'Automatik' : 'Manuelni';
   }
 
   /** The earlier answer no longer applies once the dates change. */
@@ -113,7 +113,7 @@ export class CarDetailsComponent implements OnInit {
         this.checking = false;
       },
       error: (err) => {
-        this.availabilityError = err.error?.message || 'Greska pri provjeri dostupnosti.';
+        this.availabilityError = err.error?.message || 'Greška pri provjeri dostupnosti.';
         this.checking = false;
       }
     });
@@ -143,7 +143,7 @@ export class CarDetailsComponent implements OnInit {
       },
       error: (err) => {
         this.availability = undefined;
-        this.availabilityError = err.error?.message || 'Greska pri kreiranju rezervacije.';
+        this.availabilityError = err.error?.message || 'Greška pri kreiranju rezervacije.';
         this.reserving = false;
       }
     });

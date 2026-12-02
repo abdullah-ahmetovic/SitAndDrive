@@ -120,13 +120,13 @@ export class InvoicePanelComponent implements OnChanges {
     }
     // The backend expects a whole number greater than 0 (long).
     if (this.isCard && !(this.approvalNumber && Number.isInteger(Number(this.approvalNumber)) && this.approvalNumber > 0)) {
-      this.errorMessage = 'Broj odobrenja je obavezan za placanje karticom i mora biti cijeli broj veci od 0.';
+      this.errorMessage = 'Broj odobrenja je obavezan za plaćanje karticom i mora biti cijeli broj veći od 0.';
       return;
     }
 
     const amount = `${this.money(this.invoice.amountDue ?? 0)} ${this.invoice.currencyCode}`;
     this.notify
-      .confirm('Evidentiranje uplate', `Evidentirati uplatu ${amount} (${this.methodLabel(this.paymentMethod)})? Nakon uplate valuta se ne moze mijenjati.`, 'Evidentiraj uplatu')
+      .confirm('Evidentiranje uplate', `Evidentirati uplatu ${amount} (${this.methodLabel(this.paymentMethod)})? Nakon uplate valuta se ne može mijenjati.`, 'Evidentiraj uplatu')
       .subscribe((confirmed) => confirmed && this.sendPayment());
   }
 
@@ -155,7 +155,7 @@ export class InvoicePanelComponent implements OnChanges {
     }
     const amount = Number(this.refundAmount);
     if (!(amount > 0) || amount > this.invoice.refundableAmount || !/^\d+(\.\d{1,2})?$/.test(String(amount))) {
-      this.errorMessage = `Iznos povrata mora biti izmedju 0,01 i ${this.money(this.invoice.refundableAmount)} ${this.invoice.currencyCode}.`;
+      this.errorMessage = `Iznos povrata mora biti između 0,01 i ${this.money(this.invoice.refundableAmount)} ${this.invoice.currencyCode}.`;
       return;
     }
     if (!this.refundReason.trim()) {
@@ -163,7 +163,7 @@ export class InvoicePanelComponent implements OnChanges {
       return;
     }
     this.notify
-      .confirm('Povrat novca', `Vratiti ${this.money(amount)} ${this.invoice.currencyCode} kupcu (${this.methodLabel(this.payments[0].paymentMethod)})? Povrat se ne moze ponistiti.`, 'Vrati novac', true)
+      .confirm('Povrat novca', `Vratiti ${this.money(amount)} ${this.invoice.currencyCode} kupcu (${this.methodLabel(this.payments[0].paymentMethod)})? Povrat se ne može poništiti.`, 'Vrati novac', true)
       .subscribe((confirmed) => confirmed && this.sendRefund(amount));
   }
 
@@ -191,14 +191,14 @@ export class InvoicePanelComponent implements OnChanges {
 
   downloadPdf(): void {
     this.reservationService.downloadInvoicePdf(this.reservationId).subscribe({
-      error: (err) => (this.errorMessage = err.error?.message || 'PDF se ne moze preuzeti.'),
+      error: (err) => (this.errorMessage = err.error?.message || 'PDF se ne može preuzeti.'),
     });
   }
 
   private load(): void {
     this.reservationService.getInvoice(this.reservationId).subscribe({
       next: (invoice) => (this.invoice = invoice),
-      error: (err) => (this.errorMessage = err.error?.message || 'Racun se ne moze ucitati.'),
+      error: (err) => (this.errorMessage = err.error?.message || 'Račun se ne može učitati.'),
     });
   }
 }

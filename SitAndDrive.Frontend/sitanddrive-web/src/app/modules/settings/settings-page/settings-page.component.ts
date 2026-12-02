@@ -63,7 +63,7 @@ export class SettingsPageComponent implements OnInit {
       .pipe(finalize(() => (this.loading = false)))
       .subscribe({
         next: (data) => this.form.patchValue(data),
-        error: () => (this.errorMessage = 'Postavke se ne mogu ucitati.'),
+        error: () => (this.errorMessage = 'Postavke se ne mogu učitati.'),
       });
   }
 
@@ -81,9 +81,9 @@ export class SettingsPageComponent implements OnInit {
       .update(this.form.getRawValue())
       .pipe(finalize(() => (this.saving = false)))
       .subscribe({
-        next: () => (this.successMessage = 'Postavke su sacuvane.'),
+        next: () => (this.successMessage = 'Postavke su sačuvane.'),
         error: (err: HttpErrorResponse) => {
-          this.errorMessage = err.error?.message ?? 'Postavke se ne mogu sacuvati.';
+          this.errorMessage = err.error?.message ?? 'Postavke se ne mogu sačuvati.';
         },
       });
   }

@@ -52,7 +52,7 @@ export class DashboardPageComponent implements OnInit {
             dashboard.reservationsByStatus.map((s) => ({ label: RESERVATION_STATUS_LABELS[s.status], value: s.count }))
           ).map((bar, i) => ({ ...bar, status: dashboard.reservationsByStatus[i].status }));
         },
-        error: (err) => (this.errorMessage = err.error?.message || 'Dashboard se ne moze ucitati.'),
+        error: (err) => (this.errorMessage = err.error?.message || 'Dashboard se ne može učitati.'),
       });
   }
 

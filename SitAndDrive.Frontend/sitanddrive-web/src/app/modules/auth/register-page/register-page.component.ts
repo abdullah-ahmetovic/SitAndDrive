@@ -166,13 +166,13 @@ export class RegisterPageComponent {
       })
     ).subscribe({
       next: () => {
-        this.successMessage = 'Racun kreiran, prijavi se.';
+        this.successMessage = 'Račun kreiran, prijavi se.';
         setTimeout(() => {
           this.router.navigate(['/auth/login']);
         }, 1500);
       },
       error: (err: HttpErrorResponse) => {
-        this.errorMessage = err.error?.message ?? 'Greska pri kreiranju racuna. Pokusajte ponovo.';
+        this.errorMessage = err.error?.message ?? 'Greška pri kreiranju računa. Pokušajte ponovo.';
       }
     });
   }

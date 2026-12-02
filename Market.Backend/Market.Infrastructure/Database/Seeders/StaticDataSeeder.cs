@@ -88,7 +88,7 @@ public partial class StaticDataSeeder
             Id = branchId,
             FirmId = firmId,
             CompanyId = companyId,
-            Name = "Sarajevo - Main Branch",
+            Name = "Sarajevo - Centar",
             Address = "Bulevar Meše Selimovića 20, Sarajevo",
             Email = "sarajevo@sitdrive.ba",
             PhoneNumber = "+38761111333",
@@ -102,7 +102,7 @@ public partial class StaticDataSeeder
         {
             Id = 6001,
             FirmId = firmId,
-            Name = "Bosnia and Herzegovina",
+            Name = "Bosna i Hercegovina",
             Status = EntityStatus.Active,
             CreatedAtUtc = DateTime,
             ModifiedAtUtc = null,
@@ -154,7 +154,7 @@ public partial class StaticDataSeeder
                 Id = 5001, FirmId = firmId, BranchId = branchId,
                 ManufacturerId = mfrVw, CarModelId = mdlGolf7,
                 LicensePlate = "E12-K-345", Vin = "WVWZZZ1KZFW000001",
-                Color = "Black", Transmission = CarTransmission.Manual,
+                Color = "Crna", Transmission = CarTransmission.Manual,
                 Year = 2018, PowerKw = 81.0, FuelConsumption = 5.4,
                 DailyPrice = 85.00m, Status = EntityStatus.Active,
                 CreatedAtUtc = DateTime, IsDeleted = false
@@ -164,7 +164,7 @@ public partial class StaticDataSeeder
                 Id = 5002, FirmId = firmId, BranchId = branchId,
                 ManufacturerId = mfrBmw, CarModelId = mdl3Series,
                 LicensePlate = "A45-M-112", Vin = "WBA8E9C50GK000002",
-                Color = "White", Transmission = CarTransmission.Automatic,
+                Color = "Bijela", Transmission = CarTransmission.Automatic,
                 Year = 2020, PowerKw = 135.0, FuelConsumption = 6.2,
                 DailyPrice = 120.00m, Status = EntityStatus.Active,
                 CreatedAtUtc = DateTime, IsDeleted = false
@@ -174,7 +174,7 @@ public partial class StaticDataSeeder
                 Id = 5003, FirmId = firmId, BranchId = branchId,
                 ManufacturerId = mfrMercedes, CarModelId = mdlCClass,
                 LicensePlate = "J22-A-890", Vin = "WDDWF4KB1FR000003",
-                Color = "Silver", Transmission = CarTransmission.Automatic,
+                Color = "Srebrena", Transmission = CarTransmission.Automatic,
                 Year = 2021, PowerKw = 150.0, FuelConsumption = 6.8,
                 DailyPrice = 130.00m, Status = EntityStatus.Active,
                 CreatedAtUtc = DateTime, IsDeleted = false
@@ -184,7 +184,7 @@ public partial class StaticDataSeeder
                 Id = 5004, FirmId = firmId, BranchId = branchId,
                 ManufacturerId = mfrAudi, CarModelId = mdlA4,
                 LicensePlate = "T33-J-567", Vin = "WAUZZZ8K9FA000004",
-                Color = "Blue", Transmission = CarTransmission.Automatic,
+                Color = "Plava", Transmission = CarTransmission.Automatic,
                 Year = 2019, PowerKw = 110.0, FuelConsumption = 5.9,
                 DailyPrice = 105.00m, Status = EntityStatus.Active,
                 CreatedAtUtc = DateTime, IsDeleted = false
@@ -194,7 +194,7 @@ public partial class StaticDataSeeder
                 Id = 5005, FirmId = firmId, BranchId = branchId,
                 ManufacturerId = mfrToyota, CarModelId = mdlCorolla,
                 LicensePlate = "K88-E-234", Vin = "JTDKN3DU5A0000005",
-                Color = "Red", Transmission = CarTransmission.Manual,
+                Color = "Crvena", Transmission = CarTransmission.Manual,
                 Year = 2022, PowerKw = 103.0, FuelConsumption = 4.8,
                 DailyPrice = 75.00m, Status = EntityStatus.Active,
                 CreatedAtUtc = DateTime, IsDeleted = false
@@ -204,7 +204,7 @@ public partial class StaticDataSeeder
                 Id = 5006, FirmId = firmId, BranchId = branchId,
                 ManufacturerId = mfrHonda, CarModelId = mdlCivic,
                 LicensePlate = "M15-T-678", Vin = "2HGFC2F59MH000006",
-                Color = "Gray", Transmission = CarTransmission.Manual,
+                Color = "Siva", Transmission = CarTransmission.Manual,
                 Year = 2021, PowerKw = 95.0, FuelConsumption = 5.1,
                 DailyPrice = 70.00m, Status = EntityStatus.Active,
                 CreatedAtUtc = DateTime, IsDeleted = false
@@ -214,7 +214,7 @@ public partial class StaticDataSeeder
                 Id = 5007, FirmId = firmId, BranchId = branchId,
                 ManufacturerId = mfrVw, CarModelId = mdlPassat,
                 LicensePlate = "SA-O-1234", Vin = "WVWZZZ3CZWE000007",
-                Color = "Black", Transmission = CarTransmission.Automatic,
+                Color = "Crna", Transmission = CarTransmission.Automatic,
                 Year = 2023, PowerKw = 140.0, FuelConsumption = 5.7,
                 DailyPrice = 110.00m, Status = EntityStatus.Active,
                 CreatedAtUtc = DateTime, IsDeleted = false
@@ -224,7 +224,7 @@ public partial class StaticDataSeeder
                 Id = 5008, FirmId = firmId, BranchId = branchId,
                 ManufacturerId = mfrBmw, CarModelId = mdlX5,
                 LicensePlate = "SA-K-5678", Vin = "5UXCR6C05L9000008",
-                Color = "White", Transmission = CarTransmission.Automatic,
+                Color = "Bijela", Transmission = CarTransmission.Automatic,
                 Year = 2022, PowerKw = 195.0, FuelConsumption = 8.5,
                 DailyPrice = 150.00m, Status = EntityStatus.Active,
                 CreatedAtUtc = DateTime, IsDeleted = false

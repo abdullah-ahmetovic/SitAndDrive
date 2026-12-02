@@ -8,8 +8,8 @@
   <!-- Popular Cars Section -->
   <section class="cars-section">
     <div class="section-header">
-      <h2 class="section-title">Popular Car</h2>
-      <a routerLink="/cars" class="view-all">View All</a>
+      <h2 class="section-title">Popularna auta</h2>
+      <a routerLink="/cars" class="view-all">Prikaži sva</a>
     </div>
 
     @if (loading) {
@@ -20,7 +20,7 @@
       <div class="error-state">
         <mat-icon>error_outline</mat-icon>
         <p>{{ error }}</p>
-        <button mat-raised-button color="primary" (click)="loadCars()">Pokusaj ponovo</button>
+        <button mat-raised-button color="primary" (click)="loadCars()">Pokušaj ponovo</button>
       </div>
     } @else {
       <div class="cars-grid">

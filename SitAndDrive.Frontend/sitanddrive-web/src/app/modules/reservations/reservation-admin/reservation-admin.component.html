@@ -53,7 +53,7 @@
             <mat-error>{{ fieldError(closeForm.get('discount')) }}</mat-error>
           </mat-form-field>
 
-          <button mat-raised-button color="primary" [disabled]="saving" (click)="closeRental()">Zatvori i napravi racun</button>
+          <button mat-raised-button color="primary" [disabled]="saving" (click)="closeRental()">Zatvori i napravi račun</button>
           <button mat-button (click)="cancelClosing()">Odustani</button>
         </div>
         @if (closeError) {
@@ -129,7 +129,7 @@
             <button mat-button color="primary" (click)="startClosing(r)">Zatvori</button>
           }
           @if (isCompleted(r)) {
-            <button mat-button (click)="showInvoice(r.id)">Racun</button>
+            <button mat-button (click)="showInvoice(r.id)">Račun</button>
           }
         </td>
       </ng-container>

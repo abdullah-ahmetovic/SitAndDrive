@@ -64,17 +64,17 @@ export class LoginPageComponent {
       catchError((err: unknown) => {
         if (err instanceof HttpErrorResponse) {
           if (err.status === 401 || err.status === 409) {
-            this.errorMessage = 'Pogresan email ili lozinka.';
+            this.errorMessage = 'Pogrešan email ili lozinka.';
           } else if (err.status === 0) {
             this.errorMessage = 'Server nije dostupan. Provjerite vezu i pokušajte ponovo.';
           } else if (err.status >= 500) {
-            this.errorMessage = 'Greska na serveru.';
+            this.errorMessage = 'Greška na serveru.';
           } else {
             this.errorMessage = err.error?.message ?? 'Prijava nije uspjela. Pokušajte ponovo.';
           }
         } else {
           // timeout error from rxjs
-          this.errorMessage = 'Server ne odgovara. Provjeri da API radi i pokusaj ponovo.';
+          this.errorMessage = 'Server ne odgovara. Provjeri da API radi i pokušaj ponovo.';
         }
         return EMPTY;
       }),

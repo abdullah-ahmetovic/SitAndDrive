@@ -13,20 +13,14 @@ import { CarListItem, CarTransmission } from '../../../models/car.model';
 })
 export class CarCardComponent {
   @Input() car!: CarListItem;
-  @Input() liked = false;
   @Output() rentNow = new EventEmitter<CarListItem>();
-  @Output() toggleLike = new EventEmitter<CarListItem>();
 
   get displayName(): string {
     return `${this.car.manufacturerName} ${this.car.carModelName}`;
   }
 
   get transmissionLabel(): string {
-    return this.car.transmission === CarTransmission.Automatic ? 'Automatic' : 'Manual';
-  }
-
-  get fuelLabel(): string {
-    return `${this.car.fuelConsumption}L`;
+    return this.car.transmission === CarTransmission.Automatic ? 'Automatik' : 'Manuelni';
   }
 
   get powerLabel(): string {
@@ -37,8 +31,4 @@ export class CarCardComponent {
     this.rentNow.emit(this.car);
   }
 
-  onLike(): void {
-    this.liked = !this.liked;
-    this.toggleLike.emit(this.car);
-  }
 }
