@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -20,6 +20,7 @@ import {
   ReservationStatus
 } from '../../../models/reservation.model';
 import { NotificationService } from '../../../services/notification.service';
+import { fieldError, maxDecimals, notFutureDate, toDay } from '../../../validators/form-validators';
 
 @Component({
   selector: 'app-reservation-admin',
@@ -27,6 +28,7 @@ import { NotificationService } from '../../../services/notification.service';
   imports: [
     CommonModule,
     FormsModule,
+    ReactiveFormsModule,
     MatButtonModule,
     MatCardModule,
     MatFormFieldModule,
@@ -60,9 +62,14 @@ export class ReservationAdminComponent implements OnInit {
 
   today = new Date().toISOString().slice(0, 10);
   closing?: ReservationListItem;
-  returnedDate = '';
-  discount = 0;
   closeError = '';
+  readonly fieldError = fieldError;
+
+  // The same rules as the backend close validator and handler.
+  closeForm = new FormGroup({
+    returnedDate: new FormControl('', [Validators.required, notFutureDate(), (c: AbstractControl) => this.notBeforePickup(c)]),
+    discount: new FormControl<number | null>(0, [Validators.required, Validators.min(0), maxDecimals(2)])
+  });
   saving = false;
   /** Reservation whose invoice is open in the invoice panel. */
   invoiceReservationId?: number;
@@ -147,8 +154,8 @@ export class ReservationAdminComponent implements OnInit {
 
   startClosing(reservation: ReservationListItem): void {
     this.closing = reservation;
-    this.returnedDate = this.today;
-    this.discount = 0;
+    this.closeForm.reset({ returnedDate: this.today, discount: 0 });
+    this.closeForm.markAllAsTouched();
     this.closeError = '';
     this.invoiceReservationId = undefined;
   }
@@ -162,12 +169,18 @@ export class ReservationAdminComponent implements OnInit {
       return;
     }
 
+    this.closeForm.markAllAsTouched();
+    if (this.closeForm.invalid) {
+      return;
+    }
+
     const id = this.closing.id;
     this.saving = true;
+    const value = this.closeForm.getRawValue();
 
     this.reservationService.close(id, {
-      returnedDate: this.returnedDate,
-      discount: this.discount || 0
+      returnedDate: value.returnedDate!,
+      discount: Number(value.discount)
     }).subscribe({
       next: () => {
         this.saving = false;
@@ -180,6 +193,19 @@ export class ReservationAdminComponent implements OnInit {
         this.closeError = err.error?.message || 'Greska pri zatvaranju rezervacije.';
       }
     });
+  }
+
+  /** Only an approved rental whose pickup day has come can be closed (the backend rejects an earlier return). */
+  canClose(reservation: ReservationListItem): boolean {
+    return this.isApproved(reservation) && toDay(reservation.pickupDate) <= toDay(this.today);
+  }
+
+  /** The car cannot come back before it was picked up. */
+  private notBeforePickup(control: AbstractControl): ValidationErrors | null {
+    if (!control.value || !this.closing) {
+      return null;
+    }
+    return toDay(control.value) < toDay(this.closing.pickupDate) ? { beforePickup: true } : null;
   }
 
   showInvoice(id: number): void {

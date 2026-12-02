@@ -12,22 +12,22 @@
             <mat-form-field appearance="outline">
               <mat-label>Naziv firme</mat-label>
               <input matInput formControlName="companyName">
-              <mat-error>Naziv firme je obavezan</mat-error>
+              <mat-error>{{ fieldError(form.get('companyName')) }}</mat-error>
             </mat-form-field>
             <mat-form-field appearance="outline">
               <mat-label>Adresa</mat-label>
               <input matInput formControlName="address">
-              <mat-error>Adresa je obavezna</mat-error>
+              <mat-error>{{ fieldError(form.get('address')) }}</mat-error>
             </mat-form-field>
             <mat-form-field appearance="outline">
               <mat-label>Email</mat-label>
               <input matInput type="email" formControlName="email">
-              <mat-error>Unesite ispravan email</mat-error>
+              <mat-error>{{ fieldError(form.get('email')) }}</mat-error>
             </mat-form-field>
             <mat-form-field appearance="outline">
               <mat-label>Telefon</mat-label>
               <input matInput formControlName="phoneNumber">
-              <mat-error>Telefon je obavezan</mat-error>
+              <mat-error>{{ fieldError(form.get('phoneNumber')) }}</mat-error>
             </mat-form-field>
           </div>
 
@@ -36,22 +36,22 @@
             <mat-form-field appearance="outline">
               <mat-label>Minimalno dana najma</mat-label>
               <input matInput type="number" min="1" formControlName="minRentalDays">
-              <mat-error>Unesite broj veci od 0</mat-error>
+              <mat-error>{{ fieldError(form.get('minRentalDays')) }}</mat-error>
             </mat-form-field>
             <mat-form-field appearance="outline">
               <mat-label>Maksimalno dana najma</mat-label>
               <input matInput type="number" min="1" formControlName="maxRentalDays">
-              <mat-error>Unesite broj veci od 0</mat-error>
+              <mat-error>{{ fieldError(form.get('maxRentalDays')) }}</mat-error>
             </mat-form-field>
             <mat-form-field appearance="outline">
               <mat-label>Kasno otkazivanje (sati prije preuzimanja)</mat-label>
               <input matInput type="number" min="0" max="720" formControlName="cancellationHoursBeforePickup">
-              <mat-error>Unesite broj od 0 do 720</mat-error>
+              <mat-error>{{ fieldError(form.get('cancellationHoursBeforePickup')) }}</mat-error>
             </mat-form-field>
             <mat-form-field appearance="outline">
               <mat-label>Kaucija (KM)</mat-label>
               <input matInput type="number" min="0" step="0.01" formControlName="depositAmount">
-              <mat-error>Unesite iznos 0 ili veci</mat-error>
+              <mat-error>{{ fieldError(form.get('depositAmount')) }}</mat-error>
             </mat-form-field>
           </div>
 

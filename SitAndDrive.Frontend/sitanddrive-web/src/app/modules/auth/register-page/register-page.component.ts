@@ -11,6 +11,7 @@ import {
   AsyncValidatorFn,
 } from '@angular/forms';
 import { Router } from '@angular/router';
+import { fieldError, minAge, notBlank } from '../../../validators/form-validators';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -52,27 +53,30 @@ export class RegisterPageComponent {
   hidePassword = true;
   hideConfirm = true;
 
+  readonly fieldError = fieldError;
+
   constructor(
     private fb: FormBuilder,
     private auth: AuthService,
     private router: Router
   ) {
     this.basicForm = this.fb.group({
-      firstName: ['', Validators.required],
-      lastName: ['', Validators.required],
+      firstName: ['', [Validators.required, notBlank(), Validators.maxLength(80)]],
+      lastName: ['', [Validators.required, notBlank(), Validators.maxLength(80)]],
       email: ['', {
-        validators: [Validators.required, Validators.email],
+        validators: [Validators.required, Validators.email, Validators.maxLength(150)],
         asyncValidators: [this.emailAvailableValidator],
         updateOn: 'blur',
       }],
-      phoneNumber: ['', Validators.required],
-      dateOfBirth: ['', Validators.required],
-      driverLicenseNumber: ['', Validators.required],
+      phoneNumber: ['', [Validators.required, notBlank(), Validators.maxLength(30)]],
+      // The backend accepts only customers who are at least 18.
+      dateOfBirth: ['', [Validators.required, minAge(18)]],
+      driverLicenseNumber: ['', [Validators.required, notBlank(), Validators.maxLength(50)]],
     });
 
     this.securityForm = this.fb.group(
       {
-        password: ['', [Validators.required, Validators.minLength(8)]],
+        password: ['', [Validators.required, notBlank(), Validators.minLength(8)]],
         confirmPassword: ['', Validators.required],
       },
       { validators: this.passwordMatchValidator }

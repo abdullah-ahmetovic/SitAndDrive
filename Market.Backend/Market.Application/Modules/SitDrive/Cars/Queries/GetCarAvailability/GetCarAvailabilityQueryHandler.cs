@@ -14,8 +14,18 @@ public sealed class GetCarAvailabilityQueryHandler
     {
         var car = _db.Cars.AsNoTracking().Where(x => x.Id == request.CarId);
 
-        if (!await car.AnyAsync(ct))
+        var firmId = await car.Select(x => (int?)x.FirmId).FirstOrDefaultAsync(ct);
+        if (firmId is null)
             return null;
+
+        // The same rental length rule as when the reservation is created, so the check does not
+        // say "available" for dates that the reservation would then reject.
+        var settings = await _db.ApplicationSettings.AsNoTracking().FirstOrDefaultAsync(x => x.FirmId == firmId, ct);
+        var days = (request.To.Date - request.From.Date).Days;
+        if (settings is not null && (days < settings.MinRentalDays || days > settings.MaxRentalDays))
+            throw new MarketBusinessRuleException(
+                "reservation.rental_length",
+                $"Najam mora trajati između {settings.MinRentalDays} i {settings.MaxRentalDays} dana.");
 
         return new CarAvailabilityDto
         {

@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule, formatDate } from '@angular/common';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { positive } from '../../../validators/form-validators';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -62,7 +63,8 @@ export class ExchangeRatesPageComponent implements OnInit {
     this.form = this.fb.group({
       currencyCode: ['', Validators.required],
       // the smallest positive number with 6 decimals
-      rateToBase: [null as number | null, [Validators.required, Validators.min(0.000001), Validators.pattern(/^\d+([.,]\d{1,6})?$/)]],
+      // positive() reads "0,5" as 0.5; Angular's min() read it as 0 and rejected every rate below 1 written with a comma.
+      rateToBase: [null as number | null, [Validators.required, positive(), Validators.pattern(/^\d+([.,]\d{1,6})?$/)]],
       validFrom: [this.today, Validators.required],
     });
   }

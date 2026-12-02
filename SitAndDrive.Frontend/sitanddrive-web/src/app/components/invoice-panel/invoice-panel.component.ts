@@ -118,8 +118,9 @@ export class InvoicePanelComponent implements OnChanges {
     if (!this.invoice || this.busy) {
       return;
     }
-    if (this.isCard && !(this.approvalNumber && this.approvalNumber > 0)) {
-      this.errorMessage = 'Broj odobrenja je obavezan za placanje karticom.';
+    // The backend expects a whole number greater than 0 (long).
+    if (this.isCard && !(this.approvalNumber && Number.isInteger(Number(this.approvalNumber)) && this.approvalNumber > 0)) {
+      this.errorMessage = 'Broj odobrenja je obavezan za placanje karticom i mora biti cijeli broj veci od 0.';
       return;
     }
 

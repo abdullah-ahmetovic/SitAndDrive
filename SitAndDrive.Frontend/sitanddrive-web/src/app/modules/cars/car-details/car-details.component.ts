@@ -12,6 +12,7 @@ import { AuthService } from '../../../services/auth.service';
 import { CarService } from '../../../services/car.service';
 import { ReservationService } from '../../../services/reservation.service';
 import { CarAvailability, CarDetails, CarTransmission, EntityStatus } from '../../../models/car.model';
+import { toDay } from '../../../validators/form-validators';
 
 @Component({
   selector: 'app-car-details',
@@ -90,6 +91,16 @@ export class CarDetailsComponent implements OnInit {
   checkAvailability(): void {
     if (!this.car || !this.from || !this.to) {
       this.availabilityError = 'Odaberite oba datuma.';
+      return;
+    }
+
+    // The same date rules as the backend, so a typed date is stopped before the request.
+    if (toDay(this.from) < toDay(this.today)) {
+      this.availabilityError = 'Datum preuzimanja ne može biti u prošlosti.';
+      return;
+    }
+    if (toDay(this.to) <= toDay(this.from)) {
+      this.availabilityError = 'Datum povratka mora biti poslije datuma preuzimanja.';
       return;
     }
 

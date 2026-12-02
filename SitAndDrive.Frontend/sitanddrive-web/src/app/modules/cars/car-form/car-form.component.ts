@@ -10,6 +10,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { CarService } from '../../../services/car.service';
 import { LookupService } from '../../../services/lookup.service';
+import { fieldError, integer, maxDecimals, notBlank, positive } from '../../../validators/form-validators';
 import {
   CarTransmission,
   EntityStatus,
@@ -39,6 +40,9 @@ import { NotificationService } from '../../../services/notification.service';
 export class CarFormComponent implements OnInit {
   form!: FormGroup;
   isEdit = false;
+  readonly fieldError = fieldError;
+  // Same limit as the backend: next year's models go on sale early.
+  readonly maxYear = new Date().getFullYear() + 1;
   carId?: number;
   loading = false;
   saving = false;
@@ -83,14 +87,14 @@ export class CarFormComponent implements OnInit {
       manufacturerId: [null, Validators.required],
       branchId: [null, Validators.required],
       carModelId: [null, Validators.required],
-      licensePlate: ['', [Validators.required, Validators.maxLength(20)]],
-      vin: ['', [Validators.required, Validators.maxLength(40)]],
-      color: ['', [Validators.required, Validators.maxLength(50)]],
+      licensePlate: ['', [Validators.required, notBlank(), Validators.maxLength(20)]],
+      vin: ['', [Validators.required, notBlank(), Validators.maxLength(40)]],
+      color: ['', [Validators.required, notBlank(), Validators.maxLength(50)]],
       transmission: [CarTransmission.Manual, Validators.required],
-      year: [new Date().getFullYear(), [Validators.required, Validators.min(1900), Validators.max(2100)]],
-      powerKw: [0, [Validators.required, Validators.min(0)]],
+      year: [new Date().getFullYear(), [Validators.required, integer(), Validators.min(1900), Validators.max(this.maxYear)]],
+      powerKw: [null, [Validators.required, positive()]],
       fuelConsumption: [0, [Validators.required, Validators.min(0)]],
-      dailyPrice: [0, [Validators.required, Validators.min(0)]],
+      dailyPrice: [null, [Validators.required, positive(), maxDecimals(2)]],
       status: [EntityStatus.Active, Validators.required]
     });
   }
