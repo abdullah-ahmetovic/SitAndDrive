@@ -4,9 +4,9 @@ Zipped database backups are stored in this folder.
 
 ## SitAndDrive.zip
 
-A full SQL Server backup (`SitAndDrive.bak`) of a new database created on 24.11.2026 from all migrations up to `AddRefundReason`, with the development seed:
+A full SQL Server backup (`SitAndDrive.bak`) of a new database created on 02.12.2026 from all 12 migrations up to `TranslateSeedTexts`, with the development seed:
 
-- the company, branch, countries, manufacturers, models and 8 cars;
+- the company, the branch "Sarajevo - Centar", the country, manufacturers, models and 8 cars (data in Bosnian);
 - test users `admin@sitdrive.ba` (admin) and `customer@sitdrive.ba` (customer);
 - currencies (KM as the base, EUR with the fixed rate 1.95583) and approximate rates for USD, CHF, GBP and RSD.
 
