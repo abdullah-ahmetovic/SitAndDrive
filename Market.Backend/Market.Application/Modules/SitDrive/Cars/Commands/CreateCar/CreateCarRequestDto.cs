@@ -4,8 +4,6 @@ namespace Market.Application.Modules.SitDrive.Cars.Commands.CreateCar;
 
 public sealed class CreateCarRequestDto
 {
-    public int FirmId { get; init; }
-
     public int ManufacturerId { get; init; }
     public int BranchId { get; init; }
     public int CarModelId { get; init; }

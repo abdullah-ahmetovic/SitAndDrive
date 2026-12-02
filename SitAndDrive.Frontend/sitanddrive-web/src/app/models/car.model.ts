@@ -50,7 +50,6 @@ export interface CarDetails {
 }
 
 export interface CreateCarRequest {
-  firmId: number;
   manufacturerId: number;
   branchId: number;
   carModelId: number;

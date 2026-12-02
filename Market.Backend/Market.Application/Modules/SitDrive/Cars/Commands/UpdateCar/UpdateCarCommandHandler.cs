@@ -39,19 +39,24 @@ public sealed class UpdateCarCommandHandler : IRequestHandler<UpdateCarCommand, 
         if (!await _db.CarModels.AnyAsync(x => x.Id == d.CarModelId, ct))
             throw new InvalidOperationException("Odabrani model auta ne postoji.");
 
-        // Unique checks within firm
-        if (await _db.Cars.AnyAsync(x => x.Id != car.Id && x.FirmId == car.FirmId && x.LicensePlate == d.LicensePlate, ct))
-            throw new InvalidOperationException("Auto s ovom registarskom oznakom već postoji.");
+        var licensePlate = d.LicensePlate.Trim();
+        var vin = d.Vin.Trim();
 
-        if (await _db.Cars.AnyAsync(x => x.Id != car.Id && x.FirmId == car.FirmId && x.Vin == d.Vin, ct))
-            throw new InvalidOperationException("Auto s ovim VIN brojem već postoji.");
+        // Unique checks within the firm on the trimmed values, deleted cars included (the unique index holds them).
+        var otherCars = _db.Cars.IgnoreQueryFilters().Where(x => x.Id != car.Id && x.FirmId == car.FirmId);
+
+        if (await otherCars.AnyAsync(x => x.LicensePlate == licensePlate, ct))
+            throw new InvalidOperationException("Auto s ovom registarskom oznakom već postoji ili je ranije obrisano.");
+
+        if (await otherCars.AnyAsync(x => x.Vin == vin, ct))
+            throw new InvalidOperationException("Auto s ovim VIN brojem već postoji ili je ranije obrisano.");
 
         car.BranchId = d.BranchId;
         car.ManufacturerId = d.ManufacturerId;
         car.CarModelId = d.CarModelId;
 
-        car.LicensePlate = d.LicensePlate.Trim();
-        car.Vin = d.Vin.Trim();
+        car.LicensePlate = licensePlate;
+        car.Vin = vin;
         car.Color = d.Color.Trim();
 
         car.Transmission = d.Transmission;
