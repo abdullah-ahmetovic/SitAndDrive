@@ -18,13 +18,13 @@ public sealed class PayInvoiceCommandHandler : IRequestHandler<PayInvoiceCommand
         var invoice = await _db.Invoices
             .Include(x => x.Currency)
             .FirstOrDefaultAsync(x => x.ReservationId == request.ReservationId, ct)
-            ?? throw new MarketNotFoundException("Invoice was not found.");
+            ?? throw new MarketNotFoundException("Račun nije pronađen.");
 
         var isPaid = await _db.Transactions
             .AnyAsync(x => x.InvoiceId == invoice.Id && x.Type == TransactionType.Payment, ct);
 
         if (isPaid)
-            throw new MarketConflictException("The invoice is already paid.");
+            throw new MarketConflictException("Račun je već plaćen.");
 
         var now = _clock.GetUtcNow().UtcDateTime;
 

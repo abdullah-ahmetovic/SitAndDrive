@@ -14,10 +14,10 @@ public sealed class RejectReservationCommandHandler : IRequestHandler<RejectRese
     public async Task Handle(RejectReservationCommand request, CancellationToken ct)
     {
         var reservation = await _db.Reservations.FirstOrDefaultAsync(x => x.Id == request.Id, ct)
-            ?? throw new MarketNotFoundException("Reservation was not found.");
+            ?? throw new MarketNotFoundException("Rezervacija nije pronađena.");
 
         if (reservation.Status != ReservationStatus.Pending)
-            throw new MarketConflictException("Only a pending reservation can be rejected.");
+            throw new MarketConflictException("Odbiti se može samo rezervacija koja čeka.");
 
         reservation.Status = ReservationStatus.Rejected;
 

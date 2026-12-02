@@ -10,9 +10,9 @@ public sealed class GetCarAvailabilityQueryValidator
         RuleFor(x => x.CarId).GreaterThan(0);
 
         RuleFor(x => x.From)
-            .GreaterThanOrEqualTo(today).WithMessage("Pickup date cannot be in the past.");
+            .GreaterThanOrEqualTo(today).WithMessage("Datum preuzimanja ne može biti u prošlosti.");
 
         RuleFor(x => x.To)
-            .GreaterThan(x => x.From).WithMessage("Return date must be after the pickup date.");
+            .GreaterThan(x => x.From).WithMessage("Datum povratka mora biti poslije datuma preuzimanja.");
     }
 }

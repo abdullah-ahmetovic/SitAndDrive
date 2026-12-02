@@ -16,6 +16,9 @@ public static class DependencyInjection
         // FluentValidation from the Application layer
         services.AddValidatorsFromAssembly(assembly);
 
+        // Built-in messages of rules without WithMessage (e.g. GreaterThan) in Bosnian, like the rest of the app.
+        ValidatorOptions.Global.LanguageManager.Culture = new System.Globalization.CultureInfo("bs");
+
         // Pipeline behaviors (npr. ValidationBehavior)
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
 

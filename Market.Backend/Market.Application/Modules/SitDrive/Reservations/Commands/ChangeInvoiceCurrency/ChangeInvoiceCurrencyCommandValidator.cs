@@ -10,7 +10,7 @@ public sealed class ChangeInvoiceCurrencyCommandValidator : AbstractValidator<Ch
 
         RuleFor(x => x.CurrencyCode)
             .Cascade(CascadeMode.Stop)
-            .NotEmpty().WithMessage("Currency is required.")
-            .Length(CurrencyEntity.Constraints.CodeLength).WithMessage("Currency code must have exactly 3 letters, e.g. EUR.");
+            .NotEmpty().WithMessage("Valuta je obavezna.")
+            .Length(CurrencyEntity.Constraints.CodeLength).WithMessage("Oznaka valute mora imati tačno 3 slova (npr. EUR).");
     }
 }

@@ -7,13 +7,13 @@ public sealed class RefundPaymentCommandValidator : AbstractValidator<RefundPaym
         RuleFor(x => x.ReservationId).GreaterThan(0);
 
         RuleFor(x => x.Data.Amount)
-            .GreaterThan(0).WithMessage("Refund amount must be greater than 0.")
+            .GreaterThan(0).WithMessage("Iznos povrata mora biti veći od 0.")
             .PrecisionScale(Transaction.Constraints.AmountPrecision, Transaction.Constraints.AmountScale, true)
-            .WithMessage($"Refund amount can have at most {Transaction.Constraints.AmountScale} decimal places.");
+            .WithMessage($"Iznos povrata može imati najviše {Transaction.Constraints.AmountScale} decimale.");
 
         RuleFor(x => x.Data.Reason)
-            .Must(x => !string.IsNullOrWhiteSpace(x)).WithMessage("Reason is required.")
+            .Must(x => !string.IsNullOrWhiteSpace(x)).WithMessage("Razlog je obavezan.")
             .MaximumLength(Transaction.Constraints.ReasonMaxLength)
-            .WithMessage($"Reason can have at most {Transaction.Constraints.ReasonMaxLength} characters.");
+            .WithMessage($"Razlog može imati najviše {Transaction.Constraints.ReasonMaxLength} znakova.");
     }
 }

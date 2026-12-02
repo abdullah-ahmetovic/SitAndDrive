@@ -16,10 +16,10 @@ public sealed class RefundPaymentCommandHandler : IRequestHandler<RefundPaymentC
         var invoice = await _db.Invoices
             .Include(x => x.Transactions)
             .FirstOrDefaultAsync(x => x.ReservationId == request.ReservationId, ct)
-            ?? throw new MarketNotFoundException("Invoice was not found.");
+            ?? throw new MarketNotFoundException("Račun nije pronađen.");
 
         var payment = invoice.Transactions.FirstOrDefault(x => x.Type == TransactionType.Payment)
-            ?? throw new MarketConflictException("The invoice is not paid, so there is nothing to refund.");
+            ?? throw new MarketConflictException("Račun nije plaćen, pa nema šta da se vrati.");
 
         var refunds = invoice.Transactions.Where(x => x.Type == TransactionType.Refund).ToList();
         var refundableAmount = payment.Amount - refunds.Sum(x => x.Amount);
@@ -27,7 +27,7 @@ public sealed class RefundPaymentCommandHandler : IRequestHandler<RefundPaymentC
 
         if (request.Data.Amount > refundableAmount)
             throw new MarketConflictException(
-                $"At most {refundableAmount:0.00} can be refunded, because the rest of the payment was already returned.");
+                $"Može se vratiti najviše {refundableAmount:N2}, jer je ostatak uplate već vraćen.");
 
         // Rule: the money goes back in the currency it was paid in and with the rate of the payment,
         // so the customer gets back exactly what was paid and neither side gains on a rate change.

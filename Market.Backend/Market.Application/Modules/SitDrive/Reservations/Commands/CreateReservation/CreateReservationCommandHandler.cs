@@ -20,22 +20,22 @@ public sealed class CreateReservationCommandHandler : IRequestHandler<CreateRese
     public async Task<int> Handle(CreateReservationCommand request, CancellationToken ct)
     {
         var customer = await _db.Customers.FirstOrDefaultAsync(x => x.PersonId == _currentUser.UserId, ct)
-            ?? throw new MarketNotFoundException("Customer profile was not found.");
+            ?? throw new MarketNotFoundException("Profil kupca nije pronađen.");
 
         var car = await _db.Cars.FirstOrDefaultAsync(x => x.Id == request.CarId, ct)
-            ?? throw new MarketNotFoundException("Car was not found.");
+            ?? throw new MarketNotFoundException("Auto nije pronađeno.");
 
         var pickup = request.PickupDate.Date;
         var returnDate = request.ReturnDate.Date;
         var days = (returnDate - pickup).Days;
 
         var settings = await _db.ApplicationSettings.FirstOrDefaultAsync(x => x.FirmId == car.FirmId, ct)
-            ?? throw new MarketNotFoundException("Application settings were not found.");
+            ?? throw new MarketNotFoundException("Postavke aplikacije nisu pronađene.");
 
         if (days < settings.MinRentalDays || days > settings.MaxRentalDays)
             throw new MarketBusinessRuleException(
                 "reservation.rental_length",
-                $"Rental must last between {settings.MinRentalDays} and {settings.MaxRentalDays} days.");
+                $"Najam mora trajati između {settings.MinRentalDays} i {settings.MaxRentalDays} dana.");
 
         var isAvailable = await _db.Cars
             .Where(x => x.Id == car.Id)
@@ -43,7 +43,7 @@ public sealed class CreateReservationCommandHandler : IRequestHandler<CreateRese
             .AnyAsync(ct);
 
         if (!isAvailable)
-            throw new MarketConflictException("Car is not available for the chosen dates.");
+            throw new MarketConflictException("Auto nije slobodno za odabrane datume.");
 
         var reservation = new Reservation
         {
