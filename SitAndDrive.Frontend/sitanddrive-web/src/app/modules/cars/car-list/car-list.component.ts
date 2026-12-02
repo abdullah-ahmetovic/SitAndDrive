@@ -22,6 +22,7 @@ import {
   CarTransmission,
   EntityStatus
 } from '../../../models/car.model';
+import { NotificationService } from '../../../services/notification.service';
 
 @Component({
   selector: 'app-car-list',
@@ -63,7 +64,8 @@ export class CarListComponent implements OnInit {
     public auth: AuthService,
     private carService: CarService,
     private lookupService: LookupService,
-    private router: Router
+    private router: Router,
+    private notify: NotificationService
   ) {}
 
   ngOnInit(): void {
@@ -143,12 +145,20 @@ export class CarListComponent implements OnInit {
   }
 
   deleteCar(car: CarListItem): void {
-    if (confirm(`Da li ste sigurni da zelite obrisati auto ${car.licensePlate}?`)) {
-      this.carService.deleteCar(car.id).subscribe({
-        next: () => this.loadCars(),
-        error: (err) => alert('Greska pri brisanju: ' + (err.error?.message || err.message))
+    this.notify
+      .confirm('Brisanje auta', `Da li ste sigurni da zelite obrisati auto ${car.licensePlate}?`, 'Obrisi', true)
+      .subscribe((confirmed) => {
+        if (!confirmed) {
+          return;
+        }
+        this.carService.deleteCar(car.id).subscribe({
+          next: () => {
+            this.notify.success(`Auto ${car.licensePlate} je obrisan.`);
+            this.loadCars();
+          },
+          error: (err) => this.notify.errorFrom(err, 'Auto nije obrisan.')
+        });
       });
-    }
   }
 
   getTransmissionLabel(t: CarTransmission): string {

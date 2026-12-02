@@ -18,6 +18,7 @@ import {
   CreateCarRequest,
   UpdateCarRequest
 } from '../../../models/car.model';
+import { NotificationService } from '../../../services/notification.service';
 
 @Component({
   selector: 'app-car-form',
@@ -61,7 +62,8 @@ export class CarFormComponent implements OnInit {
     private carService: CarService,
     private lookupService: LookupService,
     private route: ActivatedRoute,
-    private router: Router
+    private router: Router,
+    private notify: NotificationService
   ) {}
 
   ngOnInit(): void {
@@ -125,7 +127,7 @@ export class CarFormComponent implements OnInit {
       },
       error: () => {
         this.loading = false;
-        alert('Greska pri ucitavanju automobila.');
+        this.notify.error('Greska pri ucitavanju automobila.');
         this.router.navigate(['/cars']);
       }
     });
@@ -168,11 +170,12 @@ export class CarFormComponent implements OnInit {
       this.carService.updateCar(this.carId, request).subscribe({
         next: () => {
           this.saving = false;
+          this.notify.success('Auto je sacuvan.');
           this.router.navigate(['/cars']);
         },
         error: (err) => {
           this.saving = false;
-          alert('Greska: ' + (err.error?.message || err.message));
+          this.notify.errorFrom(err, 'Auto nije sacuvan.');
         }
       });
     } else {
@@ -194,11 +197,12 @@ export class CarFormComponent implements OnInit {
       this.carService.createCar(request).subscribe({
         next: () => {
           this.saving = false;
+          this.notify.success('Auto je dodan.');
           this.router.navigate(['/cars']);
         },
         error: (err) => {
           this.saving = false;
-          alert('Greska: ' + (err.error?.message || err.message));
+          this.notify.errorFrom(err, 'Auto nije dodan.');
         }
       });
     }

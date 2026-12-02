@@ -16,6 +16,7 @@ import {
   ReservationListItem,
   ReservationStatus
 } from '../../../models/reservation.model';
+import { NotificationService } from '../../../services/notification.service';
 
 @Component({
   selector: 'app-my-reservations',
@@ -55,7 +56,7 @@ export class MyReservationsComponent implements OnInit {
   /** Reservation whose invoice is open: the customer chooses the payment currency there. */
   invoiceReservationId?: number;
 
-  constructor(private reservationService: ReservationService) {}
+  constructor(private reservationService: ReservationService, private notify: NotificationService) {}
 
   ngOnInit(): void {
     this.loadReservations();
@@ -132,7 +133,7 @@ export class MyReservationsComponent implements OnInit {
 
   downloadInvoice(reservation: ReservationListItem): void {
     this.reservationService.downloadInvoicePdf(reservation.id).subscribe({
-      error: (err) => alert('Greska: ' + (err.error?.message || err.message))
+      error: (err) => this.notify.errorFrom(err, 'PDF se ne moze preuzeti.')
     });
   }
 
@@ -141,11 +142,19 @@ export class MyReservationsComponent implements OnInit {
   }
 
   cancel(reservation: ReservationListItem): void {
-    if (confirm(`Otkazati rezervaciju za ${reservation.carName}?`)) {
-      this.reservationService.cancel(reservation.id).subscribe({
-        next: () => this.loadReservations(),
-        error: (err) => alert('Greska: ' + (err.error?.message || err.message))
+    this.notify
+      .confirm('Otkazivanje rezervacije', `Otkazati rezervaciju za ${reservation.carName}?`, 'Otkazi rezervaciju', true)
+      .subscribe((confirmed) => {
+        if (!confirmed) {
+          return;
+        }
+        this.reservationService.cancel(reservation.id).subscribe({
+          next: () => {
+            this.notify.success('Rezervacija je otkazana.');
+            this.loadReservations();
+          },
+          error: (err) => this.notify.errorFrom(err, 'Rezervacija nije otkazana.')
+        });
       });
-    }
   }
 }
