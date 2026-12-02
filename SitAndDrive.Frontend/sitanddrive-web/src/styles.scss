@@ -8,6 +8,25 @@
 
 html {
   height: 100%;
+  // Light by default; ThemeService puts the class "dark" on <html> for the dark theme.
+  // Material's colours and the --app-* colours below follow color-scheme through light-dark().
+  color-scheme: light;
+
+  &.dark {
+    color-scheme: dark;
+  }
+
+  // Neutral colours of our own screens, in the light and the dark variant.
+  // The brand blue (#3563E9) and the status colours stay the same in both.
+  --app-bg: light-dark(#f6f7f9, #111418);
+  --app-surface: light-dark(#ffffff, #1b1f27);
+  --app-soft: light-dark(#f6f7f9, #242a34);
+  --app-text: light-dark(#1a202c, #e7eaf0);
+  --app-text-2: light-dark(#596780, #b6c0d0);
+  --app-text-secondary: light-dark(#666666, #a9b1bd);
+  --app-muted: light-dark(#90a3bf, #8794a8);
+  --app-border: light-dark(#c3d4e9, #3a4454);
+  --app-divider: light-dark(#f3f5f7, #2b313c);
   @include mat.theme((
     color: (
       primary: mat.$azure-palette,
@@ -19,15 +38,10 @@ html {
 }
 
 body {
-  // Default the application to a light color theme. This can be changed to
-  // `dark` to enable the dark color theme, or to `light dark` to defer to the
-  // user's system settings.
-  color-scheme: light;
-
   // Set a default background, font and text colors for the application using
   // Angular Material's system-level CSS variables. Learn more about these
   // variables at https://material.angular.dev/guide/system-variables
-  background-color: #f6f7f9;
+  background-color: var(--app-bg);
   color: var(--mat-sys-on-surface);
   font: var(--mat-sys-body-medium);
 

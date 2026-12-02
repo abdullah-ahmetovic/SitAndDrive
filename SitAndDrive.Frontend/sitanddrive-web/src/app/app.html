@@ -12,6 +12,11 @@
     }
 
     <div class="toolbar-actions">
+      <button mat-icon-button class="theme-toggle" (click)="theme.toggle()"
+              [title]="theme.isDark ? 'Svijetli način' : 'Tamni način'"
+              [attr.aria-label]="theme.isDark ? 'Svijetli način' : 'Tamni način'">
+        <mat-icon>{{ theme.isDark ? 'light_mode' : 'dark_mode' }}</mat-icon>
+      </button>
       @if (auth.isLoggedIn()) {
         <span class="user-name">
           <span class="avatar"><mat-icon>person</mat-icon></span>

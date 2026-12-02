@@ -10,7 +10,7 @@
 
 .hint {
   margin: 0 0 16px;
-  color: #666;
+  color: var(--app-text-secondary);
 }
 
 .filter-card {
@@ -58,5 +58,5 @@
 .no-data {
   text-align: center;
   padding: 24px;
-  color: #666;
+  color: var(--app-text-secondary);
 }

@@ -19,7 +19,7 @@
 .payment {
   margin: 12px 0;
   padding-top: 12px;
-  border-top: 1px solid #e0e0e0;
+  border-top: 1px solid var(--app-divider);
 }
 
 .row {
@@ -38,7 +38,7 @@
 }
 
 .hint {
-  color: #666;
+  color: var(--app-text-secondary);
 }
 
 .paid {
@@ -63,7 +63,7 @@
   td {
     text-align: left;
     padding: 6px 8px;
-    border-bottom: 1px solid #e0e0e0;
+    border-bottom: 1px solid var(--app-divider);
   }
 }
 

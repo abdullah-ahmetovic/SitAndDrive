@@ -30,7 +30,7 @@
 }
 
 .hint {
-  color: #90a3bf;
+  color: var(--app-muted);
   font-size: 0.85rem;
 }
 
@@ -57,7 +57,7 @@
   border-radius: 10px;
   overflow: hidden;
   border: 2px solid transparent;
-  background: #f6f7f9;
+  background: var(--app-soft);
 
   &.main {
     border-color: #3563E9;

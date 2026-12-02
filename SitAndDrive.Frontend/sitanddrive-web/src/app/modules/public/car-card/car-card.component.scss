@@ -1,5 +1,5 @@
 .car-card {
-  background: #fff;
+  background: var(--app-surface);
   border-radius: 10px;
   padding: 24px;
   display: flex;
@@ -25,12 +25,12 @@
     margin: 0;
     font-size: 1.1rem;
     font-weight: 700;
-    color: #1a202c;
+    color: var(--app-text);
   }
 
   .car-type {
     font-size: 0.8rem;
-    color: #90a3bf;
+    color: var(--app-muted);
     font-weight: 500;
     margin-top: 4px;
     display: block;
@@ -45,7 +45,7 @@
   line-height: 1;
 
   mat-icon {
-    color: #90a3bf;
+    color: var(--app-muted);
     font-size: 22px;
     width: 22px;
     height: 22px;
@@ -67,7 +67,7 @@
   .image-placeholder {
     width: 100%;
     height: 120px;
-    background: #f6f7f9;
+    background: var(--app-soft);
     border-radius: 8px;
     display: flex;
     align-items: center;
@@ -78,7 +78,7 @@
     font-size: 48px;
     width: 48px;
     height: 48px;
-    color: #c3d4e9;
+    color: var(--app-border);
   }
 }
 
@@ -93,7 +93,7 @@
   align-items: center;
   gap: 4px;
   font-size: 0.78rem;
-  color: #90a3bf;
+  color: var(--app-muted);
   font-weight: 500;
 }
 
@@ -101,7 +101,7 @@
   font-size: 16px;
   width: 16px;
   height: 16px;
-  color: #90a3bf;
+  color: var(--app-muted);
 }
 
 .card-footer {
@@ -115,11 +115,11 @@
   .amount {
     font-size: 1.1rem;
     font-weight: 700;
-    color: #1a202c;
+    color: var(--app-text);
   }
   .period {
     font-size: 0.8rem;
-    color: #90a3bf;
+    color: var(--app-muted);
   }
 }
 

@@ -1,7 +1,7 @@
 .site-footer {
-  background: #fff;
+  background: var(--app-surface);
   margin-top: 48px;
-  border-top: 1px solid #e8e8e8;
+  border-top: 1px solid var(--app-divider);
 }
 
 .footer-inner {
@@ -22,7 +22,7 @@
 .copyright {
   font-size: 0.85rem;
   font-weight: 600;
-  color: #1a202c;
+  color: var(--app-text);
 }
 
 .footer-links {
@@ -31,7 +31,7 @@
 
   a {
     text-decoration: none;
-    color: #596780;
+    color: var(--app-text-2);
     font-size: 0.85rem;
     font-weight: 500;
     transition: color 0.2s;

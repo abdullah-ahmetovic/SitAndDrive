@@ -18,7 +18,7 @@
 .section-title {
   font-size: 1rem;
   font-weight: 600;
-  color: #90a3bf;
+  color: var(--app-muted);
   text-transform: none;
   margin: 0;
 }
@@ -63,7 +63,7 @@
   align-items: center;
   gap: 12px;
   padding: 48px 0;
-  color: #90a3bf;
+  color: var(--app-muted);
 
   mat-icon {
     font-size: 40px;
