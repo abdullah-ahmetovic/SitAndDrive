@@ -73,23 +73,60 @@
       </mat-card>
     </div>
 
-    <mat-card class="chart">
-      <h3>Najčešće iznajmljivana auta</h3>
-      @if (dashboard.topCars.length === 0) {
-        <p class="hint">Još nema završenih najmova.</p>
-      } @else {
-        <table class="top-cars">
-          <tr><th>Auto</th><th>Tablica</th><th>Završeni najmovi</th><th>Fakturisano (KM)</th></tr>
-          @for (car of dashboard.topCars; track car.carId) {
-            <tr>
-              <td>{{ car.carName }}</td>
-              <td>{{ car.licensePlate }}</td>
-              <td>{{ car.rentals }}</td>
-              <td>{{ car.revenue | number:'1.2-2' }}</td>
-            </tr>
-          }
-        </table>
-      }
-    </mat-card>
+    <!-- Bottom row from the Karent admin page: "Top 5 Car Rental" donut and "Recent Transaction" list -->
+    <div class="charts">
+      <mat-card class="chart">
+        <h3>Top 5 auta</h3>
+        @if (dashboard.topCars.length === 0) {
+          <p class="hint">Još nema završenih najmova.</p>
+        } @else {
+          <div class="donut-row">
+            <div class="donut" [style.background]="donutBackground">
+              <div class="donut-hole">
+                <span class="donut-value">{{ totalTopRentals }}</span>
+                <span class="donut-label">najmova</span>
+              </div>
+            </div>
+            <ul class="legend">
+              @for (car of dashboard.topCars; track car.carId; let i = $index) {
+                <li [title]="car.licensePlate + ', fakturisano ' + (car.revenue | number:'1.2-2') + ' KM'">
+                  <span class="dot" [style.background]="donutColors[i]"></span>
+                  <span class="legend-name">{{ car.carName }}</span>
+                  <span class="legend-value">{{ car.rentals }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </mat-card>
+
+      <mat-card class="chart">
+        <h3>Zadnje transakcije</h3>
+        @if (dashboard.recentTransactions.length === 0) {
+          <p class="hint">Još nema uplata.</p>
+        } @else {
+          <ul class="transactions">
+            @for (t of dashboard.recentTransactions; track t.id) {
+              <li>
+                <span class="tx-icon" [class.refund]="t.type === 1">
+                  <mat-icon>{{ t.type === 1 ? 'undo' : 'directions_car' }}</mat-icon>
+                </span>
+                <span class="tx-text">
+                  <span class="tx-car">{{ t.carName }}</span>
+                  <span class="tx-sub">{{ t.type === 1 ? 'Povrat' : 'Uplata' }} · rezervacija #{{ t.reservationId }}</span>
+                </span>
+                <span class="tx-amount">
+                  <span class="tx-date">{{ t.paidAt | date:'dd.MM.yyyy.' }}</span>
+                  <span [class.refund]="t.type === 1">{{ t.type === 1 ? '-' : '' }}{{ t.amount | number:'1.2-2' }} {{ t.currencyCode === 'BAM' ? 'KM' : t.currencyCode }}</span>
+                  @if (t.currencyCode !== 'BAM') {
+                    <span class="tx-sub">{{ t.amountInBase | number:'1.2-2' }} KM</span>
+                  }
+                </span>
+              </li>
+            }
+          </ul>
+        }
+      </mat-card>
+    </div>
   }
 </div>

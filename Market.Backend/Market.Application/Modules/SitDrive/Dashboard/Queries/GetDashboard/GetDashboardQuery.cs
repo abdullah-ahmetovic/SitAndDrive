@@ -10,4 +10,7 @@ public sealed record GetDashboardQuery : IRequest<DashboardDto>
 
     /// <summary>How many cars the "most rented" list shows.</summary>
     public const int TopCarsCount = 5;
+
+    /// <summary>How many of the latest payments and refunds the dashboard lists.</summary>
+    public const int RecentTransactionsCount = 5;
 }

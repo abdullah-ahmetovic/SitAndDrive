@@ -79,6 +79,23 @@ public sealed class GetDashboardQueryHandler : IRequestHandler<GetDashboardQuery
             .Take(GetDashboardQuery.TopCarsCount)
             .ToListAsync(ct);
 
+        // The latest payments and refunds, newest first ("Recent Transaction" on the Karent admin page).
+        var recentTransactions = await _db.Transactions
+            .AsNoTracking()
+            .OrderByDescending(x => x.PaidAt)
+            .ThenByDescending(x => x.Id)
+            .Take(GetDashboardQuery.RecentTransactionsCount)
+            .Select(x => new RecentTransactionDto(
+                x.Id,
+                x.Invoice.ReservationId,
+                x.Invoice.Reservation.Car.Manufacturer.Name + " " + x.Invoice.Reservation.Car.CarModel.Name,
+                x.Type,
+                x.Amount,
+                x.Currency.Code,
+                x.AmountInBase,
+                x.PaidAt))
+            .ToListAsync(ct);
+
         return new DashboardDto
         {
             PendingReservations = pending,
@@ -92,7 +109,8 @@ public sealed class GetDashboardQueryHandler : IRequestHandler<GetDashboardQuery
             ReviewCount = reviews?.Count ?? 0,
             ReservationsByStatus = reservationsByStatus,
             RevenueByMonth = revenueByMonth,
-            TopCars = topCars.Select(x => new TopCarDto(x.CarId, x.CarName, x.LicensePlate, x.Rentals, x.Revenue)).ToList()
+            TopCars = topCars.Select(x => new TopCarDto(x.CarId, x.CarName, x.LicensePlate, x.Rentals, x.Revenue)).ToList(),
+            RecentTransactions = recentTransactions
         };
     }
 }
