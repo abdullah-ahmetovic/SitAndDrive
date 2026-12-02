@@ -15,6 +15,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { finalize } from 'rxjs/operators';
+import { fieldError, integer, maxDecimals, notBlank } from '../../../validators/form-validators';
 import { SettingsService } from '../../../services/settings.service';
 
 @Component({
@@ -38,18 +39,19 @@ export class SettingsPageComponent implements OnInit {
   saving = false;
   successMessage = '';
   errorMessage = '';
+  readonly fieldError = fieldError;
 
   constructor(private fb: FormBuilder, private settings: SettingsService) {
     this.form = this.fb.group(
       {
-        companyName: ['', [Validators.required, Validators.maxLength(120)]],
-        address: ['', [Validators.required, Validators.maxLength(200)]],
+        companyName: ['', [Validators.required, notBlank(), Validators.maxLength(120)]],
+        address: ['', [Validators.required, notBlank(), Validators.maxLength(200)]],
         email: ['', [Validators.required, Validators.email, Validators.maxLength(150)]],
-        phoneNumber: ['', [Validators.required, Validators.maxLength(30)]],
-        minRentalDays: [1, [Validators.required, Validators.min(1)]],
-        maxRentalDays: [30, [Validators.required, Validators.min(1)]],
-        cancellationHoursBeforePickup: [24, [Validators.required, Validators.min(0), Validators.max(720)]],
-        depositAmount: [0, [Validators.required, Validators.min(0)]],
+        phoneNumber: ['', [Validators.required, notBlank(), Validators.maxLength(30)]],
+        minRentalDays: [1, [Validators.required, integer(), Validators.min(1)]],
+        maxRentalDays: [30, [Validators.required, integer(), Validators.min(1)]],
+        cancellationHoursBeforePickup: [24, [Validators.required, integer(), Validators.min(0), Validators.max(720)]],
+        depositAmount: [0, [Validators.required, Validators.min(0), maxDecimals(2)]],
       },
       { validators: this.rentalDaysValidator }
     );

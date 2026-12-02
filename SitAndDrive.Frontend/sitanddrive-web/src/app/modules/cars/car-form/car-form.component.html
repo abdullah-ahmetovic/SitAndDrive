@@ -20,9 +20,7 @@
                   <mat-option [value]="m.id">{{ m.name }}</mat-option>
                 }
               </mat-select>
-              @if (form.get('manufacturerId')?.hasError('required') && form.get('manufacturerId')?.touched) {
-                <mat-error>Proizvodac je obavezan</mat-error>
-              }
+              <mat-error>{{ fieldError(form.get('manufacturerId')) }}</mat-error>
             </mat-form-field>
 
             <!-- Car Model -->
@@ -33,9 +31,7 @@
                   <mat-option [value]="cm.id">{{ cm.name }}</mat-option>
                 }
               </mat-select>
-              @if (form.get('carModelId')?.hasError('required') && form.get('carModelId')?.touched) {
-                <mat-error>Model je obavezan</mat-error>
-              }
+              <mat-error>{{ fieldError(form.get('carModelId')) }}</mat-error>
             </mat-form-field>
 
             <!-- Branch -->
@@ -46,36 +42,28 @@
                   <mat-option [value]="b.id">{{ b.name }}</mat-option>
                 }
               </mat-select>
-              @if (form.get('branchId')?.hasError('required') && form.get('branchId')?.touched) {
-                <mat-error>Poslovnica je obavezna</mat-error>
-              }
+              <mat-error>{{ fieldError(form.get('branchId')) }}</mat-error>
             </mat-form-field>
 
             <!-- License Plate -->
             <mat-form-field>
               <mat-label>Tablica</mat-label>
               <input matInput formControlName="licensePlate" maxlength="20">
-              @if (form.get('licensePlate')?.hasError('required') && form.get('licensePlate')?.touched) {
-                <mat-error>Tablica je obavezna</mat-error>
-              }
+              <mat-error>{{ fieldError(form.get('licensePlate')) }}</mat-error>
             </mat-form-field>
 
             <!-- VIN -->
             <mat-form-field>
               <mat-label>VIN</mat-label>
               <input matInput formControlName="vin" maxlength="40">
-              @if (form.get('vin')?.hasError('required') && form.get('vin')?.touched) {
-                <mat-error>VIN je obavezan</mat-error>
-              }
+              <mat-error>{{ fieldError(form.get('vin')) }}</mat-error>
             </mat-form-field>
 
             <!-- Color -->
             <mat-form-field>
               <mat-label>Boja</mat-label>
               <input matInput formControlName="color" maxlength="50">
-              @if (form.get('color')?.hasError('required') && form.get('color')?.touched) {
-                <mat-error>Boja je obavezna</mat-error>
-              }
+              <mat-error>{{ fieldError(form.get('color')) }}</mat-error>
             </mat-form-field>
 
             <!-- Transmission -->
@@ -92,36 +80,28 @@
             <mat-form-field>
               <mat-label>Godina</mat-label>
               <input matInput type="number" formControlName="year">
-              @if (form.get('year')?.hasError('required') && form.get('year')?.touched) {
-                <mat-error>Godina je obavezna</mat-error>
-              }
+              <mat-error>{{ fieldError(form.get('year')) }}</mat-error>
             </mat-form-field>
 
             <!-- Power kW -->
             <mat-form-field>
               <mat-label>Snaga (kW)</mat-label>
               <input matInput type="number" formControlName="powerKw">
-              @if (form.get('powerKw')?.hasError('required') && form.get('powerKw')?.touched) {
-                <mat-error>Snaga je obavezna</mat-error>
-              }
+              <mat-error>{{ fieldError(form.get('powerKw')) }}</mat-error>
             </mat-form-field>
 
             <!-- Fuel Consumption -->
             <mat-form-field>
               <mat-label>Potrosnja (L/100km)</mat-label>
               <input matInput type="number" formControlName="fuelConsumption">
-              @if (form.get('fuelConsumption')?.hasError('required') && form.get('fuelConsumption')?.touched) {
-                <mat-error>Potrosnja je obavezna</mat-error>
-              }
+              <mat-error>{{ fieldError(form.get('fuelConsumption')) }}</mat-error>
             </mat-form-field>
 
             <!-- Daily Price -->
             <mat-form-field>
               <mat-label>Dnevna cijena (KM)</mat-label>
               <input matInput type="number" formControlName="dailyPrice">
-              @if (form.get('dailyPrice')?.hasError('required') && form.get('dailyPrice')?.touched) {
-                <mat-error>Cijena je obavezna</mat-error>
-              }
+              <mat-error>{{ fieldError(form.get('dailyPrice')) }}</mat-error>
             </mat-form-field>
 
             <!-- Status -->

@@ -40,15 +40,17 @@
     <mat-card class="filter-card">
       <mat-card-content>
         <h3>Zatvaranje rezervacije #{{ closing.id }}: {{ closing.carName }}</h3>
-        <div class="filter-row">
+        <div class="filter-row" [formGroup]="closeForm">
           <mat-form-field>
             <mat-label>Datum povratka</mat-label>
-            <input matInput type="date" [max]="today" [(ngModel)]="returnedDate">
+            <input matInput type="date" [max]="today" formControlName="returnedDate">
+            <mat-error>{{ fieldError(closeForm.get('returnedDate'), { beforePickup: 'Datum povratka ne može biti prije preuzimanja.' }) }}</mat-error>
           </mat-form-field>
 
           <mat-form-field>
             <mat-label>Popust (KM)</mat-label>
-            <input matInput type="number" min="0" [(ngModel)]="discount">
+            <input matInput type="number" min="0" formControlName="discount">
+            <mat-error>{{ fieldError(closeForm.get('discount')) }}</mat-error>
           </mat-form-field>
 
           <button mat-raised-button color="primary" [disabled]="saving" (click)="closeRental()">Zatvori i napravi racun</button>
@@ -123,7 +125,7 @@
               <mat-icon>cancel</mat-icon>
             </button>
           }
-          @if (isApproved(r)) {
+          @if (canClose(r)) {
             <button mat-button color="primary" (click)="startClosing(r)">Zatvori</button>
           }
           @if (isCompleted(r)) {

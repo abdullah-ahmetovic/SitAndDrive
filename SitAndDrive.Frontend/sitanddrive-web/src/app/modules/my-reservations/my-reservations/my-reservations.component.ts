@@ -85,8 +85,10 @@ export class MyReservationsComponent implements OnInit {
     this.loadReservations();
   }
 
+  /** Waiting or approved, and only before the pickup moment, like the backend cancel rule. */
   canCancel(reservation: ReservationListItem): boolean {
-    return reservation.status === ReservationStatus.Pending || reservation.status === ReservationStatus.Approved;
+    const active = reservation.status === ReservationStatus.Pending || reservation.status === ReservationStatus.Approved;
+    return active && Date.now() < Date.parse(reservation.pickupDate.slice(0, 10) + 'T00:00:00Z');
   }
 
   hasInvoice(reservation: ReservationListItem): boolean {

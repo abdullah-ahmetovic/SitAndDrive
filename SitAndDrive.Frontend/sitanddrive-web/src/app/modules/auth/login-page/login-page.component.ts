@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { fieldError } from '../../../validators/form-validators';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -34,6 +35,7 @@ export class LoginPageComponent {
   form: FormGroup;
   loading = false;
   errorMessage = '';
+  readonly fieldError = fieldError;
   hidePassword = true;
 
   constructor(
@@ -43,7 +45,8 @@ export class LoginPageComponent {
   ) {
     this.form = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
-      password: ['', Validators.required]
+      // Same minimum as the backend login rule.
+      password: ['', [Validators.required, Validators.minLength(6)]]
     });
   }
 
@@ -63,11 +66,11 @@ export class LoginPageComponent {
           if (err.status === 401 || err.status === 409) {
             this.errorMessage = 'Pogresan email ili lozinka.';
           } else if (err.status === 0) {
-            this.errorMessage = 'Ne mogu do API-ja (CORS / cert / offline).';
+            this.errorMessage = 'Server nije dostupan. Provjerite vezu i pokušajte ponovo.';
           } else if (err.status >= 500) {
             this.errorMessage = 'Greska na serveru.';
           } else {
-            this.errorMessage = `Greska: ${err.status} ${err.statusText}`;
+            this.errorMessage = err.error?.message ?? 'Prijava nije uspjela. Pokušajte ponovo.';
           }
         } else {
           // timeout error from rxjs

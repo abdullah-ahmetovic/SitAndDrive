@@ -10,9 +10,7 @@
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Email</mat-label>
           <input matInput type="email" formControlName="email" autocomplete="email">
-          @if (form.get('email')?.invalid && form.get('email')?.touched) {
-            <mat-error>Unesite ispravan email</mat-error>
-          }
+          <mat-error>{{ fieldError(form.get('email')) }}</mat-error>
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="full-width">
@@ -24,9 +22,7 @@
                   [attr.aria-label]="hidePassword ? 'Prikazi lozinku' : 'Sakrij lozinku'">
             <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
           </button>
-          @if (form.get('password')?.hasError('required') && form.get('password')?.touched) {
-            <mat-error>Lozinka je obavezna</mat-error>
-          }
+          <mat-error>{{ fieldError(form.get('password')) }}</mat-error>
         </mat-form-field>
 
         @if (errorMessage) {
