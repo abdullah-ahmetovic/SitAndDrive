@@ -20,6 +20,7 @@ import {
   UpdateCarRequest
 } from '../../../models/car.model';
 import { NotificationService } from '../../../services/notification.service';
+import { CarImagesComponent } from '../car-images/car-images.component';
 
 @Component({
   selector: 'app-car-form',
@@ -33,6 +34,7 @@ import { NotificationService } from '../../../services/notification.service';
     MatButtonModule,
     MatCardModule,
     MatProgressSpinnerModule,
+    CarImagesComponent,
   ],
   templateUrl: './car-form.component.html',
   styleUrl: './car-form.component.scss'
@@ -198,10 +200,11 @@ export class CarFormComponent implements OnInit {
         status: formVal.status
       };
       this.carService.createCar(request).subscribe({
-        next: () => {
+        next: (id) => {
           this.saving = false;
-          this.notify.success('Auto je dodan.');
-          this.router.navigate(['/cars']);
+          // Photos need the car id, so the form opens in edit mode with the photo section.
+          this.notify.success('Auto je dodan. Sada možete dodati slike.');
+          this.router.navigate(['/cars/edit', id]);
         },
         error: (err) => {
           this.saving = false;

@@ -28,4 +28,7 @@ public sealed class CarListItemDto
 
     public double? AverageRating { get; init; }
     public int ReviewCount { get; init; }
+
+    /// <summary>Id of the main photo, or null when the car has no photos.</summary>
+    public int? MainImageId { get; init; }
 }

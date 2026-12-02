@@ -555,3 +555,5 @@ http-client.private.env.json
 # Node / Angular
 **/node_modules/
 **/dist/
+# Uploaded car photos (FileStorage:RootPath)
+Market.Backend/Market.API/Uploads/

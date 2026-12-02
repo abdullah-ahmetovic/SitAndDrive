@@ -18,6 +18,23 @@
       <p class="rating">Još nema ocjena</p>
     }
 
+    <!-- Gallery as in the Karent details page: a large photo and thumbnails below it -->
+    @if (car.images.length > 0 && selectedImageId !== null) {
+      <div class="gallery">
+        <img class="gallery-main" [src]="carService.imageUrl(car.id, selectedImageId)" [alt]="car.manufacturerName + ' ' + car.carModelName">
+        @if (car.images.length > 1) {
+          <div class="gallery-thumbs">
+            @for (image of car.images; track image.id) {
+              <button type="button" class="gallery-thumb" [class.selected]="image.id === selectedImageId"
+                      (click)="selectedImageId = image.id" [attr.aria-label]="'Slika ' + ($index + 1)">
+                <img [src]="carService.imageUrl(car.id, image.id)" alt="">
+              </button>
+            }
+          </div>
+        }
+      </div>
+    }
+
     <mat-card class="section">
       <mat-card-content>
         <dl class="details-grid">

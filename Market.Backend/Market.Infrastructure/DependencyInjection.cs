@@ -54,6 +54,13 @@ public static class DependencyInjection
 
         services.AddSingleton<IInvoicePdfGenerator, InvoicePdfGenerator>();
 
+        // Uploaded files (car photos) in a folder from the "FileStorage" section
+        services.AddOptions<FileStorageOptions>()
+            .Bind(configuration.GetSection(FileStorageOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        services.AddSingleton<IFileStorage, LocalFileStorage>();
+
         // TimeProvider (if used in handlers/services)
         services.AddSingleton<TimeProvider>(TimeProvider.System);
 

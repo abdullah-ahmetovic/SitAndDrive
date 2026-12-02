@@ -17,6 +17,7 @@ public interface IAppDbContext
     DbSet<Manufacturer> Manufacturers { get; }
     DbSet<CarModel> CarModels { get; }
     DbSet<Car> Cars { get; }
+    DbSet<CarImage> CarImages { get; }
 
     DbSet<Reservation> Reservations { get; }
     DbSet<ReservationExtension> ReservationExtensions { get; }

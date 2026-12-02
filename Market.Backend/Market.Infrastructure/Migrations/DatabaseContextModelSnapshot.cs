@@ -660,6 +660,60 @@ namespace Market.Infrastructure.Migrations
                     b.ToTable("CarDamages", (string)null);
                 });
 
+            modelBuilder.Entity("Market.Domain.SitDrive.Entities.CarImage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CarId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("FirmId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsMain")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("OriginalFileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<long>("SizeBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("StoredFileName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CarId");
+
+                    b.HasIndex("StoredFileName")
+                        .IsUnique();
+
+                    b.ToTable("CarImages", (string)null);
+                });
+
             modelBuilder.Entity("Market.Domain.SitDrive.Entities.CarModel", b =>
                 {
                     b.Property<int>("Id")
@@ -1496,6 +1550,17 @@ namespace Market.Infrastructure.Migrations
                     b.Navigation("Reservation");
                 });
 
+            modelBuilder.Entity("Market.Domain.SitDrive.Entities.CarImage", b =>
+                {
+                    b.HasOne("Market.Domain.SitDrive.Entities.Car", "Car")
+                        .WithMany("Images")
+                        .HasForeignKey("CarId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Car");
+                });
+
             modelBuilder.Entity("Market.Domain.SitDrive.Entities.CarModel", b =>
                 {
                     b.HasOne("Market.Domain.SitDrive.Entities.Manufacturer", "Manufacturer")
@@ -1653,6 +1718,8 @@ namespace Market.Infrastructure.Migrations
             modelBuilder.Entity("Market.Domain.SitDrive.Entities.Car", b =>
                 {
                     b.Navigation("Damages");
+
+                    b.Navigation("Images");
 
                     b.Navigation("Reservations");
                 });

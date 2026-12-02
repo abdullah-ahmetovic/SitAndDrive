@@ -53,7 +53,13 @@ public sealed class GetCarByIdQueryHandler : IRequestHandler<GetCarByIdQuery, Ca
                 Status = x.Status,
 
                 AverageRating = x.Reservations.Where(r => r.Review != null).Average(r => (double?)r.Review!.Rating),
-                ReviewCount = x.Reservations.Count(r => r.Review != null)
+                ReviewCount = x.Reservations.Count(r => r.Review != null),
+
+                Images = x.Images
+                    .OrderByDescending(i => i.IsMain)
+                    .ThenBy(i => i.Id)
+                    .Select(i => new CarImageDto(i.Id, i.IsMain))
+                    .ToList()
             })
             .FirstOrDefaultAsync(ct);
     }

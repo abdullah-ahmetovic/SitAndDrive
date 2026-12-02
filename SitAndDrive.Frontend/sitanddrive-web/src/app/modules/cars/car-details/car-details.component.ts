@@ -44,10 +44,12 @@ export class CarDetailsComponent implements OnInit {
   availabilityError = '';
   reserving = false;
   reserved = false;
+  /** The photo shown large in the gallery. */
+  selectedImageId: number | null = null;
 
   constructor(
     private auth: AuthService,
-    private carService: CarService,
+    public carService: CarService,
     private reservationService: ReservationService,
     private route: ActivatedRoute,
     private router: Router
@@ -59,6 +61,7 @@ export class CarDetailsComponent implements OnInit {
     this.carService.getCarById(id).subscribe({
       next: (car) => {
         this.car = car;
+        this.selectedImageId = car.images[0]?.id ?? null;
         this.loading = false;
       },
       error: (err) => {
