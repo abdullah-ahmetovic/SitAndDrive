@@ -1,11 +1,11 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterOutlet, RouterLink } from '@angular/router';
+import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { AuthService } from './services/auth.service';
+import { NotificationService } from './services/notification.service';
 
 @Component({
   selector: 'app-root',
@@ -13,18 +13,20 @@ import { AuthService } from './services/auth.service';
     CommonModule,
     RouterOutlet,
     RouterLink,
+    RouterLinkActive,
     MatToolbarModule,
     MatButtonModule,
     MatIconModule,
-    MatTooltipModule,
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
 export class App {
-  constructor(public auth: AuthService) {}
+  constructor(public auth: AuthService, private notify: NotificationService) {}
 
   logout(): void {
-    this.auth.logout();
+    this.notify
+      .confirm('Odjava', 'Da li se želite odjaviti?', 'Odjavi se')
+      .subscribe((ok) => ok && this.auth.logout());
   }
 }

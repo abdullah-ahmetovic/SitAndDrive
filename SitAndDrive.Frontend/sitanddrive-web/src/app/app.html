@@ -1,61 +1,53 @@
 <mat-toolbar class="app-toolbar">
   <div class="toolbar-inner">
-    <a routerLink="/" class="nav-brand">SitAndDrive</a>
+    <a routerLink="/" class="nav-brand">Sit &amp; Drive</a>
 
-    <div class="toolbar-search">
-      <mat-icon class="search-icon">search</mat-icon>
-      <input type="text" placeholder="Search something here" class="search-input">
-      <mat-icon class="filter-icon">tune</mat-icon>
-    </div>
+    @if (!auth.isAdmin()) {
+      <nav class="toolbar-links">
+        <a routerLink="/cars" routerLinkActive="active">Automobili</a>
+        @if (auth.isLoggedIn()) {
+          <a routerLink="/my-reservations" routerLinkActive="active">Moje rezervacije</a>
+        }
+      </nav>
+    }
 
     <div class="toolbar-actions">
       @if (auth.isLoggedIn()) {
-        <a mat-icon-button routerLink="/cars" matTooltip="Automobili">
-          <mat-icon>directions_car</mat-icon>
-        </a>
-        <button mat-icon-button>
-          <mat-icon>favorite_border</mat-icon>
-        </button>
-        <button mat-icon-button>
-          <mat-icon>notifications_none</mat-icon>
-        </button>
-        @if (auth.isAdmin()) {
-          <a mat-icon-button routerLink="/dashboard" matTooltip="Dashboard">
-            <mat-icon>dashboard</mat-icon>
-          </a>
-          <a mat-icon-button routerLink="/reservations" matTooltip="Rezervacije">
-            <mat-icon>event_note</mat-icon>
-          </a>
-          <a mat-icon-button routerLink="/exchange-rates" matTooltip="Kursna lista">
-            <mat-icon>currency_exchange</mat-icon>
-          </a>
-          <a mat-icon-button routerLink="/settings" matTooltip="Postavke">
-            <mat-icon>settings</mat-icon>
-          </a>
-        } @else {
-          <a mat-icon-button routerLink="/my-reservations" matTooltip="Moje rezervacije">
-            <mat-icon>event_note</mat-icon>
-          </a>
+        <span class="user-name">
+          <span class="avatar"><mat-icon>person</mat-icon></span>
+          {{ auth.getUsername() }}
+        </span>
+        @if (!auth.isAdmin()) {
+          <button mat-stroked-button (click)="logout()">Odjava</button>
         }
-        <div class="avatar-wrapper" (click)="logout()">
-          <mat-icon>person</mat-icon>
-        </div>
       } @else {
-        <button mat-icon-button>
-          <mat-icon>favorite_border</mat-icon>
-        </button>
-        <button mat-icon-button>
-          <mat-icon>notifications_none</mat-icon>
-        </button>
-        <button mat-icon-button>
-          <mat-icon>settings</mat-icon>
-        </button>
-        <a routerLink="/auth/login" class="avatar-wrapper">
-          <mat-icon>person</mat-icon>
-        </a>
+        <a mat-button routerLink="/auth/login">Prijava</a>
+        <a mat-flat-button color="primary" routerLink="/auth/register">Registracija</a>
       }
     </div>
   </div>
 </mat-toolbar>
 
-<router-outlet />
+@if (auth.isAdmin()) {
+  <!-- Admin panel layout from the Karent "Admin page" design: menu on the left, content on the right. -->
+  <div class="admin-shell">
+    <aside class="admin-menu">
+      <span class="menu-section">Glavni meni</span>
+      <a routerLink="/dashboard" routerLinkActive="active"><mat-icon>space_dashboard</mat-icon><span>Dashboard</span></a>
+      <a routerLink="/cars" routerLinkActive="active"><mat-icon>directions_car</mat-icon><span>Automobili</span></a>
+      <a routerLink="/reservations" routerLinkActive="active"><mat-icon>event_note</mat-icon><span>Rezervacije</span></a>
+      <a routerLink="/exchange-rates" routerLinkActive="active"><mat-icon>currency_exchange</mat-icon><span>Kursna lista</span></a>
+
+      <span class="menu-section">Podešavanja</span>
+      <a routerLink="/settings" routerLinkActive="active"><mat-icon>settings</mat-icon><span>Postavke</span></a>
+
+      <button type="button" class="menu-logout" (click)="logout()"><mat-icon>logout</mat-icon><span>Odjava</span></button>
+    </aside>
+
+    <main class="admin-content">
+      <router-outlet />
+    </main>
+  </div>
+} @else {
+  <router-outlet />
+}
