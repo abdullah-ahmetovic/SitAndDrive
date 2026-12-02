@@ -15,5 +15,12 @@ public sealed record GetCarsQuery(
     decimal? PriceTo,
     EntityStatus? Status = null,
     DateTime? AvailableFrom = null,
-    DateTime? AvailableTo = null
-) : IRequest<PageResult<CarListItemDto>>;
+    DateTime? AvailableTo = null,
+    string? SortBy = null,
+    bool SortDescending = false
+) : IRequest<PageResult<CarListItemDto>>
+{
+    /// <summary>Columns the car table can be sorted by (the same names as the table columns).</summary>
+    public static readonly string[] SortColumns =
+        ["id", "licensePlate", "manufacturer", "model", "year", "transmission", "pricePerDay", "branch", "rating"];
+}

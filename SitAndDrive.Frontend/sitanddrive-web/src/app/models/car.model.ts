@@ -120,6 +120,9 @@ export interface CarFilter {
   status?: EntityStatus | null;
   availableFrom?: string | null;
   availableTo?: string | null;
+  /** Column the table is sorted by on the server, with the direction. */
+  sortBy?: string | null;
+  sortDescending?: boolean;
 }
 
 export interface CarAvailability {

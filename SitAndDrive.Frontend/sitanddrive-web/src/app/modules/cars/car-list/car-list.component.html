@@ -97,49 +97,49 @@
 
   <!-- Table -->
   <div class="table-container">
-    <table mat-table [dataSource]="cars">
+    <table mat-table [dataSource]="cars" matSort (matSortChange)="onSortChange($event)">
       <ng-container matColumnDef="id">
-        <th mat-header-cell *matHeaderCellDef>ID</th>
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
         <td mat-cell *matCellDef="let car">{{ car.id }}</td>
       </ng-container>
 
       <ng-container matColumnDef="licensePlate">
-        <th mat-header-cell *matHeaderCellDef>Tablica</th>
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Tablica</th>
         <td mat-cell *matCellDef="let car">{{ car.licensePlate }}</td>
       </ng-container>
 
       <ng-container matColumnDef="manufacturer">
-        <th mat-header-cell *matHeaderCellDef>Proizvođač</th>
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Proizvođač</th>
         <td mat-cell *matCellDef="let car">{{ car.manufacturerName }}</td>
       </ng-container>
 
       <ng-container matColumnDef="model">
-        <th mat-header-cell *matHeaderCellDef>Model</th>
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Model</th>
         <td mat-cell *matCellDef="let car">{{ car.carModelName }}</td>
       </ng-container>
 
       <ng-container matColumnDef="year">
-        <th mat-header-cell *matHeaderCellDef>Godina</th>
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Godina</th>
         <td mat-cell *matCellDef="let car">{{ car.year }}</td>
       </ng-container>
 
       <ng-container matColumnDef="transmission">
-        <th mat-header-cell *matHeaderCellDef>Mjenjač</th>
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Mjenjač</th>
         <td mat-cell *matCellDef="let car">{{ getTransmissionLabel(car.transmission) }}</td>
       </ng-container>
 
       <ng-container matColumnDef="pricePerDay">
-        <th mat-header-cell *matHeaderCellDef>Cijena/dan</th>
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Cijena/dan</th>
         <td mat-cell *matCellDef="let car">{{ car.pricePerDay | number:'1.2-2' }} KM</td>
       </ng-container>
 
       <ng-container matColumnDef="branch">
-        <th mat-header-cell *matHeaderCellDef>Poslovnica</th>
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Poslovnica</th>
         <td mat-cell *matCellDef="let car">{{ car.branchName }}</td>
       </ng-container>
 
       <ng-container matColumnDef="rating">
-        <th mat-header-cell *matHeaderCellDef>Ocjena</th>
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Ocjena</th>
         <td mat-cell *matCellDef="let car">{{ car.averageRating !== null ? (car.averageRating | number:'1.1-1') : '-' }}</td>
       </ng-container>
 

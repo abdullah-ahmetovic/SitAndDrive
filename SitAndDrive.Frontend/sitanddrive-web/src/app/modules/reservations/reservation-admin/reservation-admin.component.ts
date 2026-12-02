@@ -8,6 +8,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { MatSortModule, Sort } from '@angular/material/sort';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
@@ -35,6 +36,7 @@ import { fieldError, maxDecimals, notFutureDate, toDay } from '../../../validato
     MatIconModule,
     MatInputModule,
     MatPaginatorModule,
+    MatSortModule,
     MatProgressSpinnerModule,
     MatSelectModule,
     MatTableModule,
@@ -99,6 +101,14 @@ export class ReservationAdminComponent implements OnInit {
     });
   }
 
+  /** A click on a column header sorts on the server and starts again from the first page. */
+  onSortChange(sort: Sort): void {
+    this.filter.sortBy = sort.direction ? sort.active : null;
+    this.filter.sortDescending = sort.direction === 'desc';
+    this.page = 1;
+    this.loadReservations();
+  }
+
   onPageChange(event: PageEvent): void {
     this.page = event.pageIndex + 1;
     this.pageSize = event.pageSize;
@@ -111,7 +121,8 @@ export class ReservationAdminComponent implements OnInit {
   }
 
   resetFilter(): void {
-    this.filter = { status: ReservationStatus.Pending };
+    // Reset clears the filters, the sorting chosen in the table stays.
+    this.filter = { status: ReservationStatus.Pending, sortBy: this.filter.sortBy, sortDescending: this.filter.sortDescending };
     this.applyFilter();
   }
 

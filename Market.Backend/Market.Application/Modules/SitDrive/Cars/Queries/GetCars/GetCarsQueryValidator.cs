@@ -7,6 +7,11 @@ public sealed class GetCarsQueryValidator
     {
         RuleFor(x => x.Status).IsInEnum();
 
+        RuleFor(x => x.SortBy)
+            .Must(column => GetCarsQuery.SortColumns.Contains(column))
+            .WithMessage("Kolona za sortiranje nije podržana.")
+            .When(x => !string.IsNullOrEmpty(x.SortBy));
+
         // The availability filter needs a whole period, so the two dates come together.
         RuleFor(x => x.AvailableFrom)
             .NotNull().WithMessage("Datum preuzimanja je obavezan kada je unesen datum povratka.")

@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatTableModule } from '@angular/material/table';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { MatSortModule, Sort } from '@angular/material/sort';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -32,6 +33,7 @@ import { NotificationService } from '../../../services/notification.service';
     FormsModule,
     MatTableModule,
     MatPaginatorModule,
+    MatSortModule,
     MatButtonModule,
     MatIconModule,
     MatFormFieldModule,
@@ -108,6 +110,14 @@ export class CarListComponent implements OnInit {
     });
   }
 
+  /** A click on a column header sorts on the server and starts again from the first page. */
+  onSortChange(sort: Sort): void {
+    this.filter.sortBy = sort.direction ? sort.active : null;
+    this.filter.sortDescending = sort.direction === 'desc';
+    this.page = 1;
+    this.loadCars();
+  }
+
   onPageChange(event: PageEvent): void {
     this.page = event.pageIndex + 1;
     this.pageSize = event.pageSize;
@@ -137,7 +147,8 @@ export class CarListComponent implements OnInit {
   }
 
   resetFilter(): void {
-    this.filter = { status: EntityStatus.Active };
+    // Reset clears the filters, the sorting chosen in the table stays.
+    this.filter = { status: EntityStatus.Active, sortBy: this.filter.sortBy, sortDescending: this.filter.sortDescending };
     this.page = 1;
     this.lookupService.getCarModels().subscribe(data => this.carModels = data);
     this.loadCars();

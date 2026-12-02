@@ -117,4 +117,6 @@ export interface ReservationFilter {
   search?: string | null;
   pickupFrom?: string | null;
   pickupTo?: string | null;
+  sortBy?: string | null;
+  sortDescending?: boolean;
 }
