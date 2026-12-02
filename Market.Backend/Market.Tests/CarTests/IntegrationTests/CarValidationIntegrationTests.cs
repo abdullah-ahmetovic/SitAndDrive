@@ -43,7 +43,6 @@ public class CarValidationIntegrationTests : IAsyncLifetime
 
     private static object CreateBody(string licensePlate, string vin, decimal dailyPrice = 85.50m) => new
     {
-        firmId = 1001,
         manufacturerId = 3001,
         branchId = 2001,
         carModelId = 4001,

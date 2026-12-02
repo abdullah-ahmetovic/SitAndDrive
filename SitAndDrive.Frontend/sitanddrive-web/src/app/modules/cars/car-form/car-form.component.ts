@@ -180,7 +180,6 @@ export class CarFormComponent implements OnInit {
       });
     } else {
       const request: CreateCarRequest = {
-        firmId: 1, // default firm
         manufacturerId: formVal.manufacturerId,
         branchId: formVal.branchId,
         carModelId: formVal.carModelId,

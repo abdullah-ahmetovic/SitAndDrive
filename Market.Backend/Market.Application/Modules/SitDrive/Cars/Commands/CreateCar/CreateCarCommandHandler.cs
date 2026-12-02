@@ -27,9 +27,9 @@ public sealed class CreateCarCommandHandler : IRequestHandler<CreateCarCommand, 
         if (string.IsNullOrWhiteSpace(d.Color))
             throw new InvalidOperationException("Boja je obavezna.");
 
-        // FK existence checks
-        if (!await _db.Branches.AnyAsync(x => x.Id == d.BranchId, ct))
-            throw new InvalidOperationException("Odabrana poslovnica ne postoji.");
+        // FK existence checks. The car belongs to the firm of its branch.
+        var branch = await _db.Branches.FirstOrDefaultAsync(x => x.Id == d.BranchId, ct)
+            ?? throw new InvalidOperationException("Odabrana poslovnica ne postoji.");
 
         if (!await _db.Manufacturers.AnyAsync(x => x.Id == d.ManufacturerId, ct))
             throw new InvalidOperationException("Odabrani proizvođač ne postoji.");
@@ -37,21 +37,27 @@ public sealed class CreateCarCommandHandler : IRequestHandler<CreateCarCommand, 
         if (!await _db.CarModels.AnyAsync(x => x.Id == d.CarModelId, ct))
             throw new InvalidOperationException("Odabrani model auta ne postoji.");
 
-        // Unique checks (FirmId + LicensePlate) and (FirmId + Vin)
-        if (await _db.Cars.AnyAsync(x => x.FirmId == d.FirmId && x.LicensePlate == d.LicensePlate, ct))
-            throw new InvalidOperationException("Auto s ovom registarskom oznakom već postoji.");
+        var licensePlate = d.LicensePlate.Trim();
+        var vin = d.Vin.Trim();
 
-        if (await _db.Cars.AnyAsync(x => x.FirmId == d.FirmId && x.Vin == d.Vin, ct))
-            throw new InvalidOperationException("Auto s ovim VIN brojem već postoji.");
+        // Unique checks (FirmId + LicensePlate) and (FirmId + Vin) on the trimmed values that are saved.
+        // Deleted cars count too, because the unique index still holds their plate and VIN.
+        var firmCars = _db.Cars.IgnoreQueryFilters().Where(x => x.FirmId == branch.FirmId);
+
+        if (await firmCars.AnyAsync(x => x.LicensePlate == licensePlate, ct))
+            throw new InvalidOperationException("Auto s ovom registarskom oznakom već postoji ili je ranije obrisano.");
+
+        if (await firmCars.AnyAsync(x => x.Vin == vin, ct))
+            throw new InvalidOperationException("Auto s ovim VIN brojem već postoji ili je ranije obrisano.");
 
         var car = new Car
         {
-            FirmId = d.FirmId,
+            FirmId = branch.FirmId,
             BranchId = d.BranchId,
             ManufacturerId = d.ManufacturerId,
             CarModelId = d.CarModelId,
-            LicensePlate = d.LicensePlate.Trim(),
-            Vin = d.Vin.Trim(),
+            LicensePlate = licensePlate,
+            Vin = vin,
             Color = d.Color.Trim(),
             Transmission = d.Transmission,
             Year = d.Year,

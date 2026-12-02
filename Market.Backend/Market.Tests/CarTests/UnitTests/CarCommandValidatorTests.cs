@@ -23,7 +23,6 @@ public class CarCommandValidatorTests
     private readonly PatchCarCommandValidator _patchValidator = new(Clock);
 
     private static CreateCarCommand ValidCreate(
-        int firmId = 1,
         string licensePlate = "E12-K-345",
         string vin = "WVWZZZ1KZFW000001",
         string color = "Black",
@@ -34,7 +33,6 @@ public class CarCommandValidatorTests
         decimal dailyPrice = 85m) =>
         new(new CreateCarRequestDto
         {
-            FirmId = firmId,
             ManufacturerId = 1,
             BranchId = 1,
             CarModelId = 1,
@@ -139,12 +137,10 @@ public class CarCommandValidatorTests
     public void Create_InvalidNumbersAndEnum_HaveErrors()
     {
         var result = _createValidator.TestValidate(ValidCreate(
-            firmId: 0,
             transmission: (CarTransmission)99,
             powerKw: 0,
             fuelConsumption: -0.1));
 
-        result.ShouldHaveValidationErrorFor(x => x.Data.FirmId);
         result.ShouldHaveValidationErrorFor(x => x.Data.Transmission);
         result.ShouldHaveValidationErrorFor(x => x.Data.PowerKw);
         result.ShouldHaveValidationErrorFor(x => x.Data.FuelConsumption);
