@@ -53,6 +53,7 @@ public sealed class CreateReservationCommandHandler : IRequestHandler<CreateRese
             ReservationDate = _clock.GetUtcNow().UtcDateTime,
             PlannedPickupDate = pickup,
             DaysCount = days,
+            DailyPrice = car.DailyPrice,
             Status = ReservationStatus.Pending
         };
 

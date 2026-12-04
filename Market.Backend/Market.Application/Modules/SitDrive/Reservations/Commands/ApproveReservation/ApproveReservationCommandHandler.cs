@@ -23,6 +23,30 @@ public sealed class ApproveReservationCommandHandler : IRequestHandler<ApproveRe
         if (reservation.Status != ReservationStatus.Pending)
             throw new MarketConflictException("Odobriti se može samo rezervacija koja čeka.");
 
+        // The situation can change while a reservation waits, so it is checked again before approval.
+        var today = _clock.GetUtcNow().UtcDateTime.Date;
+        if (reservation.PlannedPickupDate.Date < today)
+            throw new MarketBusinessRuleException(
+                "reservation.pickup_passed",
+                "Datum preuzimanja je prošao, pa se rezervacija ne može odobriti.");
+
+        if (!await _db.Cars.AnyAsync(x => x.Id == reservation.CarId && x.Status == EntityStatus.Active, ct))
+            throw new MarketBusinessRuleException(
+                "reservation.car_not_offered",
+                "Auto više nije u ponudi, pa se rezervacija ne može odobriti.");
+
+        // Two approved reservations must never hold the same car on the same day.
+        var end = reservation.PlannedPickupDate.AddDays(reservation.DaysCount);
+        var takenByAnother = await _db.Reservations.AnyAsync(x =>
+            x.Id != reservation.Id
+            && x.CarId == reservation.CarId
+            && x.Status == ReservationStatus.Approved
+            && x.PlannedPickupDate < end
+            && x.PlannedPickupDate.AddDays(x.DaysCount) > reservation.PlannedPickupDate, ct);
+
+        if (takenByAnother)
+            throw new MarketConflictException("Auto je za te datume već odobreno drugoj rezervaciji.");
+
         var employee = await _db.Employees.FirstOrDefaultAsync(x => x.PersonId == _currentUser.UserId, ct)
             ?? throw new MarketNotFoundException("Profil zaposlenika nije pronađen.");
 

@@ -1264,6 +1264,10 @@ namespace Market.Infrastructure.Migrations
                     b.Property<int>("CustomerId")
                         .HasColumnType("int");
 
+                    b.Property<decimal>("DailyPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<int>("DaysCount")
                         .HasColumnType("int");
 
@@ -1357,7 +1361,10 @@ namespace Market.Infrastructure.Migrations
 
                     b.HasIndex("CurrencyId");
 
-                    b.HasIndex("InvoiceId");
+                    b.HasIndex("InvoiceId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Transactions_InvoiceId_OnePayment")
+                        .HasFilter("[Type] = 0 AND [IsDeleted] = 0");
 
                     b.ToTable("Transactions", (string)null);
                 });

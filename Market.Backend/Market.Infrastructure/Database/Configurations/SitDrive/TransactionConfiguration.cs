@@ -24,6 +24,12 @@ public sealed class TransactionConfiguration : IEntityTypeConfiguration<Transact
 
         builder.Property(x => x.Reason).HasMaxLength(Transaction.Constraints.ReasonMaxLength);
 
+        // An invoice has at most one payment, also when two requests arrive at the same moment (Type 0 = Payment).
+        builder.HasIndex(x => x.InvoiceId)
+            .IsUnique()
+            .HasFilter("[Type] = 0 AND [IsDeleted] = 0")
+            .HasDatabaseName("IX_Transactions_InvoiceId_OnePayment");
+
         builder.HasOne(x => x.Currency)
             .WithMany()
             .HasForeignKey(x => x.CurrencyId)

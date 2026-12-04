@@ -32,6 +32,7 @@ public class CloseReservationTests
             CustomerId = 1,
             PlannedPickupDate = Pickup,
             DaysCount = 5,
+            DailyPrice = DailyPrice,
             Status = status
         });
         context.SaveChanges();
@@ -148,5 +149,19 @@ public class CloseReservationTests
         validator.TestValidate(Command(Now.UtcDateTime.Date.AddDays(1), 0m)).ShouldHaveValidationErrorFor(x => x.Data.ReturnedDate);
         validator.TestValidate(Command(Pickup, -1m)).ShouldHaveValidationErrorFor(x => x.Data.Discount);
         validator.TestValidate(Command(Pickup, 1.555m)).ShouldHaveValidationErrorFor(x => x.Data.Discount);
+    }
+
+    [Fact]
+    public async Task Close_UsesThePriceFromTheReservationNotTheCarsPriceToday()
+    {
+        using var context = GetInMemoryDbContext(ReservationStatus.Approved);
+        var car = await context.Cars.SingleAsync();
+        car.DailyPrice = 999m; // the admin raised the price after the customer had reserved
+        await context.SaveChangesAsync();
+
+        await Close(context, Pickup.AddDays(2));
+
+        var invoice = await context.Invoices.SingleAsync();
+        Assert.Equal(2 * DailyPrice, invoice.BasePrice);
     }
 }

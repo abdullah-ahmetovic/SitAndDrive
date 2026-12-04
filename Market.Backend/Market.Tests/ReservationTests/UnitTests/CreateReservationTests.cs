@@ -50,6 +50,7 @@ public class CreateReservationTests
         LicensePlate = $"PLATE-{id}",
         Vin = $"VIN-{id}",
         Color = "Black",
+        DailyPrice = 85m,
         Status = status
     };
 
@@ -74,6 +75,7 @@ public class CreateReservationTests
         Assert.Equal(FirmId, reservation.FirmId);
         Assert.Equal(new DateTime(2030, 6, 10), reservation.PlannedPickupDate);
         Assert.Equal(5, reservation.DaysCount);
+        Assert.Equal(85m, reservation.DailyPrice); // the car's price is kept on the reservation
         Assert.Equal(Now.UtcDateTime, reservation.ReservationDate);
         Assert.Equal(ReservationStatus.Pending, reservation.Status);
     }

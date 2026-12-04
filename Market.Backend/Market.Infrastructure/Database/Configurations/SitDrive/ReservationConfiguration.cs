@@ -15,6 +15,7 @@ public sealed class ReservationConfiguration : IEntityTypeConfiguration<Reservat
         builder.Property(x => x.FirmId).IsRequired();
 
         builder.Property(x => x.DaysCount).IsRequired();
+        builder.Property(x => x.DailyPrice).HasPrecision(Car.Constraints.DailyPricePrecision, Car.Constraints.DailyPriceScale);
 
         builder.HasOne(x => x.Car)
             .WithMany(x => x.Reservations)
