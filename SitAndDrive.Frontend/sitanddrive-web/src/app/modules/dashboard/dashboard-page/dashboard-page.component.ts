@@ -5,8 +5,8 @@ import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { finalize } from 'rxjs/operators';
-import { Dashboard } from '../../../models/dashboard.model';
-import { RESERVATION_STATUS_LABELS, ReservationStatus } from '../../../models/reservation.model';
+import { Dashboard, RecentTransaction } from '../../../models/dashboard.model';
+import { RESERVATION_STATUS_LABELS, ReservationStatus, TransactionType } from '../../../models/reservation.model';
 import { DashboardService } from '../../../services/dashboard.service';
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'avg', 'sep', 'okt', 'nov', 'dec'];
@@ -57,7 +57,7 @@ export class DashboardPageComponent implements OnInit {
           ).map((bar, i) => ({ ...bar, status: dashboard.reservationsByStatus[i].status }));
           this.buildDonut(dashboard);
         },
-        error: (err) => (this.errorMessage = err.error?.message || 'Dashboard se ne može učitati.'),
+        error: (err) => (this.errorMessage = err.error?.message || 'Kontrolna tabla se ne može učitati.'),
       });
   }
 
@@ -72,6 +72,10 @@ export class DashboardPageComponent implements OnInit {
       return slice;
     });
     this.donutBackground = `conic-gradient(${slices.join(', ')})`;
+  }
+
+  isRefund(t: RecentTransaction): boolean {
+    return t.type === TransactionType.Refund;
   }
 
   statusClass(status: ReservationStatus): string {

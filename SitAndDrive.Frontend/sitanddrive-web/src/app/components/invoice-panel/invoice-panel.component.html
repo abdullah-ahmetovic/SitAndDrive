@@ -61,7 +61,7 @@
           <p class="paid">
             Plaćeno
             @if (invoice.refundedAmount > 0) {
-              <span class="refunded">, vraćeno {{ invoice.refundedAmount | number:'1.2-2' }} {{ invoice.currencyCode }}</span>
+              <span class="refunded">, vraćeno {{ invoice.refundedAmount | number:'1.2-2' }} {{ label(invoice.currencyCode) }}</span>
             }
           </p>
         }
@@ -74,7 +74,7 @@
                 <td>{{ asUtc(t.paidAt) | date:'dd.MM.yyyy. HH:mm' }}</td>
                 <td>{{ isRefund(t) ? 'Povrat' : 'Uplata' }}</td>
                 <td>{{ methodLabel(t.paymentMethod) }}{{ t.approvalNumber ? ' #' + t.approvalNumber : '' }}</td>
-                <td>{{ isRefund(t) ? '-' : '' }}{{ t.amount | number:'1.2-2' }} {{ t.currencyCode }}</td>
+                <td>{{ isRefund(t) ? '-' : '' }}{{ t.amount | number:'1.2-2' }} {{ label(t.currencyCode) }}</td>
                 <td>{{ t.exchangeRate | number:'1.2-6' }}</td>
                 <td>{{ isRefund(t) ? '-' : '' }}{{ t.amountInBase | number:'1.2-2' }} KM</td>
                 <td>{{ t.reason || '' }}</td>
@@ -86,9 +86,9 @@
         @if (canRefund) {
           <div class="row refund">
             <mat-form-field>
-              <mat-label>Iznos povrata ({{ invoice.currencyCode }})</mat-label>
+              <mat-label>Iznos povrata ({{ label(invoice.currencyCode) }})</mat-label>
               <input matInput type="number" min="0.01" [max]="invoice.refundableAmount" step="0.01" [(ngModel)]="refundAmount">
-              <mat-hint>Najviše {{ invoice.refundableAmount | number:'1.2-2' }} {{ invoice.currencyCode }}</mat-hint>
+              <mat-hint>Najviše {{ invoice.refundableAmount | number:'1.2-2' }} {{ label(invoice.currencyCode) }}</mat-hint>
             </mat-form-field>
             <mat-form-field class="reason">
               <mat-label>Razlog povrata</mat-label>

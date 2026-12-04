@@ -66,3 +66,16 @@ body {
 .snack-error .mat-mdc-snack-bar-action {
   color: #fff !important;
 }
+
+/* Dangerous actions (delete, refund, cancel). With the Material 3 theme color="warn" does not colour
+   the button any more, so the error colour of the theme is applied here. */
+.mat-mdc-icon-button[color="warn"],
+.mat-mdc-button[color="warn"] {
+  color: var(--mat-sys-error) !important;
+}
+
+.mat-mdc-raised-button[color="warn"],
+.mat-mdc-unelevated-button[color="warn"] {
+  background-color: var(--mat-sys-error) !important;
+  color: var(--mat-sys-on-error) !important;
+}

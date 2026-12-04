@@ -86,14 +86,16 @@
           <input matInput type="number" [(ngModel)]="filter.priceTo" (change)="applyFilter()">
         </mat-form-field>
 
-        <mat-form-field>
-          <mat-label>Status</mat-label>
-          <mat-select [(ngModel)]="filter.status" (selectionChange)="applyFilter()">
-            <mat-option [value]="null">-- Svi --</mat-option>
-            <mat-option [value]="EntityStatus.Active">Aktivan</mat-option>
-            <mat-option [value]="EntityStatus.Inactive">Neaktivan</mat-option>
-          </mat-select>
-        </mat-form-field>
+        @if (auth.isAdmin()) {
+          <mat-form-field>
+            <mat-label>Status</mat-label>
+            <mat-select [(ngModel)]="filter.status" (selectionChange)="applyFilter()">
+              <mat-option [value]="null">Svi</mat-option>
+              <mat-option [value]="EntityStatus.Active">Aktivan</mat-option>
+              <mat-option [value]="EntityStatus.Inactive">Neaktivan</mat-option>
+            </mat-select>
+          </mat-form-field>
+        }
 
         <mat-form-field>
           <mat-label>Slobodan od</mat-label>

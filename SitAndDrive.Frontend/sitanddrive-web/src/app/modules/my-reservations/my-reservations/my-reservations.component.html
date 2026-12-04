@@ -59,12 +59,12 @@
 
       <ng-container matColumnDef="pickup">
         <th mat-header-cell *matHeaderCellDef>Preuzimanje</th>
-        <td mat-cell *matCellDef="let r">{{ r.pickupDate | date:'dd.MM.yyyy' }}</td>
+        <td mat-cell *matCellDef="let r">{{ r.pickupDate | date:'dd.MM.yyyy.' }}</td>
       </ng-container>
 
       <ng-container matColumnDef="return">
         <th mat-header-cell *matHeaderCellDef>Povratak</th>
-        <td mat-cell *matCellDef="let r">{{ r.returnDate | date:'dd.MM.yyyy' }}</td>
+        <td mat-cell *matCellDef="let r">{{ r.returnDate | date:'dd.MM.yyyy.' }}</td>
       </ng-container>
 
       <ng-container matColumnDef="days">

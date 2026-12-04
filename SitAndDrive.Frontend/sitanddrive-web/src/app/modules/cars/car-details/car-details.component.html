@@ -41,7 +41,7 @@
           <div><dt>Godina</dt><dd>{{ car.year }}</dd></div>
           <div><dt>Boja</dt><dd>{{ car.color }}</dd></div>
           <div><dt>Mjenjač</dt><dd>{{ transmissionLabel }}</dd></div>
-          <div><dt>Snaga</dt><dd>{{ car.powerKw }} kW</dd></div>
+          <div><dt>Snaga</dt><dd>{{ car.powerKw | number:'1.0-1' }} kW</dd></div>
           <div><dt>Potrošnja</dt><dd>{{ car.fuelConsumption | number:'1.1-1' }} L/100 km</dd></div>
           <div><dt>Poslovnica</dt><dd>{{ car.branchName }}</dd></div>
           <div><dt>Tablica</dt><dd>{{ car.licensePlate }}</dd></div>

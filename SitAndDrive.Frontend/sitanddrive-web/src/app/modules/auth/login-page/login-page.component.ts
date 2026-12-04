@@ -74,7 +74,7 @@ export class LoginPageComponent {
           }
         } else {
           // timeout error from rxjs
-          this.errorMessage = 'Server ne odgovara. Provjeri da API radi i pokušaj ponovo.';
+          this.errorMessage = 'Server ne odgovara. Pokušajte ponovo za nekoliko trenutaka.';
         }
         return EMPTY;
       }),
@@ -83,7 +83,8 @@ export class LoginPageComponent {
       })
     ).subscribe({
       next: () => {
-        this.router.navigate(['/cars']);
+        // The admin starts on the dashboard, a customer on the catalogue.
+        this.router.navigate([this.auth.isAdmin() ? '/dashboard' : '/cars']);
       }
     });
   }

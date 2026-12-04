@@ -77,10 +77,12 @@ export class RegisterPageComponent {
     this.securityForm = this.fb.group(
       {
         password: ['', [Validators.required, notBlank(), Validators.minLength(8)]],
-        confirmPassword: ['', Validators.required],
-      },
-      { validators: this.passwordMatchValidator }
+        confirmPassword: ['', [Validators.required, (c: AbstractControl) => this.passwordMatchValidator(c)]],
+      }
     );
+    // A change of the password checks the confirmation again.
+    this.securityForm.get('password')!.valueChanges.subscribe(() =>
+      this.securityForm.get('confirmPassword')!.updateValueAndValidity({ emitEvent: false }));
   }
 
   private emailAvailableValidator: AsyncValidatorFn = (control) =>
@@ -89,9 +91,10 @@ export class RegisterPageComponent {
       catchError(() => of(null))
     );
 
-  private passwordMatchValidator(group: AbstractControl): ValidationErrors | null {
-    const password = group.get('password')?.value;
-    const confirm = group.get('confirmPassword')?.value;
+  /** Validator of the confirm field, so "Lozinke se ne poklapaju." appears under that field. */
+  private passwordMatchValidator(confirmControl: AbstractControl): ValidationErrors | null {
+    const password = confirmControl.parent?.get('password')?.value;
+    const confirm = confirmControl.value;
     if (password && confirm && password !== confirm) {
       return { passwordMismatch: true };
     }
@@ -124,13 +127,6 @@ export class RegisterPageComponent {
     if (s <= 2) return 'Slaba';
     if (s <= 3) return 'Srednja';
     return 'Jaka';
-  }
-
-  get strengthColor(): string {
-    const s = this.strengthScore;
-    if (s <= 2) return 'warn';
-    if (s <= 3) return 'accent';
-    return 'primary';
   }
 
   get strengthColorHex(): string {
@@ -166,7 +162,7 @@ export class RegisterPageComponent {
       })
     ).subscribe({
       next: () => {
-        this.successMessage = 'Račun kreiran, prijavi se.';
+        this.successMessage = 'Račun je kreiran. Prijavite se.';
         setTimeout(() => {
           this.router.navigate(['/auth/login']);
         }, 1500);

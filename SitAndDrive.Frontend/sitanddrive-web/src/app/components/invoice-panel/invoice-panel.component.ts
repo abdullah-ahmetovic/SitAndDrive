@@ -57,6 +57,11 @@ export class InvoicePanelComponent implements OnChanges {
     @Inject(LOCALE_ID) private locale: string
   ) {}
 
+  /** The base currency is shown as "KM" like on every other screen; other currencies by their code. */
+  label(code: string): string {
+    return code === 'BAM' ? 'KM' : code;
+  }
+
   /** Amount in the app's regional format, e.g. 1.234,56. */
   money(value: number): string {
     return formatNumber(value, this.locale, '1.2-2');
@@ -124,7 +129,7 @@ export class InvoicePanelComponent implements OnChanges {
       return;
     }
 
-    const amount = `${this.money(this.invoice.amountDue ?? 0)} ${this.invoice.currencyCode}`;
+    const amount = `${this.money(this.invoice.amountDue ?? 0)} ${this.label(this.invoice.currencyCode)}`;
     this.notify
       .confirm('Evidentiranje uplate', `Evidentirati uplatu ${amount} (${this.methodLabel(this.paymentMethod)})? Nakon uplate valuta se ne može mijenjati.`, 'Evidentiraj uplatu')
       .subscribe((confirmed) => confirmed && this.sendPayment());
@@ -155,7 +160,7 @@ export class InvoicePanelComponent implements OnChanges {
     }
     const amount = Number(this.refundAmount);
     if (!(amount > 0) || amount > this.invoice.refundableAmount || !/^\d+(\.\d{1,2})?$/.test(String(amount))) {
-      this.errorMessage = `Iznos povrata mora biti između 0,01 i ${this.money(this.invoice.refundableAmount)} ${this.invoice.currencyCode}.`;
+      this.errorMessage = `Iznos povrata mora biti između 0,01 i ${this.money(this.invoice.refundableAmount)} ${this.label(this.invoice.currencyCode)}.`;
       return;
     }
     if (!this.refundReason.trim()) {
@@ -163,7 +168,7 @@ export class InvoicePanelComponent implements OnChanges {
       return;
     }
     this.notify
-      .confirm('Povrat novca', `Vratiti ${this.money(amount)} ${this.invoice.currencyCode} kupcu (${this.methodLabel(this.payments[0].paymentMethod)})? Povrat se ne može poništiti.`, 'Vrati novac', true)
+      .confirm('Povrat novca', `Vratiti ${this.money(amount)} ${this.label(this.invoice.currencyCode)} kupcu (${this.methodLabel(this.payments[0].paymentMethod)})? Povrat se ne može poništiti.`, 'Vrati novac', true)
       .subscribe((confirmed) => confirmed && this.sendRefund(amount));
   }
 

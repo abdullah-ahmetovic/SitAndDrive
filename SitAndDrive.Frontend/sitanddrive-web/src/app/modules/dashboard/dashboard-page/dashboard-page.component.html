@@ -1,5 +1,5 @@
 <div class="dashboard-container">
-  <h2>Dashboard</h2>
+  <h2>Kontrolna tabla</h2>
 
   @if (loading) {
     <div class="spinner-wrapper">
@@ -76,7 +76,7 @@
     <!-- Bottom row from the Karent admin page: "Top 5 Car Rental" donut and "Recent Transaction" list -->
     <div class="charts">
       <mat-card class="chart">
-        <h3>Top 5 auta</h3>
+        <h3>Najčešće iznajmljivana auta</h3>
         @if (dashboard.topCars.length === 0) {
           <p class="hint">Još nema završenih najmova.</p>
         } @else {
@@ -108,16 +108,16 @@
           <ul class="transactions">
             @for (t of dashboard.recentTransactions; track t.id) {
               <li>
-                <span class="tx-icon" [class.refund]="t.type === 1">
-                  <mat-icon>{{ t.type === 1 ? 'undo' : 'directions_car' }}</mat-icon>
+                <span class="tx-icon" [class.refund]="isRefund(t)">
+                  <mat-icon>{{ isRefund(t) ? 'undo' : 'directions_car' }}</mat-icon>
                 </span>
                 <span class="tx-text">
                   <span class="tx-car">{{ t.carName }}</span>
-                  <span class="tx-sub">{{ t.type === 1 ? 'Povrat' : 'Uplata' }} · rezervacija #{{ t.reservationId }}</span>
+                  <span class="tx-sub">{{ isRefund(t) ? 'Povrat' : 'Uplata' }} · rezervacija #{{ t.reservationId }}</span>
                 </span>
                 <span class="tx-amount">
-                  <span class="tx-date">{{ t.paidAt | date:'dd.MM.yyyy.' }}</span>
-                  <span [class.refund]="t.type === 1">{{ t.type === 1 ? '-' : '' }}{{ t.amount | number:'1.2-2' }} {{ t.currencyCode === 'BAM' ? 'KM' : t.currencyCode }}</span>
+                  <span class="tx-date">{{ t.paidAt + 'Z' | date:'dd.MM.yyyy.' }}</span>
+                  <span [class.refund]="isRefund(t)">{{ isRefund(t) ? '-' : '' }}{{ t.amount | number:'1.2-2' }} {{ t.currencyCode === 'BAM' ? 'KM' : t.currencyCode }}</span>
                   @if (t.currencyCode !== 'BAM') {
                     <span class="tx-sub">{{ t.amountInBase | number:'1.2-2' }} KM</span>
                   }

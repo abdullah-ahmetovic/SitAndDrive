@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { adminGuard, authGuard } from './guards/auth.guard';
+import { adminGuard, customerGuard, guestGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
   {
@@ -9,6 +9,7 @@ export const routes: Routes = [
   },
   {
     path: 'auth',
+    canActivate: [guestGuard],
     loadChildren: () => import('./modules/auth/auth.module').then((m) => m.AuthModule),
   },
   {
@@ -37,7 +38,7 @@ export const routes: Routes = [
   },
   {
     path: 'my-reservations',
-    canActivate: [authGuard],
+    canActivate: [customerGuard],
     loadChildren: () => import('./modules/my-reservations/my-reservations.module').then((m) => m.MyReservationsModule),
   },
   { path: '**', redirectTo: '' },
