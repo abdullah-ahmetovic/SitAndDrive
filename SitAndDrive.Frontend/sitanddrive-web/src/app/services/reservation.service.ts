@@ -28,6 +28,7 @@ export class ReservationService {
     if (filter.search) params = params.set('search', filter.search);
     if (filter.pickupFrom) params = params.set('pickupFrom', filter.pickupFrom);
     if (filter.pickupTo) params = params.set('pickupTo', filter.pickupTo);
+    if (filter.sortBy) params = params.set('sortBy', filter.sortBy).set('sortDescending', !!filter.sortDescending);
 
     return this.http.get<PageResult<ReservationListItem>>(this.baseUrl, { params });
   }

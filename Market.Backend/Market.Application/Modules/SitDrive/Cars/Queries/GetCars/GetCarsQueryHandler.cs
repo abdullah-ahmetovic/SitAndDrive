@@ -1,4 +1,5 @@
-﻿using Market.Application.Abstractions;
+﻿using System.Linq.Expressions;
+using Market.Application.Abstractions;
 using Market.Application.Common;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -53,8 +54,7 @@ public sealed class GetCarsQueryHandler : IRequestHandler<GetCarsQuery, PageResu
             query = query.AvailableBetween(request.AvailableFrom.Value, request.AvailableTo.Value);
 
         // Project to DTO (after filters)
-        var dtoQuery = query
-            .OrderByDescending(x => x.Id)
+        var dtoQuery = Sort(query, request.SortBy, request.SortDescending)
             .Select(x => new CarListItemDto
             {
                 Id = x.Id,
@@ -83,4 +83,26 @@ public sealed class GetCarsQueryHandler : IRequestHandler<GetCarsQuery, PageResu
         // Paging via YOUR existing PageResult + PageRequest
         return await PageResult<CarListItemDto>.FromQueryableAsync(dtoQuery, request.Paging, ct, includeTotal: true);
     }
+
+    /// <summary>
+    /// Sorts by the clicked column on the server, so the order is right across all pages.
+    /// Id is the second key, so rows with the same value keep a stable order between pages.
+    /// Without a column the newest cars come first.
+    /// </summary>
+    private static IQueryable<Car> Sort(IQueryable<Car> query, string? sortBy, bool descending) => sortBy switch
+    {
+        "id" => By(query, x => x.Id, descending),
+        "licensePlate" => By(query, x => x.LicensePlate, descending),
+        "manufacturer" => By(query, x => x.Manufacturer.Name, descending),
+        "model" => By(query, x => x.CarModel.Name, descending),
+        "year" => By(query, x => x.Year, descending),
+        "transmission" => By(query, x => x.Transmission, descending),
+        "pricePerDay" => By(query, x => x.DailyPrice, descending),
+        "branch" => By(query, x => x.Branch.Name, descending),
+        "rating" => By(query, x => x.Reservations.Where(r => r.Review != null).Average(r => (double?)r.Review!.Rating), descending),
+        _ => query.OrderByDescending(x => x.Id)
+    };
+
+    private static IQueryable<Car> By<TKey>(IQueryable<Car> query, Expression<Func<Car, TKey>> key, bool descending) =>
+        descending ? query.OrderByDescending(key).ThenBy(x => x.Id) : query.OrderBy(key).ThenBy(x => x.Id);
 }

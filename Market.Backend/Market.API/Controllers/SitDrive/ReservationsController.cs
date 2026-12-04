@@ -37,6 +37,8 @@ public sealed class ReservationsController : ControllerBase
         [FromQuery] string? search = null,
         [FromQuery] DateTime? pickupFrom = null,
         [FromQuery] DateTime? pickupTo = null,
+        [FromQuery] string? sortBy = null,
+        [FromQuery] bool sortDescending = false,
         CancellationToken ct = default)
     {
         var query = new GetReservationsQuery(
@@ -44,7 +46,9 @@ public sealed class ReservationsController : ControllerBase
             Status: status,
             Search: search,
             PickupFrom: pickupFrom,
-            PickupTo: pickupTo);
+            PickupTo: pickupTo,
+            SortBy: sortBy,
+            SortDescending: sortDescending);
 
         return Ok(await _mediator.Send(query, ct));
     }

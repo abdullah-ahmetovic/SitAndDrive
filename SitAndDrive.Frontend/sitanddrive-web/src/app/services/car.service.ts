@@ -39,6 +39,9 @@ export class CarService {
           .set('availableFrom', filter.availableFrom)
           .set('availableTo', filter.availableTo);
       }
+      if (filter.sortBy) {
+        params = params.set('sortBy', filter.sortBy).set('sortDescending', !!filter.sortDescending);
+      }
     }
 
     return this.http.get<PageResult<CarListItem>>(this.baseUrl, { params });

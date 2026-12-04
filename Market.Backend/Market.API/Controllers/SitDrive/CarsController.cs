@@ -39,6 +39,8 @@ public sealed class CarsController : ControllerBase
         [FromQuery] EntityStatus? status = null,
         [FromQuery] DateTime? availableFrom = null,
         [FromQuery] DateTime? availableTo = null,
+        [FromQuery] string? sortBy = null,
+        [FromQuery] bool sortDescending = false,
         CancellationToken ct = default)
     {
         var query = new GetCarsQuery(
@@ -56,7 +58,9 @@ public sealed class CarsController : ControllerBase
             PriceTo: priceTo,
             Status: status,
             AvailableFrom: availableFrom,
-            AvailableTo: availableTo
+            AvailableTo: availableTo,
+            SortBy: sortBy,
+            SortDescending: sortDescending
         );
 
         var result = await _mediator.Send(query, ct);

@@ -1,3 +1,5 @@
+using System.Linq.Expressions;
+
 namespace Market.Application.Modules.SitDrive.Reservations.Queries.GetReservations;
 
 public sealed class GetReservationsQueryHandler
@@ -33,8 +35,7 @@ public sealed class GetReservationsQueryHandler
         if (request.PickupTo.HasValue)
             query = query.Where(x => x.PlannedPickupDate <= request.PickupTo.Value);
 
-        var dtoQuery = query
-            .OrderByDescending(x => x.Id)
+        var dtoQuery = Sort(query, request.SortBy, request.SortDescending)
             .Select(x => new ReservationListItemDto
             {
                 Id = x.Id,
@@ -54,4 +55,20 @@ public sealed class GetReservationsQueryHandler
 
         return await PageResult<ReservationListItemDto>.FromQueryableAsync(dtoQuery, request.Paging, ct);
     }
+
+    /// <summary>Sorts by the clicked column on the server; Id keeps the order stable. Default: newest first.</summary>
+    private static IQueryable<Reservation> Sort(IQueryable<Reservation> query, string? sortBy, bool descending) => sortBy switch
+    {
+        "id" => By(query, x => x.Id, descending),
+        "car" => By(query, x => x.Car.Manufacturer.Name + " " + x.Car.CarModel.Name, descending),
+        "customer" => By(query, x => x.Customer.Person.FirstName + " " + x.Customer.Person.LastName, descending),
+        "pickup" => By(query, x => x.PlannedPickupDate, descending),
+        "return" => By(query, x => x.PlannedPickupDate.AddDays(x.DaysCount), descending),
+        "days" => By(query, x => x.DaysCount, descending),
+        "status" => By(query, x => x.Status, descending),
+        _ => query.OrderByDescending(x => x.Id)
+    };
+
+    private static IQueryable<Reservation> By<TKey>(IQueryable<Reservation> query, Expression<Func<Reservation, TKey>> key, bool descending) =>
+        descending ? query.OrderByDescending(key).ThenBy(x => x.Id) : query.OrderBy(key).ThenBy(x => x.Id);
 }
