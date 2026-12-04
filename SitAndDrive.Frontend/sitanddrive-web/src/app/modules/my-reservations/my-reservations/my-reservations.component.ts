@@ -129,6 +129,7 @@ export class MyReservationsComponent implements OnInit {
       next: () => {
         this.saving = false;
         this.reviewing = undefined;
+        this.notify.success('Ocjena je sačuvana.');
         this.loadReservations();
       },
       error: (err) => {
@@ -150,7 +151,7 @@ export class MyReservationsComponent implements OnInit {
 
   cancel(reservation: ReservationListItem): void {
     this.notify
-      .confirm('Otkazivanje rezervacije', `Otkazati rezervaciju za ${reservation.carName}?`, 'Otkaži rezervaciju', true)
+      .confirm('Otkazivanje rezervacije', `Otkazati rezervaciju za ${reservation.carName}? Otkazivanje je besplatno, ali se otkazivanje blizu dana preuzimanja bilježi kao kasno.`, 'Otkaži rezervaciju', true)
       .subscribe((confirmed) => {
         if (!confirmed) {
           return;

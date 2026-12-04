@@ -22,11 +22,11 @@ export class NotificationService {
   }
 
   success(message: string): void {
-    this.snackBar.open(message, 'OK', { duration: 3000, panelClass: 'snack-success' });
+    this.snackBar.open(message, 'Zatvori', { duration: 3000, panelClass: 'snack-success' });
   }
 
   error(message: string): void {
-    this.snackBar.open(message, 'OK', { duration: 6000, panelClass: 'snack-error' });
+    this.snackBar.open(message, 'Zatvori', { duration: 6000, panelClass: 'snack-error' });
   }
 
   /** The API's message when there is one, otherwise the given text. */

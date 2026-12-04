@@ -1,8 +1,8 @@
 <div class="login-wrapper">
   <mat-card class="login-card">
     <mat-card-header>
-      <mat-card-title>SitAndDrive</mat-card-title>
-      <mat-card-subtitle>Prijavi se na svoj račun</mat-card-subtitle>
+      <mat-card-title>Sit &amp; Drive</mat-card-title>
+      <mat-card-subtitle>Prijavite se na svoj račun</mat-card-subtitle>
     </mat-card-header>
 
     <mat-card-content>
@@ -19,7 +19,7 @@
                  formControlName="password" autocomplete="current-password">
           <button mat-icon-button matSuffix type="button"
                   (click)="hidePassword = !hidePassword"
-                  [attr.aria-label]="hidePassword ? 'Prikazi lozinku' : 'Sakrij lozinku'">
+                  [attr.aria-label]="hidePassword ? 'Prikaži lozinku' : 'Sakrij lozinku'">
             <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
           </button>
           <mat-error>{{ fieldError(form.get('password')) }}</mat-error>
@@ -43,7 +43,7 @@
       </form>
 
       <div class="auth-link">
-        Nemaš račun? <a routerLink="/auth/register">Registruj se</a>
+        Nemate račun? <a routerLink="/auth/register">Registruj se</a>
       </div>
     </mat-card-content>
   </mat-card>

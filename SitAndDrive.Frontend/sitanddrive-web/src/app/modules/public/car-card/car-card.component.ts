@@ -31,9 +31,6 @@ export class CarCardComponent {
     return this.car.transmission === CarTransmission.Automatic ? 'Automatik' : 'Manuelni';
   }
 
-  get powerLabel(): string {
-    return `${this.car.powerKw} kW`;
-  }
 
   onRent(): void {
     this.rentNow.emit(this.car);

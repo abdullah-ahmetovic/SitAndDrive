@@ -17,6 +17,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { finalize } from 'rxjs/operators';
 import { fieldError, integer, maxDecimals, notBlank } from '../../../validators/form-validators';
 import { SettingsService } from '../../../services/settings.service';
+import { NotificationService } from '../../../services/notification.service';
 
 @Component({
   selector: 'app-settings-page',
@@ -37,11 +38,10 @@ export class SettingsPageComponent implements OnInit {
   form: FormGroup;
   loading = true;
   saving = false;
-  successMessage = '';
   errorMessage = '';
   readonly fieldError = fieldError;
 
-  constructor(private fb: FormBuilder, private settings: SettingsService) {
+  constructor(private fb: FormBuilder, private settings: SettingsService, private notify: NotificationService) {
     this.form = this.fb.group(
       {
         companyName: ['', [Validators.required, notBlank(), Validators.maxLength(150)]],
@@ -74,14 +74,13 @@ export class SettingsPageComponent implements OnInit {
     }
 
     this.saving = true;
-    this.successMessage = '';
     this.errorMessage = '';
 
     this.settings
       .update(this.form.getRawValue())
       .pipe(finalize(() => (this.saving = false)))
       .subscribe({
-        next: () => (this.successMessage = 'Postavke su sačuvane.'),
+        next: () => this.notify.success('Postavke su sačuvane.'),
         error: (err: HttpErrorResponse) => {
           this.errorMessage = err.error?.message ?? 'Postavke se ne mogu sačuvati.';
         },

@@ -1,5 +1,5 @@
 <section class="settings-page">
-  <h1>Postavke aplikacije</h1>
+  <h2>Postavke aplikacije</h2>
 
   @if (loading) {
     <mat-spinner diameter="40"></mat-spinner>
@@ -57,9 +57,6 @@
 
           @if (form.hasError('rentalDays')) {
             <p class="message error">Maksimalan broj dana ne može biti manji od minimalnog.</p>
-          }
-          @if (successMessage) {
-            <p class="message success">{{ successMessage }}</p>
           }
           @if (errorMessage) {
             <p class="message error">{{ errorMessage }}</p>

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Inject, LOCALE_ID, OnInit } from '@angular/core';
 import { CommonModule, formatDate } from '@angular/common';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { positive } from '../../../validators/form-validators';
@@ -51,15 +51,24 @@ export class ExchangeRatesPageComponent implements OnInit {
 
   /** Currencies that can have a rate: every currency except the base currency KM. */
   currencies: Currency[] = [];
+
+  /** EUR has a fixed rate (1,95583 KM), so only the other currencies get new rates. */
+  get editableCurrencies(): Currency[] {
+    return this.currencies.filter((c) => c.code !== 'EUR');
+  }
   currencyFilter: string | null = null;
 
   form: FormGroup;
   saving = false;
   formError = '';
-  successMessage = '';
   today = new Date().toISOString().slice(0, 10);
 
-  constructor(private fb: FormBuilder, private currencyService: CurrencyService, private notify: NotificationService) {
+  constructor(
+    private fb: FormBuilder,
+    private currencyService: CurrencyService,
+    private notify: NotificationService,
+    @Inject(LOCALE_ID) private locale: string
+  ) {
     this.form = this.fb.group({
       currencyCode: ['', Validators.required],
       // the smallest positive number with 6 decimals
@@ -116,7 +125,6 @@ export class ExchangeRatesPageComponent implements OnInit {
     const value = this.form.getRawValue();
     this.saving = true;
     this.formError = '';
-    this.successMessage = '';
 
     this.currencyService
       .createRate({
@@ -128,7 +136,7 @@ export class ExchangeRatesPageComponent implements OnInit {
       .pipe(finalize(() => (this.saving = false)))
       .subscribe({
         next: () => {
-          this.successMessage = `Kurs za ${value.currencyCode} je sačuvan.`;
+          this.notify.success(`Kurs za ${value.currencyCode} je sačuvan.`);
           this.form.patchValue({ rateToBase: null });
           this.form.controls['rateToBase'].markAsUntouched();
           this.loadRates();
@@ -138,14 +146,13 @@ export class ExchangeRatesPageComponent implements OnInit {
   }
 
   deleteRate(rate: ExchangeRate): void {
-    const validFrom = formatDate(rate.validFromUtc, 'dd.MM.yyyy.', 'en-US');
+    const validFrom = formatDate(rate.validFromUtc, 'dd.MM.yyyy.', this.locale);
     this.notify
       .confirm('Brisanje kursa', `Obrisati kurs ${rate.currencyCode} koji važi od ${validFrom}? Ranija plaćanja zadržavaju svoj kurs.`, 'Obriši', true)
       .subscribe((confirmed) => {
         if (!confirmed) {
           return;
         }
-        this.successMessage = '';
         this.currencyService.deleteRate(rate.id).subscribe({
           next: () => {
             this.notify.success('Kurs je obrisan.');

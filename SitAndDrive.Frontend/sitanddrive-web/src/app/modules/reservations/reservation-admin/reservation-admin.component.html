@@ -50,10 +50,10 @@
           <mat-form-field>
             <mat-label>Popust (KM)</mat-label>
             <input matInput type="number" min="0" formControlName="discount">
-            <mat-error>{{ fieldError(closeForm.get('discount')) }}</mat-error>
+            <mat-error>{{ fieldError(closeForm.get('discount'), { tooHigh: 'Popust ne može biti veći od cijene najma.' }) }}</mat-error>
           </mat-form-field>
 
-          <button mat-raised-button color="primary" [disabled]="saving" (click)="closeRental()">Zatvori i napravi račun</button>
+          <button mat-raised-button color="primary" [disabled]="saving" (click)="closeRental()">Zatvori najam</button>
           <button mat-button (click)="cancelClosing()">Odustani</button>
         </div>
         @if (closeError) {
@@ -96,12 +96,12 @@
 
       <ng-container matColumnDef="pickup">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Preuzimanje</th>
-        <td mat-cell *matCellDef="let r">{{ r.pickupDate | date:'dd.MM.yyyy' }}</td>
+        <td mat-cell *matCellDef="let r">{{ r.pickupDate | date:'dd.MM.yyyy.' }}</td>
       </ng-container>
 
       <ng-container matColumnDef="return">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Povratak</th>
-        <td mat-cell *matCellDef="let r">{{ r.returnDate | date:'dd.MM.yyyy' }}</td>
+        <td mat-cell *matCellDef="let r">{{ r.returnDate | date:'dd.MM.yyyy.' }}</td>
       </ng-container>
 
       <ng-container matColumnDef="days">
@@ -126,7 +126,7 @@
             </button>
           }
           @if (canClose(r)) {
-            <button mat-button color="primary" (click)="startClosing(r)">Zatvori</button>
+            <button mat-button color="primary" (click)="startClosing(r)">Zatvori najam</button>
           }
           @if (isCompleted(r)) {
             <button mat-button (click)="showInvoice(r.id)">Račun</button>

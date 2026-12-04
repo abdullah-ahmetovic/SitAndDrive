@@ -186,24 +186,37 @@ export class ReservationAdminComponent implements OnInit {
     }
 
     const id = this.closing.id;
-    this.saving = true;
     const value = this.closeForm.getRawValue();
 
-    this.reservationService.close(id, {
-      returnedDate: value.returnedDate!,
-      discount: Number(value.discount)
-    }).subscribe({
-      next: () => {
-        this.saving = false;
-        this.closing = undefined;
-        this.loadReservations();
-        this.showInvoice(id);
-      },
-      error: (err) => {
-        this.saving = false;
-        this.closeError = err.error?.message || 'Greška pri zatvaranju rezervacije.';
-      }
-    });
+    this.notify
+      .confirm('Zatvaranje najma', `Zatvoriti najam #${id} (${this.closing.carName}) i napraviti račun? Ovo se ne može poništiti.`, 'Zatvori najam')
+      .subscribe((ok) => {
+        if (!ok) {
+          return;
+        }
+        this.saving = true;
+        this.reservationService.close(id, {
+          returnedDate: value.returnedDate!,
+          discount: Number(value.discount)
+        }).subscribe({
+          next: () => {
+            this.saving = false;
+            this.closing = undefined;
+            this.notify.success('Najam je zatvoren i račun je napravljen.');
+            this.loadReservations();
+            this.showInvoice(id);
+          },
+          error: (err) => {
+            this.saving = false;
+            // A discount above the base price is shown at the discount field.
+            if (err.error?.code === 'reservation.discount_too_high') {
+              this.closeForm.controls.discount.setErrors({ tooHigh: true });
+              return;
+            }
+            this.closeError = err.error?.message || 'Greška pri zatvaranju rezervacije.';
+          }
+        });
+      });
   }
 
   /** Only an approved rental whose pickup day has come can be closed (the backend rejects an earlier return). */

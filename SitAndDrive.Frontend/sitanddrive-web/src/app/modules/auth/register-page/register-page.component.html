@@ -1,8 +1,8 @@
 <div class="register-wrapper">
   <mat-card class="register-card">
     <mat-card-header>
-      <mat-card-title>SitAndDrive</mat-card-title>
-      <mat-card-subtitle>Kreiraj novi račun</mat-card-subtitle>
+      <mat-card-title>Sit &amp; Drive</mat-card-title>
+      <mat-card-subtitle>Kreirajte novi račun</mat-card-subtitle>
     </mat-card-header>
 
     <mat-card-content>
@@ -71,7 +71,7 @@
                        formControlName="password" autocomplete="new-password">
                 <button mat-icon-button matSuffix type="button"
                         (click)="hidePassword = !hidePassword"
-                        [attr.aria-label]="hidePassword ? 'Prikazi lozinku' : 'Sakrij lozinku'">
+                        [attr.aria-label]="hidePassword ? 'Prikaži lozinku' : 'Sakrij lozinku'">
                   <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
                 </button>
                 <mat-error>{{ fieldError(securityForm.get('password')) }}</mat-error>
@@ -82,7 +82,7 @@
                 <div class="strength-meter">
                   <mat-progress-bar mode="determinate"
                                     [value]="strengthPercent"
-                                    [color]="strengthColor">
+                                    [style.--mat-progress-bar-active-indicator-color]="strengthColorHex">
                   </mat-progress-bar>
                   <span class="strength-label" [style.color]="strengthColorHex">
                     {{ strengthLabel }}
@@ -90,7 +90,7 @@
                   <div class="strength-rules">
                     <span [class.met]="hasLength">
                       <mat-icon>{{ hasLength ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
-                      Min. 8 karaktera
+                      Najmanje 8 znakova
                     </span>
                     <span [class.met]="hasUpper">
                       <mat-icon>{{ hasUpper ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
@@ -118,14 +118,10 @@
                        formControlName="confirmPassword" autocomplete="new-password">
                 <button mat-icon-button matSuffix type="button"
                         (click)="hideConfirm = !hideConfirm"
-                        [attr.aria-label]="hideConfirm ? 'Prikazi lozinku' : 'Sakrij lozinku'">
+                        [attr.aria-label]="hideConfirm ? 'Prikaži lozinku' : 'Sakrij lozinku'">
                   <mat-icon>{{ hideConfirm ? 'visibility_off' : 'visibility' }}</mat-icon>
                 </button>
-                @if (securityForm.get('confirmPassword')?.hasError('required') && securityForm.get('confirmPassword')?.touched) {
-                  <mat-error>Potvrda lozinke je obavezna</mat-error>
-                } @else if (securityForm.hasError('passwordMismatch') && securityForm.get('confirmPassword')?.touched) {
-                  <mat-error>Lozinke se ne poklapaju</mat-error>
-                }
+                <mat-error>{{ fieldError(securityForm.get('confirmPassword'), { passwordMismatch: 'Lozinke se ne poklapaju.' }) }}</mat-error>
               </mat-form-field>
 
               <div class="step-actions">
@@ -195,7 +191,7 @@
         </mat-stepper>
 
         <div class="auth-link">
-          Već imaš račun? <a routerLink="/auth/login">Prijavi se</a>
+          Već imate račun? <a routerLink="/auth/login">Prijavi se</a>
         </div>
       }
     </mat-card-content>
