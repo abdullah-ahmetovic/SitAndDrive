@@ -58,9 +58,10 @@ public sealed class ReservationsController : ControllerBase
     public async Task<ActionResult<PageResult<ReservationListItemDto>>> GetMyReservations(
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 10,
+        [FromQuery] ReservationStatus? status = null,
         CancellationToken ct = default)
     {
-        var query = new GetMyReservationsQuery(new PageRequest { Page = page, PageSize = pageSize });
+        var query = new GetMyReservationsQuery(new PageRequest { Page = page, PageSize = pageSize }, status);
         return Ok(await _mediator.Send(query, ct));
     }
 

@@ -26,6 +26,10 @@ public sealed class Reservation : BaseEntity, ITenant
     public int? ApprovedByEmployeeId { get; set; }
     public Employee? ApprovedByEmployee { get; set; }
 
+    public DateTime? RejectedAtUtc { get; set; }
+    public int? RejectedByEmployeeId { get; set; }
+    public Employee? RejectedByEmployee { get; set; }
+
     public DateTime? CancelledAtUtc { get; set; }
 
     public bool IsLateCancellation { get; set; }

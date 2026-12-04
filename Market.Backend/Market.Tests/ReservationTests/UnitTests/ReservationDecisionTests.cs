@@ -47,7 +47,7 @@ public class ReservationDecisionTests
             .Handle(new ApproveReservationCommand(id), CancellationToken.None);
 
     private static Task Reject(DatabaseContext context, int id = 1) =>
-        new RejectReservationCommandHandler(context)
+        new RejectReservationCommandHandler(context, new FakeCurrentUser(AdminPersonId), Clock)
             .Handle(new RejectReservationCommand(id), CancellationToken.None);
 
     [Fact]
@@ -73,6 +73,8 @@ public class ReservationDecisionTests
         var reservation = await context.Reservations.SingleAsync();
         Assert.Equal(ReservationStatus.Rejected, reservation.Status);
         Assert.Null(reservation.ApprovedByEmployeeId);
+        Assert.Equal(EmployeeId, reservation.RejectedByEmployeeId);
+        Assert.Equal(Now.UtcDateTime, reservation.RejectedAtUtc);
     }
 
     [Theory]

@@ -1286,6 +1286,12 @@ namespace Market.Infrastructure.Migrations
                     b.Property<DateTime>("PlannedPickupDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("RejectedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("RejectedByEmployeeId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("ReservationDate")
                         .HasColumnType("datetime2");
 
@@ -1299,6 +1305,8 @@ namespace Market.Infrastructure.Migrations
                     b.HasIndex("CarId");
 
                     b.HasIndex("CustomerId");
+
+                    b.HasIndex("RejectedByEmployeeId");
 
                     b.ToTable("Reservations", (string)null);
                 });
@@ -1549,11 +1557,18 @@ namespace Market.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Market.Domain.SitDrive.Entities.Employee", "RejectedByEmployee")
+                        .WithMany()
+                        .HasForeignKey("RejectedByEmployeeId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("ApprovedByEmployee");
 
                     b.Navigation("Car");
 
                     b.Navigation("Customer");
+
+                    b.Navigation("RejectedByEmployee");
                 });
 
             modelBuilder.Entity("Market.Domain.SitDrive.Entities.Transaction", b =>

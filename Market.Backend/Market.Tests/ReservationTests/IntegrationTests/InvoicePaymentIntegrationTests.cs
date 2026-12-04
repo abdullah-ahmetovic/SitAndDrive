@@ -48,8 +48,8 @@ public class InvoicePaymentIntegrationTests
         var create = await customer.PostAsJsonAsync(ReservationsUrl, new
         {
             carId = CarId,
-            pickupDate = "2038-01-10",
-            returnDate = "2038-01-13"
+            pickupDate = TestDates.Day(220),
+            returnDate = TestDates.Day(223)
         });
         create.EnsureSuccessStatusCode();
         var id = await create.Content.ReadFromJsonAsync<int>();

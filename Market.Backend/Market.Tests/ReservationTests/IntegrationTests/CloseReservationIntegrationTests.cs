@@ -55,8 +55,8 @@ public class CloseReservationIntegrationTests
         var create = await customer.PostAsJsonAsync(ReservationsUrl, new
         {
             carId = CarId,
-            pickupDate = "2038-01-10",
-            returnDate = "2038-01-13"
+            pickupDate = TestDates.Day(210),
+            returnDate = TestDates.Day(213)
         });
         create.EnsureSuccessStatusCode();
         var id = await create.Content.ReadFromJsonAsync<int>();

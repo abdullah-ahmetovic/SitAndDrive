@@ -6,7 +6,7 @@ public sealed class UpdateSettingsCommandValidator : AbstractValidator<UpdateSet
     {
         RuleFor(x => x.CompanyName)
             .NotEmpty().WithMessage("Naziv firme je obavezan.")
-            .MaximumLength(120).WithMessage("Naziv firme može imati najviše 120 znakova.");
+            .MaximumLength(150).WithMessage("Naziv firme može imati najviše 150 znakova.");
 
         RuleFor(x => x.Address)
             .NotEmpty().WithMessage("Adresa je obavezna.")
@@ -26,7 +26,9 @@ public sealed class UpdateSettingsCommandValidator : AbstractValidator<UpdateSet
 
         RuleFor(x => x.MaxRentalDays)
             .GreaterThanOrEqualTo(x => x.MinRentalDays)
-            .WithMessage("Najduži najam ne može biti kraći od najkraćeg.");
+            .WithMessage("Najduži najam ne može biti kraći od najkraćeg.")
+            .LessThanOrEqualTo(365)
+            .WithMessage("Najduži najam može trajati najviše 365 dana.");
 
         RuleFor(x => x.CancellationHoursBeforePickup)
             .InclusiveBetween(0, 720).WithMessage("Broj sati za otkazivanje mora biti između 0 i 720.");

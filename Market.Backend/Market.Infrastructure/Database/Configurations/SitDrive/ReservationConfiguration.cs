@@ -27,6 +27,11 @@ public sealed class ReservationConfiguration : IEntityTypeConfiguration<Reservat
             .HasForeignKey(x => x.CustomerId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        builder.HasOne(x => x.RejectedByEmployee)
+            .WithMany()
+            .HasForeignKey(x => x.RejectedByEmployeeId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         builder.HasOne(x => x.ApprovedByEmployee)
             .WithMany(x => x.ApprovedReservations)
             .HasForeignKey(x => x.ApprovedByEmployeeId)

@@ -42,6 +42,11 @@ export class MyReservationsComponent implements OnInit {
   reservations: ReservationListItem[] = [];
   totalItems = 0;
   page = 1;
+  statusFilter: ReservationStatus | null = null;
+  readonly statuses = Object.entries(RESERVATION_STATUS_LABELS).map(([value, label]) => ({
+    value: Number(value) as ReservationStatus,
+    label
+  }));
   pageSize = 10;
   loading = false;
   errorMessage = '';
@@ -66,7 +71,7 @@ export class MyReservationsComponent implements OnInit {
     this.loading = true;
     this.errorMessage = '';
 
-    this.reservationService.getMyReservations(this.page, this.pageSize).subscribe({
+    this.reservationService.getMyReservations(this.page, this.pageSize, this.statusFilter).subscribe({
       next: (result) => {
         this.reservations = result.items;
         this.totalItems = result.totalItems;

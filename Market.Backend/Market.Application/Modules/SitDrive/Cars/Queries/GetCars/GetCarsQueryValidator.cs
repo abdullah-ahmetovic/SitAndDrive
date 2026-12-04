@@ -7,6 +7,18 @@ public sealed class GetCarsQueryValidator
     {
         RuleFor(x => x.Status).IsInEnum();
 
+        RuleFor(x => x.YearTo)
+            .GreaterThanOrEqualTo(x => x.YearFrom!.Value).WithMessage("Godina do ne može biti manja od godine od.")
+            .When(x => x.YearFrom.HasValue && x.YearTo.HasValue);
+
+        RuleFor(x => x.PriceFrom)
+            .GreaterThanOrEqualTo(0).WithMessage("Cijena ne može biti negativna.")
+            .When(x => x.PriceFrom.HasValue);
+
+        RuleFor(x => x.PriceTo)
+            .GreaterThanOrEqualTo(x => x.PriceFrom!.Value).WithMessage("Cijena do ne može biti manja od cijene od.")
+            .When(x => x.PriceFrom.HasValue && x.PriceTo.HasValue);
+
         RuleFor(x => x.SortBy)
             .Must(column => GetCarsQuery.SortColumns.Contains(column))
             .WithMessage("Kolona za sortiranje nije podržana.")

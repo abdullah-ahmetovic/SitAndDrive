@@ -8,7 +8,7 @@ using Market.Tests.CarTests.IntegrationTests;
 
 namespace Market.Tests.ReservationTests.IntegrationTests;
 
-// Each test reserves its own seeded car far in the future, so the tests do not affect each other.
+// Each test reserves its own seeded car in its own window of days, so the tests do not affect each other.
 [Collection(CarApiCollection.Name)]
 public class ReservationAdminIntegrationTests
 {
@@ -39,14 +39,17 @@ public class ReservationAdminIntegrationTests
 
     private Task<HttpClient> Customer() => LoggedInClient("customer@sitdrive.ba", "Customer123!");
 
+    /// <summary>Car 5004 starts on day 250, car 5005 on day 255 and so on.</summary>
+    private static int StartDay(int carId) => 230 + (carId - 5000) * 5;
+
     private async Task<int> CreateReservation(int carId)
     {
         var customer = await Customer();
         var response = await customer.PostAsJsonAsync(ReservationsUrl, new
         {
             carId,
-            pickupDate = "2036-05-10",
-            returnDate = "2036-05-13"
+            pickupDate = TestDates.Day(StartDay(carId)),
+            returnDate = TestDates.Day(StartDay(carId) + 3)
         });
         response.EnsureSuccessStatusCode();
 
@@ -90,7 +93,7 @@ public class ReservationAdminIntegrationTests
 
         var item = Assert.Single(result!.Items, x => x.Id == id);
         Assert.Equal(ReservationStatus.Pending, item.Status);
-        Assert.Equal(new DateTime(2036, 5, 13), item.ReturnDate);
+        Assert.Equal(DateTime.UtcNow.Date.AddDays(StartDay(5006) + 3), item.ReturnDate);
         Assert.Equal("Test Customer", item.CustomerName);
     }
 

@@ -37,6 +37,16 @@ public sealed class CreateReservationCommandHandler : IRequestHandler<CreateRese
                 "reservation.rental_length",
                 $"Najam mora trajati između {settings.MinRentalDays} i {settings.MaxRentalDays} dana.");
 
+        // One customer drives one car at a time, so a customer cannot hold several cars for the same days.
+        var hasOverlap = await _db.Reservations.AnyAsync(x =>
+            x.CustomerId == customer.Id
+            && (x.Status == ReservationStatus.Pending || x.Status == ReservationStatus.Approved)
+            && x.PlannedPickupDate < returnDate
+            && x.PlannedPickupDate.AddDays(x.DaysCount) > pickup, ct);
+
+        if (hasOverlap)
+            throw new MarketConflictException("Već imate rezervaciju koja se preklapa s ovim datumima.");
+
         var isAvailable = await _db.Cars
             .Where(x => x.Id == car.Id)
             .AvailableBetween(pickup, returnDate)

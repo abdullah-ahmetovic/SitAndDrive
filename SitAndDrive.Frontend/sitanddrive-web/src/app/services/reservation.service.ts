@@ -11,7 +11,8 @@ import {
   PayInvoiceRequest,
   RefundPaymentRequest,
   ReservationFilter,
-  ReservationListItem
+  ReservationListItem,
+  ReservationStatus
 } from '../models/reservation.model';
 
 @Injectable({ providedIn: 'root' })
@@ -33,8 +34,10 @@ export class ReservationService {
     return this.http.get<PageResult<ReservationListItem>>(this.baseUrl, { params });
   }
 
-  getMyReservations(page: number, pageSize: number): Observable<PageResult<ReservationListItem>> {
-    const params = new HttpParams().set('page', page).set('pageSize', pageSize);
+  getMyReservations(page: number, pageSize: number, status: ReservationStatus | null = null): Observable<PageResult<ReservationListItem>> {
+    let params = new HttpParams().set('page', page).set('pageSize', pageSize);
+    // Pending is 0, so a plain truthy check would drop it.
+    if (status != null) params = params.set('status', status);
     return this.http.get<PageResult<ReservationListItem>>(`${this.baseUrl}/mine`, { params });
   }
 
