@@ -1,5 +1,6 @@
 ﻿using Market.Infrastructure.Common;
 using Market.Shared.Dtos;
+using Market.Shared.Constants;
 using Market.Shared.Options;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -32,9 +33,14 @@ public static class DependencyInjection
             });
 
         // Typed options + validation on startup
+        // The JWT key is a secret, so appsettings.json has none. Development and the tests use public keys from
+        // their own appsettings files; production must set the environment variable Jwt__Key (32+ characters).
         services.AddOptions<JwtOptions>()
             .Bind(configuration.GetSection(JwtOptions.SectionName))
             .ValidateDataAnnotations()
+            .Validate(
+                o => env.IsDevelopment() || env.IsTest() || !o.Key.StartsWith("DEV_ONLY_"),
+                "The public development JWT key cannot be used outside Development. Set Jwt__Key.")
             .ValidateOnStart();
 
         // JWT auth (reads from IOptions<JwtOptions>)
@@ -71,10 +77,7 @@ public static class DependencyInjection
         services.AddEndpointsApiExplorer();
         services.AddSwaggerGen(c =>
         {
-            c.SwaggerDoc("v1", new OpenApiInfo { Title = "Market API", Version = "v1" });
-            var xml = Path.Combine(AppContext.BaseDirectory, "Market.API.xml");
-            if (File.Exists(xml))
-                c.IncludeXmlComments(xml, includeControllerXmlComments: true);
+            c.SwaggerDoc("v1", new OpenApiInfo { Title = "Sit & Drive API", Version = "v1" });
 
             var bearer = new OpenApiSecurityScheme
             {

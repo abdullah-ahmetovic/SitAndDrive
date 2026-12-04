@@ -12,7 +12,7 @@ public sealed class LoginCommandValidator : AbstractValidator<LoginCommand>
 
         RuleFor(x => x.Password)
             .NotEmpty().WithMessage("Lozinka je obavezna.")
-            .MinimumLength(6).WithMessage("Lozinka mora imati najmanje 6 znakova.");
+            .MinimumLength(8).WithMessage("Lozinka mora imati najmanje 8 znakova.");
 
         // Fingerprint is optional, but if provided, you can limit its length
         RuleFor(x => x.Fingerprint)

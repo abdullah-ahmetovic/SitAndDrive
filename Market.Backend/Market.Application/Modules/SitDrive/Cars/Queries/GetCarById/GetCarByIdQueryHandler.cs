@@ -24,7 +24,6 @@ public sealed class GetCarByIdQueryHandler : IRequestHandler<GetCarByIdQuery, Ca
             .Select(x => new CarDetailsDto
             {
                 Id = x.Id,
-                FirmId = x.FirmId,
 
                 BranchId = x.BranchId,
                 BranchName = x.Branch.Name,

@@ -541,7 +541,8 @@ http-client.private.env.json
 .idea/.cache/.Apifox_Helper
 .idea/ApifoxUploaderProjectSetting.xml
 
-**/appsettings.Development.json
+# appsettings.Development.json is committed: it holds only a public development key and the LocalDB
+# connection string. Real secrets go to user-secrets or environment variables (rule 11), never to a file.
 **/appsettings.*.Development.json
 
 # Visual Studio cache
