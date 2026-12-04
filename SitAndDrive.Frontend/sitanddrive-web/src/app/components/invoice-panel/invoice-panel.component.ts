@@ -40,7 +40,6 @@ export class InvoicePanelComponent implements OnChanges {
   invoice?: Invoice;
   currencies: Currency[] = [];
   errorMessage = '';
-  successMessage = '';
   busy = false;
 
   readonly paymentMethods = [PaymentMethod.Cash, PaymentMethod.Card];
@@ -68,7 +67,6 @@ export class InvoicePanelComponent implements OnChanges {
   }
 
   ngOnChanges(): void {
-    this.successMessage = '';
     this.load();
     if (this.currencies.length === 0) {
       // Only currencies with a rate can be chosen for a payment.
@@ -106,7 +104,6 @@ export class InvoicePanelComponent implements OnChanges {
   changeCurrency(code: string): void {
     this.busy = true;
     this.errorMessage = '';
-    this.successMessage = '';
     this.reservationService
       .changeInvoiceCurrency(this.reservationId, code)
       .pipe(finalize(() => (this.busy = false)))
@@ -175,7 +172,6 @@ export class InvoicePanelComponent implements OnChanges {
   private sendRefund(amount: number): void {
     this.busy = true;
     this.errorMessage = '';
-    this.successMessage = '';
     this.reservationService
       .refundPayment(this.reservationId, { amount, reason: this.refundReason.trim() })
       .pipe(finalize(() => (this.busy = false)))

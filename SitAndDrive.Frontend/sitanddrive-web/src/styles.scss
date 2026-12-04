@@ -49,7 +49,6 @@ body {
   margin: 0;
   height: 100%;
 }
-/* You can add global styles to this file, and also import other style files */
 
 /* Snackbar messages from NotificationService: green after a successful action, red for an error. */
 .snack-success .mdc-snackbar__surface {
@@ -75,7 +74,8 @@ body {
 }
 
 .mat-mdc-raised-button[color="warn"],
-.mat-mdc-unelevated-button[color="warn"] {
+.mat-mdc-unelevated-button[color="warn"],
+.mat-mdc-unelevated-button.danger {
   background-color: var(--mat-sys-error) !important;
   color: var(--mat-sys-on-error) !important;
 }

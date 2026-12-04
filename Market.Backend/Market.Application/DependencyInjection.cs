@@ -19,10 +19,10 @@ public static class DependencyInjection
         // Built-in messages of rules without WithMessage (e.g. GreaterThan) in Bosnian, like the rest of the app.
         ValidatorOptions.Global.LanguageManager.Culture = new System.Globalization.CultureInfo("bs");
 
-        // Pipeline behaviors (npr. ValidationBehavior)
+        // Pipeline behaviors: every request goes through ValidationBehavior before its handler.
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
 
-        // TimeProvider — if used by handlers
+        // The clock for validators and handlers ("today", "now"); tests replace it with a fixed time.
         services.AddSingleton(TimeProvider.System);
 
         return services;

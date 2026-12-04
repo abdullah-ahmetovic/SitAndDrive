@@ -49,9 +49,9 @@ public static class DynamicDataSeeder
     }
 
     /// <summary>
-    /// Približni kursevi za USD, CHF, GBP i RSD na četiri datuma u 2026, da konverzija radi odmah nakon pokretanja.
-    /// Valute i fiksni kurs EUR (1,95583) dolaze iz migracije (StaticDataSeeder).
-    /// Nisu stvarni kursevi: u produkciji ih unosi administrator ili se preuzimaju preko ExchangeRates:Provider.
+    /// Approximate rates for USD, CHF, GBP and RSD on four dates in 2026, so conversion works right after start.
+    /// The currencies and the fixed EUR rate (1.95583) come from the migration (StaticDataSeeder).
+    /// They are not real rates: in production the administrator enters them.
     /// </summary>
     private static async Task SeedExchangeRatesAsync(DatabaseContext context)
     {
@@ -60,7 +60,7 @@ public static class DynamicDataSeeder
         if (await context.ExchangeRates.AnyAsync(r => r.Source == source))
             return;
 
-        // KM za 1 jedinicu valute, redom za 01.01, 01.04, 01.07. i 01.10.2026.
+        // KM for 1 unit of the currency, on 01.01, 01.04, 01.07 and 01.10.2026.
         var approximateRates = new Dictionary<string, decimal[]>
         {
             ["USD"] = [1.6650m, 1.6800m, 1.6600m, 1.6750m],
@@ -104,7 +104,6 @@ public static class DynamicDataSeeder
         context.ExchangeRates.AddRange(rates);
         await context.SaveChangesAsync();
 
-        Console.WriteLine($"✅ Dynamic seed: {rates.Count} approximate exchange rates added.");
     }
 
     private static Person CreatePerson(

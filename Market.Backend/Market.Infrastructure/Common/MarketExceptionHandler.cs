@@ -11,7 +11,7 @@ namespace Market.Infrastructure.Common;
 
 /// <summary>
 /// Global exception handler for unhandled exceptions.
-/// Keeps the same ErrorDto format as the previous middleware.
+/// Every error reaches the client in the same ErrorDto format (code, message, traceId).
 /// </summary>
 public sealed class MarketExceptionHandler(
     ILogger<MarketExceptionHandler> logger,

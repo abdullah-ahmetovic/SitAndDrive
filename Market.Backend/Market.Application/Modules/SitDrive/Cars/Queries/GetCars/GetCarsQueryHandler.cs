@@ -80,7 +80,7 @@ public sealed class GetCarsQueryHandler : IRequestHandler<GetCarsQuery, PageResu
                 MainImageId = x.Images.Where(i => i.IsMain).Select(i => (int?)i.Id).FirstOrDefault()
             });
 
-        // Paging via YOUR existing PageResult + PageRequest
+        // Paging on the server (PageResult + PageRequest)
         return await PageResult<CarListItemDto>.FromQueryableAsync(dtoQuery, request.Paging, ct, includeTotal: true);
     }
 

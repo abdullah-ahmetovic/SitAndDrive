@@ -7,7 +7,7 @@ public sealed class Employee : BaseEntity, ITenant
 {
     public int FirmId { get; set; }
 
-    public string NationalIdNumber { get; set; } = default!; // MaticniBroj
+    public string NationalIdNumber { get; set; } = default!;
 
     public int PersonId { get; set; }
     public Person Person { get; set; } = default!;

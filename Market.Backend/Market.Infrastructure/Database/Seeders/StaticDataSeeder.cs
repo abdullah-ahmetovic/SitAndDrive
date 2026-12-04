@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Market.Infrastructure.Database.Seeders;
 
-public partial class StaticDataSeeder
+public class StaticDataSeeder
 {
     private static DateTime DateTime { get; set; } = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local);
 
