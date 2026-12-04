@@ -25,7 +25,6 @@ public static class DependencyInjection
         // The clock for validators and handlers ("today", "now"); tests replace it with a fixed time.
         services.AddSingleton(TimeProvider.System);
 
-
         return services;
     }
 }
