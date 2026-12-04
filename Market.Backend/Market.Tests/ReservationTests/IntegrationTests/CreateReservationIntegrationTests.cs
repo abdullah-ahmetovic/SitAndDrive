@@ -40,8 +40,8 @@ public class CreateReservationIntegrationTests
     {
         var client = await LoggedInClient("customer@sitdrive.ba", "Customer123!");
 
-        var first = await client.PostAsJsonAsync(ReservationsUrl, Body(5002, "2035-03-10", "2035-03-15"));
-        var second = await client.PostAsJsonAsync(ReservationsUrl, Body(5002, "2035-03-12", "2035-03-20"));
+        var first = await client.PostAsJsonAsync(ReservationsUrl, Body(5002, TestDates.Day(300), TestDates.Day(305)));
+        var second = await client.PostAsJsonAsync(ReservationsUrl, Body(5002, TestDates.Day(302), TestDates.Day(310)));
 
         Assert.Equal(HttpStatusCode.Created, first.StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, second.StatusCode);
@@ -52,7 +52,7 @@ public class CreateReservationIntegrationTests
     {
         var client = await LoggedInClient("customer@sitdrive.ba", "Customer123!");
 
-        var response = await client.PostAsJsonAsync(ReservationsUrl, Body(5003, "2035-03-15", "2035-03-10"));
+        var response = await client.PostAsJsonAsync(ReservationsUrl, Body(5003, TestDates.Day(305), TestDates.Day(300)));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -62,7 +62,7 @@ public class CreateReservationIntegrationTests
     {
         var client = _factory.CreateClient();
 
-        var response = await client.PostAsJsonAsync(ReservationsUrl, Body(5003, "2035-03-10", "2035-03-15"));
+        var response = await client.PostAsJsonAsync(ReservationsUrl, Body(5003, TestDates.Day(300), TestDates.Day(305)));
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -72,7 +72,7 @@ public class CreateReservationIntegrationTests
     {
         var client = await LoggedInClient("admin@sitdrive.ba", "Admin123!");
 
-        var response = await client.PostAsJsonAsync(ReservationsUrl, Body(5003, "2035-03-10", "2035-03-15"));
+        var response = await client.PostAsJsonAsync(ReservationsUrl, Body(5003, TestDates.Day(300), TestDates.Day(305)));
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }

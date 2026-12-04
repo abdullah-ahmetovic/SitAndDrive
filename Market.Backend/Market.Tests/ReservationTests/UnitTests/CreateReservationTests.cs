@@ -176,4 +176,33 @@ public class CreateReservationTests
         result.ShouldHaveValidationErrorFor(x => x.CarId);
         result.ShouldHaveValidationErrorFor(x => x.PickupDate);
     }
+
+    [Fact]
+    public async Task Handle_CustomerAlreadyHasAReservationForThoseDays_IsRejected()
+    {
+        using var context = GetInMemoryDbContext();
+        context.Cars.Add(new Car { Id = 99, FirmId = FirmId, LicensePlate = "P-99", Vin = "V-99", Color = "Bijela", DailyPrice = 70m, Status = EntityStatus.Active });
+        await context.SaveChangesAsync();
+        await Create(context, CarId, 10, 15);
+
+        // another car, overlapping days
+        await Assert.ThrowsAsync<MarketConflictException>(() => Create(context, 99, 12, 14));
+        // another car, starting on the return day: allowed
+        await Create(context, 99, 15, 17);
+
+        Assert.Equal(2, await context.Reservations.CountAsync());
+    }
+
+    [Fact]
+    public void Validator_PickupMoreThanAYearAhead_IsRejected()
+    {
+        var validator = new CreateReservationCommandValidator(Clock);
+        var today = Now.UtcDateTime.Date;
+
+        var tooFar = validator.Validate(new CreateReservationCommand(CarId, today.AddDays(366), today.AddDays(368)));
+        var lastDay = validator.Validate(new CreateReservationCommand(CarId, today.AddDays(365), today.AddDays(367)));
+
+        Assert.False(tooFar.IsValid);
+        Assert.True(lastDay.IsValid);
+    }
 }

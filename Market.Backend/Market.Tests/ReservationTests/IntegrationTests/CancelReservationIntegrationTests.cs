@@ -45,8 +45,8 @@ public class CancelReservationIntegrationTests
         var response = await client.PostAsJsonAsync(ReservationsUrl, new
         {
             carId = CarId,
-            pickupDate = "2037-09-10",
-            returnDate = "2037-09-13"
+            pickupDate = TestDates.Day(200),
+            returnDate = TestDates.Day(203)
         });
         response.EnsureSuccessStatusCode();
 

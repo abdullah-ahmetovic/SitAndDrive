@@ -44,7 +44,7 @@ export class SettingsPageComponent implements OnInit {
   constructor(private fb: FormBuilder, private settings: SettingsService) {
     this.form = this.fb.group(
       {
-        companyName: ['', [Validators.required, notBlank(), Validators.maxLength(120)]],
+        companyName: ['', [Validators.required, notBlank(), Validators.maxLength(150)]],
         address: ['', [Validators.required, notBlank(), Validators.maxLength(200)]],
         email: ['', [Validators.required, Validators.email, Validators.maxLength(150)]],
         phoneNumber: ['', [Validators.required, notBlank(), Validators.maxLength(30)]],

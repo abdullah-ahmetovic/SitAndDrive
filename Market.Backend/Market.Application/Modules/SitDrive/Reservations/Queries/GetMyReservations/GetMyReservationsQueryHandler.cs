@@ -19,6 +19,7 @@ public sealed class GetMyReservationsQueryHandler
         var dtoQuery = _db.Reservations
             .AsNoTracking()
             .Where(x => x.Customer.PersonId == _currentUser.UserId)
+            .Where(x => request.Status == null || x.Status == request.Status)
             .OrderByDescending(x => x.Id)
             .Select(x => new ReservationListItemDto
             {

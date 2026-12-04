@@ -1,6 +1,16 @@
 <div class="my-reservations-container">
   <h2>Moje rezervacije</h2>
 
+  <mat-form-field class="status-filter">
+    <mat-label>Status</mat-label>
+    <mat-select [(ngModel)]="statusFilter" (selectionChange)="page = 1; loadReservations()">
+      <mat-option [value]="null">Sve</mat-option>
+      @for (s of statuses; track s.value) {
+        <mat-option [value]="s.value">{{ s.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
   @if (invoiceReservationId) {
     <app-invoice-panel [reservationId]="invoiceReservationId" (closed)="invoiceReservationId = undefined"></app-invoice-panel>
   }
