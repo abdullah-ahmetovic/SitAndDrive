@@ -34,7 +34,7 @@ public sealed class MarketExceptionHandler(
             ctx.Request.Path,
             ctx.Request.Method,
             traceId,
-            ctx.User.Identity?.Name ?? "anonymous");
+            ctx.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "anonymous");
 
 
         ctx.Response.ContentType = "application/json";
