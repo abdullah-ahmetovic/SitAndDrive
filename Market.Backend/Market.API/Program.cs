@@ -89,12 +89,13 @@ public partial class Program
                 options.RequestCultureProviders.Clear();
             });
 
-            // Global exception handler (IExceptionHandler)
-            app.UseExceptionHandler();
+            // The request log wraps the exception handler, so it logs the final status code
+            // (400, 404, 409, 500) that the handler sets for a rejected request.
             app.UseMiddleware<RequestResponseLoggingMiddleware>();
+            app.UseExceptionHandler();
 
             app.UseHttpsRedirection();
-            // UseCors ide prije UseAuthorization i UseAuthentification
+            // CORS must run before authentication and authorization.
             app.UseCors("AllowAngularDev");
 
             app.UseAuthentication();
