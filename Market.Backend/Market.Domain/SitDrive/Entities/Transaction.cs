@@ -31,7 +31,7 @@ public sealed class Transaction : BaseEntity, ITenant
 
     public DateTime PaidAt { get; set; }
 
-    /// <summary>Approval number from the card terminal (BrojOdobrenja); empty for cash.</summary>
+    /// <summary>Approval number from the card terminal; empty for cash.</summary>
     public long? ApprovalNumber { get; set; }
 
     public PaymentMethod PaymentMethod { get; set; }

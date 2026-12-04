@@ -16,7 +16,7 @@ public partial class DatabaseContext
             {
                 case EntityState.Added:
                     entry.Entity.CreatedAtUtc = UtcNow;
-                    entry.Entity.ModifiedAtUtc = null; // ili = UtcNow
+                    entry.Entity.ModifiedAtUtc = null;
                     entry.Entity.IsDeleted = false;
                     break;
 
@@ -44,15 +44,15 @@ public partial class DatabaseContext
     {
         base.OnModelCreating(modelBuilder);
 
-        // učitaj sve konfiguracije iz Infrastructure.Database.Configurations
+        // Loads every IEntityTypeConfiguration from Infrastructure/Database/Configurations.
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(DatabaseContext).Assembly);
 
-        ApplyGlobalFielters(modelBuilder);
+        ApplyGlobalFilters(modelBuilder);
 
         StaticDataSeeder.Seed(modelBuilder); // static data
     }
 
-    private void ApplyGlobalFielters(ModelBuilder modelBuilder)
+    private void ApplyGlobalFilters(ModelBuilder modelBuilder)
     {
         // Apply a global filter to all entities inheriting from BaseEntity
         foreach (var entityType in modelBuilder.Model.GetEntityTypes())

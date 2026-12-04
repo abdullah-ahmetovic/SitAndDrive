@@ -23,7 +23,6 @@ public interface IAppDbContext
 
     DbSet<Invoice> Invoices { get; }
     DbSet<CarReview> CarReviews { get; }
-    //DbSet<InvoiceItem> InvoiceItems { get; }
     DbSet<Transaction> Transactions { get; }
 
     DbSet<RefreshTokenEntity> RefreshTokens { get; }

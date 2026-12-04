@@ -1,59 +1,38 @@
-# SitanddriveWeb
+# Sit & Drive – web application
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.1.3.
+Angular 21 frontend of Sit & Drive, a car rental application (Angular Material, feature modules with lazy loading).
 
-## Development server
-
-To start a local development server, run:
+## Run
 
 ```bash
-ng serve
+npm ci
+npx ng serve                          # Development: API at https://localhost:7260
+npx ng serve --configuration testing  # Testing: API at http://localhost:5177
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Open http://localhost:4200. The backend must run first (see the README in the repository root).
 
-## Code scaffolding
+## Environments
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+| File | Used by | API address |
+|---|---|---|
+| `src/environments/environment.development.ts` | `ng serve` | `https://localhost:7260` |
+| `src/environments/environment.testing.ts` | `--configuration testing` | `http://localhost:5177` |
+| `src/environments/environment.ts` | `ng build` (production) | set before a real deployment |
+
+The files hold only public values (the API address), never secrets.
+
+## Build and tests
 
 ```bash
-ng generate component component-name
+npx ng build
+npx ng test --watch=false
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Structure
 
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- `src/app/modules/` – feature modules loaded on demand: `public` (landing page), `auth`, `cars`, `my-reservations`, `reservations`, `dashboard`, `exchange-rates`, `settings`
+- `src/app/components/` – shared components (confirmation dialog, invoice panel)
+- `src/app/services/` – API calls and app services (auth, notifications, theme)
+- `src/app/validators/` – form rules shared by all forms, the same as the backend validators
+- `src/app/guards/` – route guards (visitor, customer, admin)

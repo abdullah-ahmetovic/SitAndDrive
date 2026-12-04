@@ -61,9 +61,6 @@ public static class DependencyInjection
             .ValidateOnStart();
         services.AddSingleton<IFileStorage, LocalFileStorage>();
 
-        // TimeProvider (if used in handlers/services)
-        services.AddSingleton<TimeProvider>(TimeProvider.System);
-
         // Currency conversion (reads rates from the database) - from the 2026/27 course starter
         services.AddScoped<ICurrencyConverter, CurrencyConverter>();
         AddExchangeRateProvider(services, configuration);

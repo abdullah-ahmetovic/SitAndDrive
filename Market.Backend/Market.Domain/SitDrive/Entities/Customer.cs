@@ -1,5 +1,4 @@
 ﻿using Market.Domain.Common;
-using System.Diagnostics.Metrics;
 
 namespace Market.Domain.SitDrive.Entities;
 
@@ -14,7 +13,7 @@ public sealed class Customer : BaseEntity, ITenant
 
     public string DriverLicenseNumber { get; set; } = default!;
 
-    public int CountryId { get; set; } // DrzavaId
+    public int CountryId { get; set; }
     public Country Country { get; set; } = default!;
 
     public ICollection<Reservation> Reservations { get; set; } = new List<Reservation>();

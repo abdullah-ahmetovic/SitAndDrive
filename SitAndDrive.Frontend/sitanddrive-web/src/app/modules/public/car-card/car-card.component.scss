@@ -37,25 +37,6 @@
   }
 }
 
-.like-btn {
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 4px;
-  line-height: 1;
-
-  mat-icon {
-    color: var(--app-muted);
-    font-size: 22px;
-    width: 22px;
-    height: 22px;
-    transition: color 0.2s;
-
-    &.liked {
-      color: #ed3f3f;
-    }
-  }
-}
 
 .card-image {
   display: flex;

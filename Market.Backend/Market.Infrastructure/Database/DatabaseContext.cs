@@ -25,7 +25,6 @@ public partial class DatabaseContext : DbContext, IAppDbContext
 
     public DbSet<Invoice> Invoices => Set<Invoice>();
     public DbSet<CarReview> CarReviews => Set<CarReview>();
-    //public DbSet<InvoiceItem> InvoiceItems => Set<InvoiceItem>();
     public DbSet<Transaction> Transactions => Set<Transaction>();
 
     public DbSet<RefreshTokenEntity> RefreshTokens => Set<RefreshTokenEntity>();

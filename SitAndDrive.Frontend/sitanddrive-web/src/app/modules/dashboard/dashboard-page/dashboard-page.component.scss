@@ -145,17 +145,6 @@
   text-align: right;
 }
 
-.top-cars {
-  width: 100%;
-  border-collapse: collapse;
-
-  th,
-  td {
-    text-align: left;
-    padding: 8px;
-    border-bottom: 1px solid var(--app-divider);
-  }
-}
 
 /* "Top 5 auta" donut and "Zadnje transakcije" list, after the Karent admin page */
 .donut-row {

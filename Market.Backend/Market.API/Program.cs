@@ -111,9 +111,8 @@ public partial class Program
         }
         catch (HostAbortedException)
         {
-            // EF Core tools abortiraju host nakon što uzmu DbContext.
-            // Ovo nije runtime greška – samo tiho izađi.
-            Log.Information("Host aborted by EF Core tooling (design-time) - its ok.");
+            // The EF Core tools stop the host after they get the DbContext; this is not a runtime error.
+            Log.Information("Host stopped by the EF Core tools (design time).");
         }
         catch (Exception ex)
         {

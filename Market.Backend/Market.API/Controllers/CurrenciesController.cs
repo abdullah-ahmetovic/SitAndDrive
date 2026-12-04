@@ -9,7 +9,7 @@ using Market.Domain.SitDrive.Enums;
 namespace Market.API.Controllers;
 
 /// <summary>
-/// Currencies and exchange rates. Prices and orders stay in KM (BAM); conversion is for display only.
+/// Currencies and exchange rates. Prices and invoices are in KM (BAM); a payment can be made in another currency.
 /// </summary>
 [ApiController]
 [Route("[controller]")]
