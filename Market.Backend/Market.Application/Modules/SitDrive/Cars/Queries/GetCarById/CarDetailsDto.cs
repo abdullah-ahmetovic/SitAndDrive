@@ -6,8 +6,6 @@ public sealed class CarDetailsDto
 {
     public int Id { get; init; }
 
-    public int FirmId { get; init; }
-
     public int BranchId { get; init; }
     public string BranchName { get; init; } = default!;
 

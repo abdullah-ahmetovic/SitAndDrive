@@ -52,8 +52,16 @@ public class CarImageTests
         return context;
     }
 
-    private static UploadCarImageCommand Upload(string contentType = "image/jpeg", long length = 3, string fileName = "golf.jpg") =>
-        new(CarId, fileName, contentType, length, new MemoryStream([1, 2, 3]));
+    /// <summary>The first bytes of a real file of each type, which the handler checks.</summary>
+    private static byte[] Signature(string contentType) => contentType switch
+    {
+        "image/png" => [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0],
+        "image/webp" => [.."RIFF"u8, 0, 0, 0, 0, .."WEBP"u8],
+        _ => [0xFF, 0xD8, 0xFF, 0xE0, 0, 0, 0, 0, 0, 0, 0, 0]
+    };
+
+    private static UploadCarImageCommand Upload(string contentType = "image/jpeg", long length = 12, string fileName = "golf.jpg") =>
+        new(CarId, fileName, contentType, length, new MemoryStream(Signature(contentType)));
 
     private Task<int> Send(DatabaseContext context, UploadCarImageCommand command) =>
         new UploadCarImageCommandHandler(context, _storage).Handle(command, CancellationToken.None);
@@ -158,5 +166,27 @@ public class CarImageTests
             new SetMainCarImageCommandHandler(context).Handle(new SetMainCarImageCommand(999, id), CancellationToken.None));
         await Assert.ThrowsAsync<MarketNotFoundException>(() =>
             new DeleteCarImageCommandHandler(context, _storage).Handle(new DeleteCarImageCommand(999, id), CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task Upload_FileThatIsNotReallyAnImage_IsRejected()
+    {
+        using var context = GetInMemoryDbContext();
+        var pdfCalledJpg = new UploadCarImageCommand(CarId, "racun.jpg", "image/jpeg", 8, new MemoryStream("%PDF-1.7"u8.ToArray()));
+
+        await Assert.ThrowsAsync<MarketBusinessRuleException>(() => Send(context, pdfCalledJpg));
+        Assert.Empty(_storage.Files);
+    }
+
+    [Theory]
+    [InlineData("image/png")]
+    [InlineData("image/webp")]
+    public async Task Upload_PngAndWebpSignatures_AreAccepted(string contentType)
+    {
+        using var context = GetInMemoryDbContext();
+
+        await Send(context, Upload(contentType));
+
+        Assert.Single(_storage.Files);
     }
 }

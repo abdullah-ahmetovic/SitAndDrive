@@ -30,7 +30,6 @@ export interface CarListItem {
 
 export interface CarDetails {
   id: number;
-  firmId: number;
   branchId: number;
   branchName: string;
   manufacturerId: number;

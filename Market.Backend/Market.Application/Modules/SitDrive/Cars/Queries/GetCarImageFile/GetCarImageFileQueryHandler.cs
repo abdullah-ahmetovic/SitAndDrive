@@ -15,7 +15,8 @@ public sealed class GetCarImageFileQueryHandler : IRequestHandler<GetCarImageFil
     {
         var image = await _db.CarImages
             .AsNoTracking()
-            .Where(x => x.Id == request.ImageId && x.CarId == request.CarId)
+            // Cars is filtered by IsDeleted, so the photos of a deleted car are no longer served.
+            .Where(x => x.Id == request.ImageId && x.CarId == request.CarId && _db.Cars.Any(c => c.Id == x.CarId))
             .Select(x => new { x.StoredFileName, x.ContentType })
             .FirstOrDefaultAsync(ct);
 

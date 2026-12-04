@@ -20,6 +20,10 @@ public sealed class UploadCarImageCommandHandler : IRequestHandler<UploadCarImag
         if (count >= CarImage.Constraints.MaxImagesPerCar)
             throw new MarketConflictException($"Auto može imati najviše {CarImage.Constraints.MaxImagesPerCar} slika.");
 
+        // The browser only claims the type, so the first bytes of the file are checked too.
+        if (!await LooksLikeImageAsync(request.Content, request.ContentType, ct))
+            throw new MarketBusinessRuleException("cars.image.content", "Fajl nije ispravna slika JPG, PNG ili WEBP.");
+
         // The stored name never comes from the user, so it cannot point outside the storage folder.
         var storedFileName = Guid.NewGuid().ToString("N") + CarImage.Constraints.Extensions[request.ContentType];
         await _storage.SaveAsync(storedFileName, request.Content, ct);
@@ -50,5 +54,29 @@ public sealed class UploadCarImageCommandHandler : IRequestHandler<UploadCarImag
         }
 
         return image.Id;
+    }
+
+    /// <summary>Checks the file signature ("magic bytes") of JPG, PNG and WEBP, then rewinds the stream.</summary>
+    private static async Task<bool> LooksLikeImageAsync(Stream content, string contentType, CancellationToken ct)
+    {
+        var header = new byte[12];
+        var read = 0;
+        while (read < header.Length)
+        {
+            var n = await content.ReadAsync(header.AsMemory(read), ct);
+            if (n == 0) break;
+            read += n;
+        }
+
+        if (content.CanSeek)
+            content.Position = 0;
+
+        return contentType switch
+        {
+            "image/jpeg" => read >= 3 && header[0] == 0xFF && header[1] == 0xD8 && header[2] == 0xFF,
+            "image/png" => read >= 8 && header.AsSpan(0, 8).SequenceEqual(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A }),
+            "image/webp" => read >= 12 && header.AsSpan(0, 4).SequenceEqual("RIFF"u8) && header.AsSpan(8, 4).SequenceEqual("WEBP"u8),
+            _ => false
+        };
     }
 }

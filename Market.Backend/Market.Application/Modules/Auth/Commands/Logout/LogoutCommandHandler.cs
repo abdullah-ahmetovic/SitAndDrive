@@ -3,7 +3,7 @@
 /// <summary>
 /// Handler that revokes the user's refresh token (idempotently).
 /// </summary>
-public sealed class LogoutCommandHandler(IAppDbContext ctx, IJwtTokenService tokens) : IRequestHandler<LogoutCommand>
+public sealed class LogoutCommandHandler(IAppDbContext ctx, IJwtTokenService tokens, TimeProvider clock) : IRequestHandler<LogoutCommand>
 {
     public async Task Handle(LogoutCommand request, CancellationToken ct)
     {
@@ -20,6 +20,7 @@ public sealed class LogoutCommandHandler(IAppDbContext ctx, IJwtTokenService tok
             return;
 
         rt.IsRevoked = true;
+        rt.RevokedAtUtc = clock.GetUtcNow().UtcDateTime; // like a refresh, so every revoked token says when
         await ctx.SaveChangesAsync(ct);
     }
 }

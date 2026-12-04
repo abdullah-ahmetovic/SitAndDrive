@@ -45,8 +45,8 @@ export class LoginPageComponent {
   ) {
     this.form = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
-      // Same minimum as the backend login rule.
-      password: ['', [Validators.required, Validators.minLength(6)]]
+      // Same minimum as the backend login and registration rules.
+      password: ['', [Validators.required, Validators.minLength(8)]]
     });
   }
 
