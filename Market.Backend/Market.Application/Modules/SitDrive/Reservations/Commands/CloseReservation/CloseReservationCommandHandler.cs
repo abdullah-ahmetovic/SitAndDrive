@@ -50,7 +50,6 @@ public sealed class CloseReservationCommandHandler : IRequestHandler<CloseReserv
             DaysUsed = daysUsed,
             Discount = request.Data.Discount,
             TotalPrice = basePrice - request.Data.Discount,
-            IsClosed = true,
             IssuedAt = _clock.GetUtcNow().UtcDateTime
         };
 

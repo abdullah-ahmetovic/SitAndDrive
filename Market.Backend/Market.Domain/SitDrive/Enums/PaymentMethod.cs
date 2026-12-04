@@ -1,10 +1,10 @@
 ﻿namespace Market.Domain.SitDrive.Enums;
 
+/// <summary>
+/// How the customer paid at the counter. The numbers stay as they were stored in the database.
+/// </summary>
 public enum PaymentMethod
 {
-    Stripe = 0,
-    PayPal = 1,
     Cash = 2,
-    BankTransfer = 3,
     Card = 4
 }

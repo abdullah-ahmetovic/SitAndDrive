@@ -5,8 +5,7 @@ import { environment } from '../../environments/environment';
 import {
   CreateExchangeRate,
   Currency,
-  ExchangeRatePage,
-  RefreshExchangeRatesResult
+  ExchangeRatePage
 } from '../models/currency.model';
 
 /** Currencies and the exchange rate list (backend from the 2026/27 course starter). */
@@ -36,7 +35,4 @@ export class CurrencyService {
     return this.http.delete<void>(`${this.baseUrl}/rates/${id}`);
   }
 
-  refreshRates(): Observable<RefreshExchangeRatesResult> {
-    return this.http.post<RefreshExchangeRatesResult>(`${this.baseUrl}/rates/refresh`, {});
-  }
 }

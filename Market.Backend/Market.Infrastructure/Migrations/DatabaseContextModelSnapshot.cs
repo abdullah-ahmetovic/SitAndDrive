@@ -614,52 +614,6 @@ namespace Market.Infrastructure.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Market.Domain.SitDrive.Entities.CarDamage", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("CarId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
-
-                    b.Property<int>("FirmId")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
-
-                    b.Property<DateTime?>("ModifiedAtUtc")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime>("ReportedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("ReservationId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CarId");
-
-                    b.HasIndex("ReservationId");
-
-                    b.ToTable("CarDamages", (string)null);
-                });
-
             modelBuilder.Entity("Market.Domain.SitDrive.Entities.CarImage", b =>
                 {
                     b.Property<int>("Id")
@@ -1106,9 +1060,6 @@ namespace Market.Infrastructure.Migrations
                     b.Property<int>("FirmId")
                         .HasColumnType("int");
 
-                    b.Property<bool>("IsClosed")
-                        .HasColumnType("bit");
-
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -1348,56 +1299,6 @@ namespace Market.Infrastructure.Migrations
                     b.ToTable("Reservations", (string)null);
                 });
 
-            modelBuilder.Entity("Market.Domain.SitDrive.Entities.ReservationExtension", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("AdditionalDays")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("ApprovedAtUtc")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("ApprovedByEmployeeId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime>("ExtensionRequestedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("FirmId")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("IsApproved")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
-
-                    b.Property<DateTime?>("ModifiedAtUtc")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime>("PreviousEndDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("ReservationId")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ApprovedByEmployeeId");
-
-                    b.HasIndex("ReservationId");
-
-                    b.ToTable("ReservationExtensions", (string)null);
-                });
-
             modelBuilder.Entity("Market.Domain.SitDrive.Entities.Transaction", b =>
                 {
                     b.Property<int>("Id")
@@ -1532,24 +1433,6 @@ namespace Market.Infrastructure.Migrations
                     b.Navigation("Manufacturer");
                 });
 
-            modelBuilder.Entity("Market.Domain.SitDrive.Entities.CarDamage", b =>
-                {
-                    b.HasOne("Market.Domain.SitDrive.Entities.Car", "Car")
-                        .WithMany("Damages")
-                        .HasForeignKey("CarId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Market.Domain.SitDrive.Entities.Reservation", "Reservation")
-                        .WithMany("Damages")
-                        .HasForeignKey("ReservationId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("Car");
-
-                    b.Navigation("Reservation");
-                });
-
             modelBuilder.Entity("Market.Domain.SitDrive.Entities.CarImage", b =>
                 {
                     b.HasOne("Market.Domain.SitDrive.Entities.Car", "Car")
@@ -1666,24 +1549,6 @@ namespace Market.Infrastructure.Migrations
                     b.Navigation("Customer");
                 });
 
-            modelBuilder.Entity("Market.Domain.SitDrive.Entities.ReservationExtension", b =>
-                {
-                    b.HasOne("Market.Domain.SitDrive.Entities.Employee", "ApprovedByEmployee")
-                        .WithMany("ApprovedExtensions")
-                        .HasForeignKey("ApprovedByEmployeeId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("Market.Domain.SitDrive.Entities.Reservation", "Reservation")
-                        .WithMany("Extensions")
-                        .HasForeignKey("ReservationId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("ApprovedByEmployee");
-
-                    b.Navigation("Reservation");
-                });
-
             modelBuilder.Entity("Market.Domain.SitDrive.Entities.Transaction", b =>
                 {
                     b.HasOne("Market.Domain.Entities.Finance.CurrencyEntity", "Currency")
@@ -1717,8 +1582,6 @@ namespace Market.Infrastructure.Migrations
 
             modelBuilder.Entity("Market.Domain.SitDrive.Entities.Car", b =>
                 {
-                    b.Navigation("Damages");
-
                     b.Navigation("Images");
 
                     b.Navigation("Reservations");
@@ -1746,8 +1609,6 @@ namespace Market.Infrastructure.Migrations
 
             modelBuilder.Entity("Market.Domain.SitDrive.Entities.Employee", b =>
                 {
-                    b.Navigation("ApprovedExtensions");
-
                     b.Navigation("ApprovedReservations");
                 });
 
@@ -1772,10 +1633,6 @@ namespace Market.Infrastructure.Migrations
 
             modelBuilder.Entity("Market.Domain.SitDrive.Entities.Reservation", b =>
                 {
-                    b.Navigation("Damages");
-
-                    b.Navigation("Extensions");
-
                     b.Navigation("Invoice");
 
                     b.Navigation("Review");

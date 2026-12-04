@@ -37,9 +37,6 @@
         </mat-form-field>
 
         <button mat-raised-button color="primary" type="submit" [disabled]="saving">Sačuvaj kurs</button>
-        <button mat-button type="button" (click)="refreshRates()">
-          <mat-icon>sync</mat-icon> Preuzmi sa ECB
-        </button>
       </form>
       @if (formError) {
         <p class="error">{{ formError }}</p>

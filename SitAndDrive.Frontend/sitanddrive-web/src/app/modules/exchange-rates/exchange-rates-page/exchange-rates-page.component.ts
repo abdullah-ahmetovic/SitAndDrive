@@ -155,17 +155,4 @@ export class ExchangeRatesPageComponent implements OnInit {
         });
       });
   }
-
-  refreshRates(): void {
-    this.successMessage = '';
-    this.formError = '';
-    this.currencyService.refreshRates().subscribe({
-      next: (result) => {
-        this.successMessage = `Preuzeto ${result.updated} novih kurseva (${result.source}).`;
-        this.loadRates();
-      },
-      // 409 while the automatic download is turned off in appsettings.json
-      error: (err) => (this.formError = err.error?.message || 'Kursna lista nije preuzeta.'),
-    });
-  }
 }

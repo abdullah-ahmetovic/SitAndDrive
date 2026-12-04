@@ -109,20 +109,4 @@ public class CarValidationIntegrationTests : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
-
-    [Fact]
-    public async Task Patch_InvalidField_ReturnsBadRequest()
-    {
-        var response = await _client.PatchAsJsonAsync($"{CarsUrl}/{SeededCarId}", new { dailyPrice = 0 });
-
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-    }
-
-    [Fact]
-    public async Task Patch_ValidFieldOnMissingCar_StillReturnsNotFound()
-    {
-        var response = await _client.PatchAsJsonAsync($"{CarsUrl}/999999", new { dailyPrice = 10 });
-
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-    }
 }

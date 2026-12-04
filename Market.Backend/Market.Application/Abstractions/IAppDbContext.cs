@@ -20,8 +20,6 @@ public interface IAppDbContext
     DbSet<CarImage> CarImages { get; }
 
     DbSet<Reservation> Reservations { get; }
-    DbSet<ReservationExtension> ReservationExtensions { get; }
-    DbSet<CarDamage> CarDamages { get; }
 
     DbSet<Invoice> Invoices { get; }
     DbSet<CarReview> CarReviews { get; }

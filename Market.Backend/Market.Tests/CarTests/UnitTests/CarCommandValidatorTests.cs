@@ -2,7 +2,6 @@ using FluentValidation;
 using FluentValidation.TestHelper;
 using Market.Application;
 using Market.Application.Modules.SitDrive.Cars.Commands.CreateCar;
-using Market.Application.Modules.SitDrive.Cars.Commands.PatchCar;
 using Market.Application.Modules.SitDrive.Cars.Commands.UpdateCar;
 using Market.Domain.SitDrive.Entities;
 using Market.Domain.SitDrive.Enums;
@@ -20,7 +19,6 @@ public class CarCommandValidatorTests
 
     private readonly CreateCarCommandValidator _createValidator = new(Clock);
     private readonly UpdateCarCommandValidator _updateValidator = new(Clock);
-    private readonly PatchCarCommandValidator _patchValidator = new(Clock);
 
     private static CreateCarCommand ValidCreate(
         string licensePlate = "E12-K-345",
@@ -170,49 +168,6 @@ public class CarCommandValidatorTests
         result.ShouldHaveValidationErrorFor(x => x.Id);
         result.ShouldHaveValidationErrorFor(x => x.Data.BranchId);
         result.ShouldHaveValidationErrorFor(x => x.Data.Color);
-    }
-
-    [Fact]
-    public void Patch_NoFieldsSent_HasNoErrors()
-    {
-        var result = _patchValidator.TestValidate(new PatchCarCommand(5001, new PatchCarRequestDto()));
-
-        result.ShouldNotHaveAnyValidationErrors();
-    }
-
-    [Fact]
-    public void Patch_OnlyValidFieldSent_HasNoErrors()
-    {
-        var result = _patchValidator.TestValidate(
-            new PatchCarCommand(5001, new PatchCarRequestDto { DailyPrice = 99.90m }));
-
-        result.ShouldNotHaveAnyValidationErrors();
-    }
-
-    [Fact]
-    public void Patch_InvalidSentFields_HaveErrors()
-    {
-        var result = _patchValidator.TestValidate(new PatchCarCommand(0, new PatchCarRequestDto
-        {
-            BranchId = 0,
-            LicensePlate = "   ",
-            Vin = new string('A', Car.Constraints.VinMaxLength + 1),
-            Status = (EntityStatus)99,
-            Year = 1899,
-            PowerKw = -1,
-            FuelConsumption = -1,
-            DailyPrice = 0m
-        }));
-
-        result.ShouldHaveValidationErrorFor(x => x.Id);
-        result.ShouldHaveValidationErrorFor(x => x.Data.BranchId);
-        result.ShouldHaveValidationErrorFor(x => x.Data.LicensePlate);
-        result.ShouldHaveValidationErrorFor(x => x.Data.Vin);
-        result.ShouldHaveValidationErrorFor(x => x.Data.Status);
-        result.ShouldHaveValidationErrorFor(x => x.Data.Year);
-        result.ShouldHaveValidationErrorFor(x => x.Data.PowerKw);
-        result.ShouldHaveValidationErrorFor(x => x.Data.FuelConsumption);
-        result.ShouldHaveValidationErrorFor(x => x.Data.DailyPrice);
     }
 
     [Fact]

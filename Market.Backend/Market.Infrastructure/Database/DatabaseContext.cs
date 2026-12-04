@@ -22,8 +22,6 @@ public partial class DatabaseContext : DbContext, IAppDbContext
     public DbSet<CarImage> CarImages => Set<CarImage>();
 
     public DbSet<Reservation> Reservations => Set<Reservation>();
-    public DbSet<ReservationExtension> ReservationExtensions => Set<ReservationExtension>();
-    public DbSet<CarDamage> CarDamages => Set<CarDamage>();
 
     public DbSet<Invoice> Invoices => Set<Invoice>();
     public DbSet<CarReview> CarReviews => Set<CarReview>();

@@ -14,7 +14,6 @@ public sealed class Invoice : BaseEntity, ITenant
     public int DaysUsed { get; set; }
     public decimal Discount { get; set; }
 
-    public bool IsClosed { get; set; }
     public decimal TotalPrice { get; set; }
 
     public DateTime IssuedAt { get; set; }

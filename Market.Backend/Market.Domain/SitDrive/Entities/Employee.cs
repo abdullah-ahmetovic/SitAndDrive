@@ -18,5 +18,4 @@ public sealed class Employee : BaseEntity, ITenant
     public EntityStatus Status { get; set; }
 
     public ICollection<Reservation> ApprovedReservations { get; set; } = new List<Reservation>();
-    public ICollection<ReservationExtension> ApprovedExtensions { get; set; } = new List<ReservationExtension>();
 }

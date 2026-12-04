@@ -32,10 +32,5 @@ public sealed class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
             .WithOne(x => x.ApprovedByEmployee)
             .HasForeignKey(x => x.ApprovedByEmployeeId)
             .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasMany(x => x.ApprovedExtensions)
-            .WithOne(x => x.ApprovedByEmployee)
-            .HasForeignKey(x => x.ApprovedByEmployeeId)
-            .OnDelete(DeleteBehavior.Restrict);
     }
 }
