@@ -29,12 +29,16 @@ public sealed class MarketExceptionHandler(
 
         var traceId = Activity.Current?.Id ?? ctx.TraceIdentifier;
 
-        logger.LogError(ex,
-            "Unhandled exception. Path: {Path}, Method: {Method}, TraceId: {TraceId}, User: {User}",
-            ctx.Request.Path,
-            ctx.Request.Method,
-            traceId,
-            ctx.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "anonymous");
+        var user = ctx.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "anonymous";
+
+        // A rejected request (validation, not found, business rule) is expected, so it is a warning;
+        // only an unexpected exception is an error.
+        if (ex is MarketNotFoundException or MarketConflictException or MarketBusinessRuleException or ValidationException)
+            logger.LogWarning("Request rejected: {Message} Path: {Path}, Method: {Method}, TraceId: {TraceId}, User: {User}",
+                ex.Message, ctx.Request.Path, ctx.Request.Method, traceId, user);
+        else
+            logger.LogError(ex, "Unhandled exception. Path: {Path}, Method: {Method}, TraceId: {TraceId}, User: {User}",
+                ctx.Request.Path, ctx.Request.Method, traceId, user);
 
 
         ctx.Response.ContentType = "application/json";
@@ -60,9 +64,17 @@ public sealed class MarketExceptionHandler(
         switch (ex)
         {
             case MarketNotFoundException:
+                code = "not_found";
+                message = ex.Message;
+                break;
+
             case MarketConflictException:
-            case MarketBusinessRuleException:
-                code = "entity.error";
+                code = "conflict";
+                message = ex.Message;
+                break;
+
+            case MarketBusinessRuleException rule:
+                code = rule.Code; // e.g. "reservation.rental_length"
                 message = ex.Message;
                 break;
 

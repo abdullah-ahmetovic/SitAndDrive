@@ -28,6 +28,10 @@ public sealed class CreateExchangeRateCommandHandler(IAppDbContext ctx)
             throw new MarketBusinessRuleException("exchangeRate.baseCurrency",
                 $"Valuta {code} je bazna valuta: njen kurs je uvijek 1 i ne unosi se.");
 
+        if (code == FixedRate.EuroCode)
+            throw new MarketBusinessRuleException("exchangeRate.fixedEuro",
+                "EUR ima fiksni kurs 1,95583 KM (valutni odbor), pa se novi kurs ne unosi.");
+
         // One rate per currency and moment (also guarded by a unique index).
         var exists = await ctx.ExchangeRates
             .AnyAsync(r => r.CurrencyId == currency.Id && r.ValidFromUtc == validFromUtc, ct);

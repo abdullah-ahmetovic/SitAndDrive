@@ -1,3 +1,4 @@
+using Market.Application.Common.Exceptions;
 using FluentValidation.TestHelper;
 using Market.Application.Common;
 using Market.Application.Modules.SitDrive.Cars.Queries;
@@ -108,16 +109,14 @@ public class CarAvailabilityTests
     }
 
     [Fact]
-    public async Task Handle_MissingCar_ReturnsNull()
+    public async Task Handle_MissingCar_IsNotFound()
     {
         using var context = GetInMemoryDbContext();
         var handler = new GetCarAvailabilityQueryHandler(context);
 
-        var result = await handler.Handle(
+        await Assert.ThrowsAsync<MarketNotFoundException>(() => handler.Handle(
             new GetCarAvailabilityQuery(999, new DateTime(2030, 6, 1), new DateTime(2030, 6, 2)),
-            CancellationToken.None);
-
-        Assert.Null(result);
+            CancellationToken.None));
     }
 
     [Fact]

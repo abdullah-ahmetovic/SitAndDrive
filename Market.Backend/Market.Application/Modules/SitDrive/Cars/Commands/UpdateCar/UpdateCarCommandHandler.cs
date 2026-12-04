@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Market.Application.Modules.SitDrive.Cars.Commands.UpdateCar;
 
-public sealed class UpdateCarCommandHandler : IRequestHandler<UpdateCarCommand, bool>
+public sealed class UpdateCarCommandHandler : IRequestHandler<UpdateCarCommand>
 {
     private readonly IAppDbContext _db;
 
@@ -13,31 +13,23 @@ public sealed class UpdateCarCommandHandler : IRequestHandler<UpdateCarCommand, 
         _db = db;
     }
 
-    public async Task<bool> Handle(UpdateCarCommand request, CancellationToken ct)
+    public async Task Handle(UpdateCarCommand request, CancellationToken ct)
     {
-        var car = await _db.Cars.FirstOrDefaultAsync(x => x.Id == request.Id, ct);
-        if (car is null) return false;
+        var car = await _db.Cars.FirstOrDefaultAsync(x => x.Id == request.Id, ct)
+            ?? throw new MarketNotFoundException("Auto nije pronađeno.");
 
         var d = request.Data;
 
-        if (string.IsNullOrWhiteSpace(d.LicensePlate))
-            throw new InvalidOperationException("Registarska oznaka je obavezna.");
-
-        if (string.IsNullOrWhiteSpace(d.Vin))
-            throw new InvalidOperationException("VIN je obavezan.");
-
-        if (string.IsNullOrWhiteSpace(d.Color))
-            throw new InvalidOperationException("Boja je obavezna.");
-
         // FK checks
         if (!await _db.Branches.AnyAsync(x => x.Id == d.BranchId, ct))
-            throw new InvalidOperationException("Odabrana poslovnica ne postoji.");
+            throw new MarketConflictException("Odabrana poslovnica ne postoji.");
 
         if (!await _db.Manufacturers.AnyAsync(x => x.Id == d.ManufacturerId, ct))
-            throw new InvalidOperationException("Odabrani proizvođač ne postoji.");
+            throw new MarketConflictException("Odabrani proizvođač ne postoji.");
 
-        if (!await _db.CarModels.AnyAsync(x => x.Id == d.CarModelId, ct))
-            throw new InvalidOperationException("Odabrani model auta ne postoji.");
+        // The model must belong to the chosen manufacturer (no "BMW Golf 7").
+        if (!await _db.CarModels.AnyAsync(x => x.Id == d.CarModelId && x.ManufacturerId == d.ManufacturerId, ct))
+            throw new MarketConflictException("Odabrani model ne postoji ili ne pripada odabranom proizvođaču.");
 
         var licensePlate = d.LicensePlate.Trim();
         var vin = d.Vin.Trim();
@@ -46,10 +38,10 @@ public sealed class UpdateCarCommandHandler : IRequestHandler<UpdateCarCommand, 
         var otherCars = _db.Cars.IgnoreQueryFilters().Where(x => x.Id != car.Id && x.FirmId == car.FirmId);
 
         if (await otherCars.AnyAsync(x => x.LicensePlate == licensePlate, ct))
-            throw new InvalidOperationException("Auto s ovom registarskom oznakom već postoji ili je ranije obrisano.");
+            throw new MarketConflictException("Auto s ovom registarskom oznakom već postoji ili je ranije obrisano.");
 
         if (await otherCars.AnyAsync(x => x.Vin == vin, ct))
-            throw new InvalidOperationException("Auto s ovim VIN brojem već postoji ili je ranije obrisano.");
+            throw new MarketConflictException("Auto s ovim VIN brojem već postoji ili je ranije obrisano.");
 
         car.BranchId = d.BranchId;
         car.ManufacturerId = d.ManufacturerId;
@@ -69,6 +61,5 @@ public sealed class UpdateCarCommandHandler : IRequestHandler<UpdateCarCommand, 
         car.Status = d.Status;
 
         await _db.SaveChangesAsync(ct);
-        return true;
     }
 }
