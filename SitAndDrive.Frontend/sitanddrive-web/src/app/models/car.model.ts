@@ -53,6 +53,12 @@ export interface CarDetails {
   images: CarImage[];
 }
 
+/** Result of a CSV import: how many cars were added and which rows were not, with the reason. */
+export interface ImportCarsResult {
+  imported: number;
+  errors: { row: number; message: string }[];
+}
+
 export interface CarImage {
   id: number;
   isMain: boolean;

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpEvent, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
   CarAvailability,
@@ -9,7 +9,8 @@ import {
   CreateCarRequest,
   UpdateCarRequest,
   PageResult,
-  CarFilter
+  CarFilter,
+  ImportCarsResult
 } from '../models/car.model';
 
 @Injectable({ providedIn: 'root' })
@@ -66,6 +67,26 @@ export class CarService {
 
   deleteCar(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
+  }
+
+  /** Downloads all cars as a CSV file; the request needs the admin token, so it is not a plain link. */
+  exportCars(): Observable<void> {
+    return this.http.get(`${this.baseUrl}/export`, { responseType: 'blob' }).pipe(
+      map((csv) => {
+        const url = URL.createObjectURL(csv);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'automobili.csv';
+        link.click();
+        URL.revokeObjectURL(url);
+      })
+    );
+  }
+
+  importCars(file: File): Observable<ImportCarsResult> {
+    const body = new FormData();
+    body.append('file', file);
+    return this.http.post<ImportCarsResult>(`${this.baseUrl}/import`, body);
   }
 
   /** Address of a photo file, usable directly in <img src>. */

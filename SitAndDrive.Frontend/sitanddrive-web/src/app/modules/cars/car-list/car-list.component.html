@@ -2,11 +2,35 @@
   <div class="header">
     <h2>Automobili</h2>
     @if (auth.isAdmin()) {
-      <button mat-raised-button color="primary" (click)="addCar()">
-        <mat-icon>add</mat-icon> Dodaj auto
-      </button>
+      <div class="header-actions">
+        <button mat-stroked-button (click)="exportCars()">
+          <mat-icon>download</mat-icon> Izvoz CSV
+        </button>
+        <label class="import-button" [class.disabled]="importing">
+          <mat-icon>upload</mat-icon> Uvoz CSV
+          <input type="file" accept=".csv,text/csv" hidden [disabled]="importing" (change)="importCars($event)">
+        </label>
+        <button mat-raised-button color="primary" (click)="addCar()">
+          <mat-icon>add</mat-icon> Dodaj auto
+        </button>
+      </div>
     }
   </div>
+
+  @if (importResult) {
+    <div class="import-result">
+      <div class="import-summary">
+        <strong>Uvezeno auta: {{ importResult.imported }}</strong>
+        @if (importResult.errors.length > 0) {
+          <span>, nije uvezeno redova: {{ importResult.errors.length }}</span>
+        }
+        <button mat-icon-button (click)="importResult = null" aria-label="Zatvori"><mat-icon>close</mat-icon></button>
+      </div>
+      @for (e of importResult.errors; track e.row) {
+        <div class="import-error">Red {{ e.row }}: {{ e.message }}</div>
+      }
+    </div>
+  }
 
   <!-- Filters -->
   <mat-card class="filter-card">

@@ -21,7 +21,8 @@ import {
   LookupItem,
   CarModelLookup,
   CarTransmission,
-  EntityStatus
+  EntityStatus,
+  ImportCarsResult
 } from '../../../models/car.model';
 import { NotificationService } from '../../../services/notification.service';
 
@@ -61,6 +62,8 @@ export class CarListComponent implements OnInit {
   errorMessage = '';
   today = new Date().toISOString().slice(0, 10);
   readonly EntityStatus = EntityStatus;
+  importing = false;
+  importResult: ImportCarsResult | null = null;
 
   constructor(
     public auth: AuthService,
@@ -106,6 +109,43 @@ export class CarListComponent implements OnInit {
         this.totalItems = 0;
         this.errorMessage = err.error?.message || 'Greška pri učitavanju automobila.';
         this.loading = false;
+      }
+    });
+  }
+
+  exportCars(): void {
+    this.carService.exportCars().subscribe({
+      error: (err) => this.notify.errorFrom(err, 'Izvoz nije uspio.')
+    });
+  }
+
+  /** Imports a CSV file in the export format; good rows become cars, the others are listed with the reason. */
+  importCars(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) {
+      return;
+    }
+    if (file.size > 1024 * 1024) {
+      this.notify.error('CSV fajl može imati najviše 1 MB.');
+      return;
+    }
+
+    this.importing = true;
+    this.importResult = null;
+    this.carService.importCars(file).subscribe({
+      next: (result) => {
+        this.importing = false;
+        this.importResult = result;
+        if (result.imported > 0) {
+          this.page = 1;
+          this.loadCars();
+        }
+      },
+      error: (err) => {
+        this.importing = false;
+        this.notify.errorFrom(err, 'Uvoz nije uspio.');
       }
     });
   }

@@ -2,6 +2,8 @@
 using Market.Application.Modules.SitDrive.Cars.Commands.CreateCar;
 using Market.Application.Modules.SitDrive.Cars.Commands.DeleteCar;
 using Market.Application.Modules.SitDrive.Cars.Commands.DeleteCarImage;
+using Market.Application.Modules.SitDrive.Cars.Commands.ImportCars;
+using Market.Application.Modules.SitDrive.Cars.Queries.ExportCars;
 using Market.Application.Modules.SitDrive.Cars.Commands.SetMainCarImage;
 using Market.Application.Modules.SitDrive.Cars.Commands.UploadCarImage;
 using Market.Application.Modules.SitDrive.Cars.Queries.GetCarImageFile;
@@ -143,6 +145,27 @@ public sealed class CarsController : ControllerBase
         var ok = await _mediator.Send(new DeleteCarCommand(id), ct);
         if (!ok) return NotFound();
         return NoContent();
+    }
+
+    /// <summary>All cars as a CSV file (";" between fields, decimal comma), for Excel.</summary>
+    [Authorize(Roles = nameof(UserRole.Admin))]
+    [HttpGet("export")]
+    public async Task<IActionResult> ExportCars(CancellationToken ct = default)
+    {
+        var csv = await _mediator.Send(new ExportCarsQuery(), ct);
+        return File(csv, "text/csv", "automobili.csv");
+    }
+
+    /// <summary>Adds cars from a CSV file in the export format (multipart form field "file").</summary>
+    [Authorize(Roles = nameof(UserRole.Admin))]
+    [HttpPost("import")]
+    public async Task<ActionResult<ImportCarsResultDto>> ImportCars(IFormFile? file, CancellationToken ct = default)
+    {
+        if (file is null)
+            return BadRequest(new { message = "Odaberite CSV fajl." });
+
+        await using var content = file.OpenReadStream();
+        return Ok(await _mediator.Send(new ImportCarsCommand(content, file.Length), ct));
     }
 
     /// <summary>Uploads one photo (multipart form field "file"). Returns the id of the new image.</summary>
