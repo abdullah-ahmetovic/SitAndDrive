@@ -29,7 +29,6 @@ public sealed class CarsController : ControllerBase
     public async Task<ActionResult<PageResult<CarListItemDto>>> GetCars(
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 10,
-        [FromQuery] bool includeTotal = true,
         [FromQuery] int? branchId = null,
         [FromQuery] int? manufacturerId = null,
         [FromQuery] int? carModelId = null,
@@ -72,9 +71,7 @@ public sealed class CarsController : ControllerBase
     [HttpGet("{id:int}")]
     public async Task<ActionResult<CarDetailsDto>> GetCarById([FromRoute] int id, CancellationToken ct = default)
     {
-        var dto = await _mediator.Send(new GetCarByIdQuery(id), ct);
-        if (dto is null) return NotFound();
-        return Ok(dto);
+        return Ok(await _mediator.Send(new GetCarByIdQuery(id), ct));
     }
 
     [AllowAnonymous]
@@ -85,48 +82,30 @@ public sealed class CarsController : ControllerBase
         [FromQuery] DateTime to,
         CancellationToken ct = default)
     {
-        var dto = await _mediator.Send(new GetCarAvailabilityQuery(id, from, to), ct);
-        if (dto is null) return NotFound();
-        return Ok(dto);
+        return Ok(await _mediator.Send(new GetCarAvailabilityQuery(id, from, to), ct));
     }
 
     [Authorize(Roles = nameof(UserRole.Admin))]
     [HttpPost]
     public async Task<ActionResult<int>> CreateCar([FromBody] CreateCarRequestDto request, CancellationToken ct = default)
     {
-        try
-        {
-            var id = await _mediator.Send(new CreateCarCommand(request), ct);
-            return CreatedAtAction(nameof(GetCarById), new { id }, id);
-        }
-        catch (InvalidOperationException ex)
-        {
-            return Conflict(new { message = ex.Message });
-        }
+        var id = await _mediator.Send(new CreateCarCommand(request), ct);
+        return CreatedAtAction(nameof(GetCarById), new { id }, id);
     }
 
     [Authorize(Roles = nameof(UserRole.Admin))]
     [HttpPut("{id:int}")]
     public async Task<IActionResult> UpdateCar([FromRoute] int id, [FromBody] UpdateCarRequestDto request, CancellationToken ct = default)
     {
-        try
-        {
-            var ok = await _mediator.Send(new UpdateCarCommand(id, request), ct);
-            if (!ok) return NotFound();
-            return NoContent();
-        }
-        catch (InvalidOperationException ex)
-        {
-            return Conflict(new { message = ex.Message });
-        }
+        await _mediator.Send(new UpdateCarCommand(id, request), ct);
+        return NoContent();
     }
 
     [Authorize(Roles = nameof(UserRole.Admin))]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> DeleteCar([FromRoute] int id, CancellationToken ct = default)
     {
-        var ok = await _mediator.Send(new DeleteCarCommand(id), ct);
-        if (!ok) return NotFound();
+        await _mediator.Send(new DeleteCarCommand(id), ct);
         return NoContent();
     }
 

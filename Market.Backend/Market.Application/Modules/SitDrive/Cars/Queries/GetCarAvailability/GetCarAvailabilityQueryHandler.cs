@@ -1,7 +1,7 @@
 namespace Market.Application.Modules.SitDrive.Cars.Queries.GetCarAvailability;
 
 public sealed class GetCarAvailabilityQueryHandler
-    : IRequestHandler<GetCarAvailabilityQuery, CarAvailabilityDto?>
+    : IRequestHandler<GetCarAvailabilityQuery, CarAvailabilityDto>
 {
     private readonly IAppDbContext _db;
 
@@ -10,13 +10,13 @@ public sealed class GetCarAvailabilityQueryHandler
         _db = db;
     }
 
-    public async Task<CarAvailabilityDto?> Handle(GetCarAvailabilityQuery request, CancellationToken ct)
+    public async Task<CarAvailabilityDto> Handle(GetCarAvailabilityQuery request, CancellationToken ct)
     {
         var car = _db.Cars.AsNoTracking().Where(x => x.Id == request.CarId);
 
         var firmId = await car.Select(x => (int?)x.FirmId).FirstOrDefaultAsync(ct);
         if (firmId is null)
-            return null;
+            throw new MarketNotFoundException("Auto nije pronađeno.");
 
         // The same rental length rule as when the reservation is created, so the check does not
         // say "available" for dates that the reservation would then reject.

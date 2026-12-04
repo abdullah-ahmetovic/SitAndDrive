@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Market.Application.Modules.SitDrive.Cars.Queries.GetCarById;
 
-public sealed class GetCarByIdQueryHandler : IRequestHandler<GetCarByIdQuery, CarDetailsDto?>
+public sealed class GetCarByIdQueryHandler : IRequestHandler<GetCarByIdQuery, CarDetailsDto>
 {
     private readonly IAppDbContext _db;
 
@@ -13,9 +13,9 @@ public sealed class GetCarByIdQueryHandler : IRequestHandler<GetCarByIdQuery, Ca
         _db = db;
     }
 
-    public async Task<CarDetailsDto?> Handle(GetCarByIdQuery request, CancellationToken ct)
+    public async Task<CarDetailsDto> Handle(GetCarByIdQuery request, CancellationToken ct)
     {
-        return await _db.Cars
+        var car = await _db.Cars
             .AsNoTracking()
             .Include(x => x.Manufacturer)
             .Include(x => x.CarModel)
@@ -61,5 +61,7 @@ public sealed class GetCarByIdQueryHandler : IRequestHandler<GetCarByIdQuery, Ca
                     .ToList()
             })
             .FirstOrDefaultAsync(ct);
+
+        return car ?? throw new MarketNotFoundException("Auto nije pronađeno.");
     }
 }

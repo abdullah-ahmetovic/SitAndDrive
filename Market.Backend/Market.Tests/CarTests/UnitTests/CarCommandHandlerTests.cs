@@ -99,7 +99,7 @@ public class CarCommandHandlerTests
     {
         using var context = GetInMemoryDbContext();
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+        await Assert.ThrowsAsync<MarketConflictException>(() =>
             new CreateCarCommandHandler(context).Handle(Create(plate, vin), CancellationToken.None));
     }
 
@@ -110,7 +110,7 @@ public class CarCommandHandlerTests
     {
         using var context = GetInMemoryDbContext();
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+        await Assert.ThrowsAsync<MarketConflictException>(() =>
             new UpdateCarCommandHandler(context).Handle(Update(plate, vin), CancellationToken.None));
     }
 
@@ -119,16 +119,18 @@ public class CarCommandHandlerTests
     {
         using var context = GetInMemoryDbContext();
 
-        var ok = await new UpdateCarCommandHandler(context).Handle(Update(" SA-123 ", "VIN-1"), CancellationToken.None);
+        await new UpdateCarCommandHandler(context).Handle(Update(" SA-123 ", "VIN-1"), CancellationToken.None);
 
-        Assert.True(ok);
         Assert.Equal("SA-123", (await context.Cars.SingleAsync(x => x.Id == CarId)).LicensePlate);
     }
 
     [Theory]
     [InlineData(ReservationStatus.Pending)]
     [InlineData(ReservationStatus.Approved)]
-    public async Task Delete_CarWithActiveReservation_IsRejected(ReservationStatus status)
+    [InlineData(ReservationStatus.Rejected)]
+    [InlineData(ReservationStatus.Cancelled)]
+    [InlineData(ReservationStatus.Completed)] // its invoice and payments are reached through the car
+    public async Task Delete_CarWithAnyReservation_IsRejected(ReservationStatus status)
     {
         using var context = GetInMemoryDbContext();
         context.Reservations.Add(new Reservation { Id = 1, FirmId = FirmId, CarId = CarId, CustomerId = 1, DaysCount = 3, Status = status });
@@ -141,20 +143,40 @@ public class CarCommandHandlerTests
         Assert.False((await context.Cars.SingleAsync(x => x.Id == CarId)).IsDeleted);
     }
 
-    [Theory]
-    [InlineData(ReservationStatus.Rejected)]
-    [InlineData(ReservationStatus.Cancelled)]
-    [InlineData(ReservationStatus.Completed)]
-    public async Task Delete_CarWithOnlyFinishedReservations_IsDeleted(ReservationStatus status)
+    [Fact]
+    public async Task Delete_CarThatWasNeverReserved_IsDeleted()
     {
         using var context = GetInMemoryDbContext();
-        context.Reservations.Add(new Reservation { Id = 1, FirmId = FirmId, CarId = CarId, CustomerId = 1, DaysCount = 3, Status = status });
-        await context.SaveChangesAsync();
-        context.ChangeTracker.Clear(); // a request starts with an empty context
 
-        var ok = await new DeleteCarCommandHandler(context).Handle(new DeleteCarCommand(CarId), CancellationToken.None);
+        await new DeleteCarCommandHandler(context).Handle(new DeleteCarCommand(CarId), CancellationToken.None);
 
-        Assert.True(ok);
         Assert.False(await context.Cars.AnyAsync(x => x.Id == CarId));
+    }
+
+    [Fact]
+    public async Task Update_ModelOfAnotherManufacturer_IsRejected()
+    {
+        using var context = GetInMemoryDbContext();
+        context.Manufacturers.Add(new Manufacturer { Id = 2, FirmId = FirmId, Name = "BMW" });
+        await context.SaveChangesAsync();
+        var bmwGolf = new UpdateCarCommand(CarId, new UpdateCarRequestDto
+        {
+            BranchId = BranchId, ManufacturerId = 2, CarModelId = 1, LicensePlate = "SA-123", Vin = "VIN-1",
+            Color = "Crna", Year = 2020, PowerKw = 81, DailyPrice = 85m, Status = EntityStatus.Active
+        });
+
+        await Assert.ThrowsAsync<MarketConflictException>(() =>
+            new UpdateCarCommandHandler(context).Handle(bmwGolf, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task UpdateOrDelete_UnknownCar_IsNotFound()
+    {
+        using var context = GetInMemoryDbContext();
+
+        await Assert.ThrowsAsync<MarketNotFoundException>(() =>
+            new UpdateCarCommandHandler(context).Handle(Update("SA-1", "V-1") with { Id = 999 }, CancellationToken.None));
+        await Assert.ThrowsAsync<MarketNotFoundException>(() =>
+            new DeleteCarCommandHandler(context).Handle(new DeleteCarCommand(999), CancellationToken.None));
     }
 }

@@ -87,7 +87,7 @@ public sealed class ImportCarsCommandHandler : IRequestHandler<ImportCarsCommand
             {
                 errors.Add(new ImportRowErrorDto(row, string.Join(" ", ex.Errors.Select(e => e.ErrorMessage).Distinct())));
             }
-            catch (Exception ex) when (ex is MarketNotFoundException or MarketBusinessRuleException or MarketConflictException or InvalidOperationException)
+            catch (Exception ex) when (ex is MarketNotFoundException or MarketBusinessRuleException or MarketConflictException)
             {
                 errors.Add(new ImportRowErrorDto(row, ex.Message));
             }
