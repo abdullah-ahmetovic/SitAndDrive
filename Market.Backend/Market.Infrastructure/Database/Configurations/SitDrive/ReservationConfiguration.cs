@@ -30,15 +30,5 @@ public sealed class ReservationConfiguration : IEntityTypeConfiguration<Reservat
             .WithMany(x => x.ApprovedReservations)
             .HasForeignKey(x => x.ApprovedByEmployeeId)
             .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasMany(x => x.Extensions)
-            .WithOne(x => x.Reservation)
-            .HasForeignKey(x => x.ReservationId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasMany(x => x.Damages)
-            .WithOne(x => x.Reservation)
-            .HasForeignKey(x => x.ReservationId)
-            .OnDelete(DeleteBehavior.Restrict);
     }
 }

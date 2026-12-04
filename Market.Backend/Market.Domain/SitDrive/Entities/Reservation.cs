@@ -33,6 +33,4 @@ public sealed class Reservation : BaseEntity, ITenant
     // 1:1 CarReview
     public CarReview? Review { get; set; }
 
-    public ICollection<ReservationExtension> Extensions { get; set; } = new List<ReservationExtension>();
-    public ICollection<CarDamage> Damages { get; set; } = new List<CarDamage>();
 }

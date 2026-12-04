@@ -42,10 +42,5 @@ public sealed class CarConfiguration : IEntityTypeConfiguration<Car>
             .WithOne(x => x.Car)
             .HasForeignKey(x => x.CarId)
             .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasMany(x => x.Damages)
-            .WithOne(x => x.Car)
-            .HasForeignKey(x => x.CarId)
-            .OnDelete(DeleteBehavior.Restrict);
     }
 }

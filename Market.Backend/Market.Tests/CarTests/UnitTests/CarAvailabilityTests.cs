@@ -73,39 +73,6 @@ public class CarAvailabilityTests
     }
 
     [Fact]
-    public async Task Handle_ApprovedExtension_MovesTheEndOfTheReservation()
-    {
-        using var context = GetInMemoryDbContext();
-        var reservation = context.Reservations.Single();
-        context.ReservationExtensions.Add(new ReservationExtension
-        {
-            ReservationId = reservation.Id,
-            AdditionalDays = 3,
-            IsApproved = true
-        });
-        context.SaveChanges();
-
-        Assert.False(await IsAvailable(context, CarId, new DateTime(2030, 6, 16), new DateTime(2030, 6, 17)));
-        Assert.True(await IsAvailable(context, CarId, new DateTime(2030, 6, 18), new DateTime(2030, 6, 19)));
-    }
-
-    [Fact]
-    public async Task Handle_ExtensionNotApproved_DoesNotBlockTheCar()
-    {
-        using var context = GetInMemoryDbContext();
-        var reservation = context.Reservations.Single();
-        context.ReservationExtensions.Add(new ReservationExtension
-        {
-            ReservationId = reservation.Id,
-            AdditionalDays = 3,
-            IsApproved = false
-        });
-        context.SaveChanges();
-
-        Assert.True(await IsAvailable(context, CarId, new DateTime(2030, 6, 16), new DateTime(2030, 6, 17)));
-    }
-
-    [Fact]
     public async Task Handle_DeletedReservation_DoesNotBlockTheCar()
     {
         using var context = GetInMemoryDbContext();

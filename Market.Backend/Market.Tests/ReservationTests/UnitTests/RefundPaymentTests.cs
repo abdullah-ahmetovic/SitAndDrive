@@ -66,7 +66,7 @@ public class RefundPaymentTests
             DaysCount = 5,
             Status = ReservationStatus.Completed
         });
-        context.Invoices.Add(new Invoice { Id = 1, FirmId = 7, ReservationId = ReservationId, BasePrice = Total, DaysUsed = 5, TotalPrice = Total, IsClosed = true });
+        context.Invoices.Add(new Invoice { Id = 1, FirmId = 7, ReservationId = ReservationId, BasePrice = Total, DaysUsed = 5, TotalPrice = Total });
         context.SaveChanges();
 
         return context;

@@ -75,8 +75,7 @@ public class InvoicePaymentTests
             ReservationId = ReservationId,
             BasePrice = Total,
             DaysUsed = 5,
-            TotalPrice = Total,
-            IsClosed = true
+            TotalPrice = Total
         });
         context.SaveChanges();
 
@@ -232,7 +231,7 @@ public class InvoicePaymentTests
     [InlineData(PaymentMethod.Card, 123456L, true)]
     [InlineData(PaymentMethod.Cash, null, true)]
     [InlineData(PaymentMethod.Cash, 123456L, false)]
-    [InlineData(PaymentMethod.PayPal, null, false)]
+    [InlineData((PaymentMethod)1, null, false)] // a number that is not a payment method
     public void PayValidator_ChecksMethodAndApprovalNumber(PaymentMethod method, long? approval, bool isValid)
     {
         var result = new PayInvoiceCommandValidator()

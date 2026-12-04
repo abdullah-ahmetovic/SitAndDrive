@@ -34,9 +34,3 @@ export interface CreateExchangeRate {
   validFromUtc: string;
 }
 
-/** POST /Currencies/rates/refresh */
-export interface RefreshExchangeRatesResult {
-  updated: number;
-  source: string;
-  skipped: string[];
-}

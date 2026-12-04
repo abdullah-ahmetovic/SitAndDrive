@@ -58,7 +58,6 @@ public class CloseReservationTests
         Assert.Equal(400m, invoice.BasePrice);
         Assert.Equal(20m, invoice.Discount);
         Assert.Equal(380m, invoice.TotalPrice);
-        Assert.True(invoice.IsClosed);
         Assert.Equal(Now.UtcDateTime, invoice.IssuedAt);
         Assert.Equal(ReservationStatus.Completed, (await context.Reservations.SingleAsync()).Status);
     }

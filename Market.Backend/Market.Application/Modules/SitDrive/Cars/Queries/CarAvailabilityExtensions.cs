@@ -16,6 +16,5 @@ public static class CarAvailabilityExtensions
             && !car.Reservations.Any(r =>
                 (r.Status == ReservationStatus.Pending || r.Status == ReservationStatus.Approved)
                 && r.PlannedPickupDate < to
-                && r.PlannedPickupDate.AddDays(
-                    r.DaysCount + r.Extensions.Where(e => e.IsApproved).Sum(e => e.AdditionalDays)) > from));
+                && r.PlannedPickupDate.AddDays(r.DaysCount) > from));
 }

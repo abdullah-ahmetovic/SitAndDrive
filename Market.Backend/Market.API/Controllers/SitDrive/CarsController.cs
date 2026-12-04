@@ -7,7 +7,6 @@ using Market.Application.Modules.SitDrive.Cars.Queries.ExportCars;
 using Market.Application.Modules.SitDrive.Cars.Commands.SetMainCarImage;
 using Market.Application.Modules.SitDrive.Cars.Commands.UploadCarImage;
 using Market.Application.Modules.SitDrive.Cars.Queries.GetCarImageFile;
-using Market.Application.Modules.SitDrive.Cars.Commands.PatchCar;
 using Market.Application.Modules.SitDrive.Cars.Commands.UpdateCar;
 using Market.Application.Modules.SitDrive.Cars.Queries.GetCarAvailability;
 using Market.Application.Modules.SitDrive.Cars.Queries.GetCarById;
@@ -113,22 +112,6 @@ public sealed class CarsController : ControllerBase
         try
         {
             var ok = await _mediator.Send(new UpdateCarCommand(id, request), ct);
-            if (!ok) return NotFound();
-            return NoContent();
-        }
-        catch (InvalidOperationException ex)
-        {
-            return Conflict(new { message = ex.Message });
-        }
-    }
-
-    [Authorize(Roles = nameof(UserRole.Admin))]
-    [HttpPatch("{id:int}")]
-    public async Task<IActionResult> PatchCar(int id, [FromBody] PatchCarRequestDto request, CancellationToken ct = default)
-    {
-        try
-        {
-            var ok = await _mediator.Send(new PatchCarCommand(id, request), ct);
             if (!ok) return NotFound();
             return NoContent();
         }
