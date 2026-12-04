@@ -16,6 +16,7 @@ public class ReservationDecisionTests
 
     private static readonly DateTimeOffset Now = new(2030, 6, 1, 12, 0, 0, TimeSpan.Zero);
     private static readonly FakeTimeProvider Clock = new(Now);
+    private static readonly DateTime Pickup = new(2030, 6, 10);
 
     private sealed class FakeCurrentUser(int? userId) : IAppCurrentUser
     {
@@ -25,7 +26,7 @@ public class ReservationDecisionTests
         public bool IsAdmin => true;
     }
 
-    private static DatabaseContext GetInMemoryDbContext(ReservationStatus status)
+    private static DatabaseContext GetInMemoryDbContext(ReservationStatus status, EntityStatus carStatus = EntityStatus.Active)
     {
         var options = new DbContextOptionsBuilder<DatabaseContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString()) // Each test gets a new database
@@ -34,7 +35,8 @@ public class ReservationDecisionTests
         var context = new DatabaseContext(options, new FakeTimeProvider());
 
         context.Employees.Add(new Employee { Id = EmployeeId, PersonId = AdminPersonId, NationalIdNumber = "1" });
-        context.Reservations.Add(new Reservation { Id = 1, CarId = 1, CustomerId = 1, DaysCount = 3, Status = status });
+        context.Cars.Add(new Car { Id = 1, LicensePlate = "A", Vin = "B", Color = "C", DailyPrice = 80m, Status = carStatus });
+        context.Reservations.Add(new Reservation { Id = 1, CarId = 1, CustomerId = 1, PlannedPickupDate = Pickup, DaysCount = 3, Status = status });
         context.SaveChanges();
 
         return context;
@@ -103,5 +105,46 @@ public class ReservationDecisionTests
         using var context = GetInMemoryDbContext(ReservationStatus.Pending);
 
         await Assert.ThrowsAsync<MarketNotFoundException>(() => Approve(context, userId: 999));
+    }
+
+    [Fact]
+    public async Task Approve_PickupDayAlreadyPassed_IsRejected()
+    {
+        using var context = GetInMemoryDbContext(ReservationStatus.Pending);
+        var clock = new FakeTimeProvider(new DateTimeOffset(2030, 6, 11, 8, 0, 0, TimeSpan.Zero));
+
+        await Assert.ThrowsAsync<MarketBusinessRuleException>(() =>
+            new ApproveReservationCommandHandler(context, new FakeCurrentUser(AdminPersonId), clock)
+                .Handle(new ApproveReservationCommand(1), CancellationToken.None));
+
+        Assert.Equal(ReservationStatus.Pending, (await context.Reservations.SingleAsync()).Status);
+    }
+
+    [Fact]
+    public async Task Approve_CarNoLongerOffered_IsRejected()
+    {
+        using var context = GetInMemoryDbContext(ReservationStatus.Pending, EntityStatus.Inactive);
+
+        await Assert.ThrowsAsync<MarketBusinessRuleException>(() => Approve(context));
+    }
+
+    [Theory]
+    [InlineData(8, 3, true)]   // 8th to 11th overlaps the 10th to 13th
+    [InlineData(13, 2, false)] // starts on the return day of reservation 1: free
+    [InlineData(7, 3, false)]  // returns on the pickup day of reservation 1: free
+    public async Task Approve_OverlapWithAnotherApprovedReservation_IsRejected(int pickupDay, int days, bool overlaps)
+    {
+        using var context = GetInMemoryDbContext(ReservationStatus.Pending);
+        context.Reservations.Add(new Reservation
+        {
+            Id = 2, CarId = 1, CustomerId = 2, PlannedPickupDate = new DateTime(2030, 6, pickupDay),
+            DaysCount = days, Status = ReservationStatus.Approved
+        });
+        await context.SaveChangesAsync();
+
+        if (overlaps)
+            await Assert.ThrowsAsync<MarketConflictException>(() => Approve(context));
+        else
+            await Approve(context);
     }
 }

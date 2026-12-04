@@ -47,7 +47,16 @@ public sealed class PayInvoiceCommandHandler : IRequestHandler<PayInvoiceCommand
         };
 
         _db.Transactions.Add(payment);
-        await _db.SaveChangesAsync(ct);
+
+        try
+        {
+            await _db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException)
+        {
+            // Another request paid the invoice in the meantime: the unique index allows only one payment.
+            throw new MarketConflictException("Račun je već plaćen.");
+        }
 
         return payment.Id;
     }

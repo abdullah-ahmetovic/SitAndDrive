@@ -15,6 +15,12 @@ public sealed class Reservation : BaseEntity, ITenant
 
     public int DaysCount { get; set; }
 
+    /// <summary>
+    /// The car's daily price when the reservation was made. The invoice uses this price,
+    /// so a later change of the car's price does not change what the customer agreed to.
+    /// </summary>
+    public decimal DailyPrice { get; set; }
+
     public ReservationStatus Status { get; set; } = ReservationStatus.Pending;
     public DateTime? ApprovedAtUtc { get; set; }
     public int? ApprovedByEmployeeId { get; set; }

@@ -17,7 +17,6 @@ public sealed class CloseReservationCommandHandler : IRequestHandler<CloseReserv
     public async Task<int> Handle(CloseReservationCommand request, CancellationToken ct)
     {
         var reservation = await _db.Reservations
-            .Include(x => x.Car)
             .FirstOrDefaultAsync(x => x.Id == request.Id, ct)
             ?? throw new MarketNotFoundException("Rezervacija nije pronađena.");
 
@@ -35,7 +34,8 @@ public sealed class CloseReservationCommandHandler : IRequestHandler<CloseReserv
         // Policy: the customer pays only the days the car was used, so an early return pays less and a late
         // return adds the extra days. A return on the pickup day still counts as 1 day.
         var daysUsed = Math.Max(1, (returned - pickup).Days);
-        var basePrice = daysUsed * reservation.Car.DailyPrice;
+        // The price agreed when the car was reserved, not the car's price today.
+        var basePrice = daysUsed * reservation.DailyPrice;
 
         if (request.Data.Discount > basePrice)
             throw new MarketBusinessRuleException(
