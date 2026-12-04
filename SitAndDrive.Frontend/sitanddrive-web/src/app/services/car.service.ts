@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpEvent, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
@@ -63,5 +63,28 @@ export class CarService {
 
   deleteCar(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
+  }
+
+  /** Address of a photo file, usable directly in <img src>. */
+  imageUrl(carId: number, imageId: number): string {
+    return `${this.baseUrl}/${carId}/images/${imageId}`;
+  }
+
+  /** Uploads one photo and reports the upload progress as HTTP events. */
+  uploadImage(carId: number, file: File): Observable<HttpEvent<number>> {
+    const body = new FormData();
+    body.append('file', file);
+    return this.http.post<number>(`${this.baseUrl}/${carId}/images`, body, {
+      reportProgress: true,
+      observe: 'events'
+    });
+  }
+
+  setMainImage(carId: number, imageId: number): Observable<void> {
+    return this.http.put<void>(`${this.baseUrl}/${carId}/images/${imageId}/main`, {});
+  }
+
+  deleteImage(carId: number, imageId: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${carId}/images/${imageId}`);
   }
 }

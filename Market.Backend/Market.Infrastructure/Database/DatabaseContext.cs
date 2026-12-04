@@ -19,6 +19,7 @@ public partial class DatabaseContext : DbContext, IAppDbContext
     public DbSet<Manufacturer> Manufacturers => Set<Manufacturer>();
     public DbSet<CarModel> CarModels => Set<CarModel>();
     public DbSet<Car> Cars => Set<Car>();
+    public DbSet<CarImage> CarImages => Set<CarImage>();
 
     public DbSet<Reservation> Reservations => Set<Reservation>();
     public DbSet<ReservationExtension> ReservationExtensions => Set<ReservationExtension>();

@@ -128,5 +128,10 @@
         </form>
       </mat-card-content>
     </mat-card>
+
+    <!-- Photos can be added once the car exists -->
+    @if (isEdit && carId) {
+      <app-car-images [carId]="carId"></app-car-images>
+    }
   }
 </div>

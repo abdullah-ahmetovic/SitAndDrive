@@ -1,0 +1,51 @@
+<mat-card class="images-card">
+  <mat-card-content>
+    <div class="images-header">
+      <h3>Slike auta</h3>
+      <label class="upload-button" [class.disabled]="progress !== null || images.length >= maxImages">
+        <mat-icon>add_photo_alternate</mat-icon>
+        Dodaj sliku
+        <input type="file" accept="image/jpeg,image/png,image/webp" hidden
+               [disabled]="progress !== null || images.length >= maxImages"
+               (change)="onFileSelected($event)">
+      </label>
+    </div>
+    <p class="hint">JPG, PNG ili WEBP do 5 MB, najviše {{ maxImages }} slika. Glavna slika se prikazuje u katalogu.</p>
+
+    @if (progress !== null) {
+      <div class="progress">
+        <span>{{ uploadingName }}: {{ progress }} %</span>
+        <mat-progress-bar mode="determinate" [value]="progress"></mat-progress-bar>
+      </div>
+    }
+
+    @if (error) {
+      <p class="error">{{ error }}</p>
+    }
+
+    @if (images.length === 0) {
+      <p class="hint">Auto još nema slika.</p>
+    } @else {
+      <div class="thumbs">
+        @for (image of images; track image.id) {
+          <div class="thumb" [class.main]="image.isMain">
+            <img [src]="imageUrl(image)" alt="Slika auta">
+            @if (image.isMain) {
+              <span class="badge">Glavna</span>
+            }
+            <div class="thumb-actions">
+              @if (!image.isMain) {
+                <button mat-icon-button matTooltip="Postavi kao glavnu" (click)="setMain(image)">
+                  <mat-icon>star_outline</mat-icon>
+                </button>
+              }
+              <button mat-icon-button color="warn" matTooltip="Obriši sliku" (click)="delete(image)">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </mat-card-content>
+</mat-card>

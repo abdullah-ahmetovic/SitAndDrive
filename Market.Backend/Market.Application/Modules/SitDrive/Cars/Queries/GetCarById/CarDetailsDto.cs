@@ -33,4 +33,9 @@ public sealed class CarDetailsDto
 
     public double? AverageRating { get; init; }
     public int ReviewCount { get; init; }
+
+    /// <summary>Photos for the gallery, the main photo first.</summary>
+    public List<CarImageDto> Images { get; init; } = new();
 }
+
+public sealed record CarImageDto(int Id, bool IsMain);

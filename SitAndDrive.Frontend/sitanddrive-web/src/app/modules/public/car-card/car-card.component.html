@@ -9,10 +9,13 @@
   </div>
 
   <div class="card-image">
-    <!-- Placeholder: replace with actual car image when available -->
-    <div class="image-placeholder">
-      <mat-icon class="placeholder-icon">directions_car</mat-icon>
-    </div>
+    @if (imageUrl) {
+      <img class="car-photo" [src]="imageUrl" [alt]="displayName">
+    } @else {
+      <div class="image-placeholder">
+        <mat-icon class="placeholder-icon">directions_car</mat-icon>
+      </div>
+    }
   </div>
 
   <div class="card-specs">

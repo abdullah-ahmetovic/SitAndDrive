@@ -24,6 +24,8 @@ export interface CarListItem {
   branchName: string;
   averageRating: number | null;
   reviewCount: number;
+  /** Id of the main photo, null when the car has no photos. */
+  mainImageId: number | null;
 }
 
 export interface CarDetails {
@@ -47,6 +49,13 @@ export interface CarDetails {
   status: EntityStatus;
   averageRating: number | null;
   reviewCount: number;
+  /** Photos for the gallery, the main photo first. */
+  images: CarImage[];
+}
+
+export interface CarImage {
+  id: number;
+  isMain: boolean;
 }
 
 export interface CreateCarRequest {

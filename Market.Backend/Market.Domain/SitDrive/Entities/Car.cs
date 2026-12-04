@@ -28,6 +28,7 @@ public class Car : BaseEntity, ITenant
 
     public ICollection<Reservation> Reservations { get; set; } = new List<Reservation>();
     public ICollection<CarDamage> Damages { get; set; } = new List<CarDamage>();
+    public ICollection<CarImage> Images { get; set; } = new List<CarImage>();
 
     /// <summary>
     /// Limits shared by the EF configuration and the FluentValidation validators.

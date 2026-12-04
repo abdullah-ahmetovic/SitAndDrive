@@ -1,6 +1,10 @@
 ﻿using Market.Application.Common;
 using Market.Application.Modules.SitDrive.Cars.Commands.CreateCar;
 using Market.Application.Modules.SitDrive.Cars.Commands.DeleteCar;
+using Market.Application.Modules.SitDrive.Cars.Commands.DeleteCarImage;
+using Market.Application.Modules.SitDrive.Cars.Commands.SetMainCarImage;
+using Market.Application.Modules.SitDrive.Cars.Commands.UploadCarImage;
+using Market.Application.Modules.SitDrive.Cars.Queries.GetCarImageFile;
 using Market.Application.Modules.SitDrive.Cars.Commands.PatchCar;
 using Market.Application.Modules.SitDrive.Cars.Commands.UpdateCar;
 using Market.Application.Modules.SitDrive.Cars.Queries.GetCarAvailability;
@@ -134,6 +138,45 @@ public sealed class CarsController : ControllerBase
     {
         var ok = await _mediator.Send(new DeleteCarCommand(id), ct);
         if (!ok) return NotFound();
+        return NoContent();
+    }
+
+    /// <summary>Uploads one photo (multipart form field "file"). Returns the id of the new image.</summary>
+    [Authorize(Roles = nameof(UserRole.Admin))]
+    [HttpPost("{id:int}/images")]
+    public async Task<ActionResult<int>> UploadImage([FromRoute] int id, IFormFile? file, CancellationToken ct = default)
+    {
+        if (file is null)
+            return BadRequest(new { message = "Odaberite sliku." });
+
+        await using var content = file.OpenReadStream();
+        var imageId = await _mediator.Send(new UploadCarImageCommand(id, file.FileName, file.ContentType, file.Length, content), ct);
+        return Ok(imageId);
+    }
+
+    /// <summary>The photo file, public like the car catalogue.</summary>
+    [AllowAnonymous]
+    [HttpGet("{id:int}/images/{imageId:int}")]
+    public async Task<IActionResult> GetImage([FromRoute] int id, [FromRoute] int imageId, CancellationToken ct = default)
+    {
+        var image = await _mediator.Send(new GetCarImageFileQuery(id, imageId), ct);
+        if (image is null) return NotFound();
+        return File(image.Content, image.ContentType);
+    }
+
+    [Authorize(Roles = nameof(UserRole.Admin))]
+    [HttpPut("{id:int}/images/{imageId:int}/main")]
+    public async Task<IActionResult> SetMainImage([FromRoute] int id, [FromRoute] int imageId, CancellationToken ct = default)
+    {
+        await _mediator.Send(new SetMainCarImageCommand(id, imageId), ct);
+        return NoContent();
+    }
+
+    [Authorize(Roles = nameof(UserRole.Admin))]
+    [HttpDelete("{id:int}/images/{imageId:int}")]
+    public async Task<IActionResult> DeleteImage([FromRoute] int id, [FromRoute] int imageId, CancellationToken ct = default)
+    {
+        await _mediator.Send(new DeleteCarImageCommand(id, imageId), ct);
         return NoContent();
     }
 

@@ -76,7 +76,8 @@ public sealed class GetCarsQueryHandler : IRequestHandler<GetCarsQuery, PageResu
                 BranchName = x.Branch.Name,
 
                 AverageRating = x.Reservations.Where(r => r.Review != null).Average(r => (double?)r.Review!.Rating),
-                ReviewCount = x.Reservations.Count(r => r.Review != null)
+                ReviewCount = x.Reservations.Count(r => r.Review != null),
+                MainImageId = x.Images.Where(i => i.IsMain).Select(i => (int?)i.Id).FirstOrDefault()
             });
 
         // Paging via YOUR existing PageResult + PageRequest
