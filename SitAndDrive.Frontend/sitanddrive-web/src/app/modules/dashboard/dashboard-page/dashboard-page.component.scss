@@ -19,7 +19,7 @@
 }
 
 .hint {
-  color: #666;
+  color: var(--app-text-secondary);
   margin: 0 0 12px;
 }
 
@@ -35,7 +35,7 @@
   flex-direction: column;
   gap: 4px;
   padding: 16px;
-  background: #fff;
+  background: var(--app-surface);
   border-radius: 12px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
 
@@ -49,7 +49,7 @@
   }
 
   .label {
-    color: #666;
+    color: var(--app-text-secondary);
   }
 
   &.link {
@@ -109,7 +109,7 @@
 
   .month {
     font-size: 12px;
-    color: #666;
+    color: var(--app-text-secondary);
     margin-top: 4px;
     white-space: nowrap;
   }
@@ -124,7 +124,7 @@
 }
 
 .row-track {
-  background: #eee;
+  background: var(--app-divider);
   border-radius: 4px;
   height: 18px;
 }
@@ -153,7 +153,7 @@
   td {
     text-align: left;
     padding: 8px;
-    border-bottom: 1px solid #e0e0e0;
+    border-bottom: 1px solid var(--app-divider);
   }
 }
 
@@ -179,7 +179,7 @@
   width: 130px;
   height: 130px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--app-surface);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -188,12 +188,12 @@
   .donut-value {
     font-size: 1.6rem;
     font-weight: 700;
-    color: #1a202c;
+    color: var(--app-text);
   }
 
   .donut-label {
     font-size: 0.8rem;
-    color: #90a3bf;
+    color: var(--app-muted);
   }
 }
 
@@ -220,12 +220,12 @@
 
   .legend-name {
     flex: 1;
-    color: #596780;
+    color: var(--app-text-2);
   }
 
   .legend-value {
     font-weight: 600;
-    color: #1a202c;
+    color: var(--app-text);
   }
 }
 
@@ -239,7 +239,7 @@
     align-items: center;
     gap: 12px;
     padding: 12px 0;
-    border-bottom: 1px solid #f3f5f7;
+    border-bottom: 1px solid var(--app-divider);
 
     &:last-child {
       border-bottom: none;
@@ -278,19 +278,19 @@
   .tx-amount {
     align-items: flex-end;
     font-weight: 600;
-    color: #1a202c;
+    color: var(--app-text);
   }
 
   .tx-car {
     font-weight: 600;
-    color: #1a202c;
+    color: var(--app-text);
   }
 
   .tx-sub,
   .tx-date {
     font-size: 0.8rem;
     font-weight: 400;
-    color: #90a3bf;
+    color: var(--app-muted);
   }
 
   .refund {

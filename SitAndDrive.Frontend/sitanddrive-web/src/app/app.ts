@@ -6,6 +6,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from './services/auth.service';
 import { NotificationService } from './services/notification.service';
+import { ThemeService } from './services/theme.service';
 
 @Component({
   selector: 'app-root',
@@ -22,7 +23,7 @@ import { NotificationService } from './services/notification.service';
   styleUrl: './app.scss'
 })
 export class App {
-  constructor(public auth: AuthService, private notify: NotificationService) {}
+  constructor(public auth: AuthService, public theme: ThemeService, private notify: NotificationService) {}
 
   logout(): void {
     this.notify

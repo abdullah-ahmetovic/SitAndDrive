@@ -13,12 +13,12 @@
 .no-data {
   text-align: center;
   padding: 24px;
-  color: #666;
+  color: var(--app-text-secondary);
 }
 
 .rating {
   margin: 0 0 16px;
-  color: #666;
+  color: var(--app-text-secondary);
 }
 
 .section {
@@ -33,7 +33,7 @@
 
   dt {
     font-size: 13px;
-    color: #666;
+    color: var(--app-text-secondary);
   }
 
   dd {
@@ -44,7 +44,7 @@
 
 .deposit {
   margin: 0 0 12px;
-  color: #666;
+  color: var(--app-text-secondary);
 }
 
 .date-row {
@@ -89,7 +89,7 @@
   max-height: 380px;
   object-fit: cover;
   border-radius: 10px;
-  background: #f6f7f9;
+  background: var(--app-soft);
 }
 
 .gallery-thumbs {
