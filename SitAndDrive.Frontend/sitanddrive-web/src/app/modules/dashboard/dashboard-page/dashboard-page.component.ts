@@ -74,6 +74,15 @@ export class DashboardPageComponent implements OnInit {
     this.donutBackground = `conic-gradient(${slices.join(', ')})`;
   }
 
+  /** Bosnian plural: 1 najam, 2-4 najma, 5 najmova (11-14 najmova). */
+  rentalsWord(count: number): string {
+    const lastTwo = count % 100;
+    const last = count % 10;
+    if (last === 1 && lastTwo !== 11) return 'najam';
+    if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) return 'najma';
+    return 'najmova';
+  }
+
   isRefund(t: RecentTransaction): boolean {
     return t.type === TransactionType.Refund;
   }

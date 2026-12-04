@@ -84,7 +84,7 @@
             <div class="donut" [style.background]="donutBackground">
               <div class="donut-hole">
                 <span class="donut-value">{{ totalTopRentals }}</span>
-                <span class="donut-label">najmova</span>
+                <span class="donut-label">{{ rentalsWord(totalTopRentals) }}</span>
               </div>
             </div>
             <ul class="legend">
@@ -119,7 +119,7 @@
                   <span class="tx-date">{{ t.paidAt + 'Z' | date:'dd.MM.yyyy.' }}</span>
                   <span [class.refund]="isRefund(t)">{{ isRefund(t) ? '-' : '' }}{{ t.amount | number:'1.2-2' }} {{ t.currencyCode === 'BAM' ? 'KM' : t.currencyCode }}</span>
                   @if (t.currencyCode !== 'BAM') {
-                    <span class="tx-sub">{{ t.amountInBase | number:'1.2-2' }} KM</span>
+                    <span class="tx-sub">{{ isRefund(t) ? '-' : '' }}{{ t.amountInBase | number:'1.2-2' }} KM</span>
                   }
                 </span>
               </li>

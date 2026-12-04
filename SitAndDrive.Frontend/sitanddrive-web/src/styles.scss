@@ -74,7 +74,8 @@ body {
 }
 
 .mat-mdc-raised-button[color="warn"],
-.mat-mdc-unelevated-button[color="warn"] {
+.mat-mdc-unelevated-button[color="warn"],
+.mat-mdc-unelevated-button.danger {
   background-color: var(--mat-sys-error) !important;
   color: var(--mat-sys-on-error) !important;
 }
