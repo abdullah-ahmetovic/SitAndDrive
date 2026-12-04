@@ -1,7 +1,99 @@
-Sit & Drive je web aplikacija za iznajmljivanje automobila (“Sjedi i vozi”), osmišljena da korisniku omogući brz i jednostavan najam vozila kroz jasan i pristupačan interfejs. 
-Aplikacija ima dvije uloge: korisnik (user) i administrator (iznajmljivač). 
+# Sit & Drive
 
-Korisnik može pregledati listu dostupnih automobila, vidjeti detalje (potrošnja, karakteristike i ostali podaci), te pronaći najpogodnije vozilo putem filtriranja ili kroz jednostavan upitnik. 
-Administrator upravlja ponudom vozila (dodavanje, izmjena, uklanjanje), obrađuje i odobrava/ne odobrava zahtjeve za najam, te vodi osnovne procese vezane za rezervacije. 
+Sit & Drive ("Sjedi i vozi") is a car rental web application. A customer finds a car, books it for chosen dates and pays the invoice in KM or another currency; the administrator runs the car fleet and every reservation from request to refund.
 
-Cilj aplikacije je omogućiti da korisnik u nekoliko klikova zatraži najam, produži rentu, provjeri dostupnost i ostavi feedback koji doprinosi kvalitetu usluge.
+## What the application does
+
+**Customer**
+- browses the car catalogue with filters (branch, make, model, year, price, free dates) and sorting, and opens a car's details and photo gallery;
+- registers, signs in and books a car after an availability check;
+- follows the status of their reservations and cancels one until pickup;
+- picks the payment currency of the invoice, downloads the invoice as a PDF and reviews the rental after it is closed.
+
+**Administrator**
+- adds, edits and deletes cars, uploads their photos and imports or exports the car list as CSV;
+- approves or rejects reservations, closes a rental (the invoice is created), records payments and refunds;
+- keeps the exchange rate list and the application settings (rental length, cancellation deadline, deposit);
+- sees the dashboard: reservations by status, revenue by month, most rented cars and recent transactions.
+
+Both roles can switch between light and dark mode. The step by step flow is in [`dokumenti/flow.md`](dokumenti/flow.md).
+
+## Technologies
+
+| Part | Technology |
+|---|---|
+| Backend | .NET 8, ASP.NET Core Web API, Clean Architecture (`Market.API`, `Market.Application`, `Market.Domain`, `Market.Infrastructure`, `Market.Shared`) |
+| Application layer | CQRS with MediatR, FluentValidation in a pipeline behavior, one global exception handler |
+| Database | SQL Server (LocalDB for development), EF Core with migrations, soft delete through a global filter |
+| Security | JWT access token and refresh token, roles Admin and Customer |
+| Frontend | Angular 21, Angular Material, feature modules loaded on demand |
+| Tests | xUnit unit and integration tests in `Market.Tests` |
+
+## Run the application
+
+Requirements: .NET 8 SDK, Node.js 22 or newer, SQL Server LocalDB (comes with Visual Studio).
+
+**1. Backend**
+
+```bash
+cd Market.Backend/Market.API
+dotnet run --launch-profile http
+```
+
+The API listens on `http://localhost:5177` (Swagger: `http://localhost:5177/swagger`). On start it applies all migrations to the LocalDB database `SitAndDrive` and, in the Development environment, adds the test data.
+
+**2. Frontend**
+
+```bash
+cd SitAndDrive.Frontend/sitanddrive-web
+npm ci
+npx ng serve --configuration testing
+```
+
+Open `http://localhost:4200`. The `testing` configuration calls the API at `http://localhost:5177`. Plain `npx ng serve` expects the API on `https://localhost:7260` (`dotnet run --launch-profile https`).
+
+**Test users** (created by the development seed)
+
+| Role | Email | Password |
+|---|---|---|
+| Administrator | `admin@sitdrive.ba` | `Admin123!` |
+| Customer | `customer@sitdrive.ba` | `Customer123!` |
+
+A new customer can also register on the Registracija page.
+
+## Configuration and secrets
+
+| File | Purpose |
+|---|---|
+| `appsettings.json` | Settings shared by every environment. It holds no secret: `Jwt:Key` is empty. |
+| `appsettings.Development.json` | LocalDB connection and a public key marked `DEV_ONLY`, for local work only. |
+| `appsettings.Testing.json`, `appsettings.IntegrationTests.json` | Keys marked `TESTING_ONLY` for the automated tests. |
+
+In any other environment the API does not start without a real key, and it refuses the `DEV_ONLY` key. Set the values through environment variables:
+
+```bash
+Jwt__Key=<at least 32 random characters>
+ConnectionStrings__Main=<SQL Server connection string>
+```
+
+Other settings: `Cors:AllowedOrigins` (frontend addresses), `Localization:Culture` (number and date format of texts the API builds, `bs-Latn-BA`), `FileStorage:RootPath` (folder for car photos, `Uploads`, not in git), `ExchangeRates:Provider` (`None`: the administrator enters rates; `Frankfurter`: rates can also be downloaded through `POST /Currencies/rates/refresh`).
+
+## Tests
+
+```bash
+cd Market.Backend
+dotnet test
+
+cd SitAndDrive.Frontend/sitanddrive-web
+npx ng test --watch=false
+```
+
+## Documents
+
+- [`dokumenti/flow.md`](dokumenti/flow.md): the rental flow from search to refund
+- [`dokumenti/er-dijagram.png`](dokumenti/er-dijagram.png): ER diagram of the database
+- [`dokumenti/slicne-aplikacije/`](dokumenti/slicne-aplikacije/): similar applications and what was taken from them
+- [`db-backups/`](db-backups/): database backup and how to restore it
+- [`SitAndDrive.Frontend/sitanddrive-web/README.md`](SitAndDrive.Frontend/sitanddrive-web/README.md): frontend structure and environments
+
+Work is tracked as issues and pull requests on the GitHub Project board "Sit & Drive".

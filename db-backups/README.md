@@ -4,11 +4,13 @@ Zipped database backups are stored in this folder.
 
 ## SitAndDrive.zip
 
-A full SQL Server backup (`SitAndDrive.bak`) of a new database created on 02.12.2026 from all 12 migrations up to `TranslateSeedTexts`, with the development seed:
+A full SQL Server backup (`SitAndDrive.bak`) of a new database created on 04.12.2026 from all 16 migrations up to `RecordWhoRejected`, with the development seed:
 
 - the company, the branch "Sarajevo - Centar", the country, manufacturers, models and 8 cars (data in Bosnian);
 - test users `admin@sitdrive.ba` (admin) and `customer@sitdrive.ba` (customer);
 - currencies (KM as the base, EUR with the fixed rate 1.95583) and approximate rates for USD, CHF, GBP and RSD.
+
+It has no reservations, invoices, payments or car photos yet.
 
 ## Restore
 
@@ -21,4 +23,4 @@ RESTORE DATABASE [SitAndDrive] FROM DISK = N'C:\path\to\SitAndDrive.bak' WITH RE
   MOVE 'SitAndDrive_log' TO N'C:\path\to\SitAndDrive_log.ldf';
 ```
 
-3. Point the API to it through the `ConnectionStrings__Main` environment variable.
+3. Restored to LocalDB as `SitAndDrive`, it is the database `appsettings.Development.json` already uses. Anywhere else, point the API to it through the `ConnectionStrings__Main` environment variable.
