@@ -6,6 +6,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from './services/auth.service';
 import { NotificationService } from './services/notification.service';
+import { SessionTimeoutService } from './services/session-timeout.service';
 import { ThemeService } from './services/theme.service';
 
 @Component({
@@ -23,7 +24,14 @@ import { ThemeService } from './services/theme.service';
   styleUrl: './app.scss'
 })
 export class App {
-  constructor(public auth: AuthService, public theme: ThemeService, private notify: NotificationService) {}
+  constructor(
+    public auth: AuthService,
+    public theme: ThemeService,
+    private notify: NotificationService,
+    sessionTimeout: SessionTimeoutService
+  ) {
+    sessionTimeout.start(); // sign-out after 15 minutes without activity, with a warning one minute before
+  }
 
   logout(): void {
     this.notify

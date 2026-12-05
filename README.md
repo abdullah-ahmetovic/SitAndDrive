@@ -19,7 +19,7 @@ Sit & Drive ("Sjedi i vozi") is a car rental web application. A customer finds a
 - downloads a revenue report for a chosen period as a PDF: every payment and refund and the totals in KM;
 - follows the background job that every night rejects pending reservations whose pickup day has passed, sees each of its runs and can start it at once.
 
-Both roles can switch between light and dark mode. The step by step flow is in [`dokumenti/flow.md`](dokumenti/flow.md).
+Both roles can switch between light and dark mode. After 15 minutes without activity the user is signed out, with a warning and a countdown one minute before ("Nastavi rad" keeps the session). The step by step flow is in [`dokumenti/flow.md`](dokumenti/flow.md).
 
 ## Technologies
 
