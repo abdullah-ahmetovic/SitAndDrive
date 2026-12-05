@@ -22,19 +22,19 @@ public sealed class RefreshTokenCommandHandler(
         var nowUtc = timeProvider.GetUtcNow().UtcDateTime;
 
         if (rt is null || rt.ExpiresAtUtc <= nowUtc)
-            throw new MarketConflictException("Refresh token je nevažeći ili je istekao.");
+            throw new MarketUnauthorizedException("Refresh token je nevažeći ili je istekao.");
 
         // (optional) Fingerprint check
         if (rt.Fingerprint is not null &&
             request.Fingerprint is not null &&
             rt.Fingerprint != request.Fingerprint)
         {
-            throw new MarketConflictException("Neispravan klijentski otisak.");
+            throw new MarketUnauthorizedException("Neispravan klijentski otisak.");
         }
 
         var person = rt.Person;
         if (person is null || !person.IsEnabled || person.IsDeleted)
-            throw new MarketConflictException("Korisnički nalog je nevažeći.");
+            throw new MarketUnauthorizedException("Korisnički nalog je nevažeći.");
 
         // 3) Rotation: revoke the old one
         rt.IsRevoked = true;

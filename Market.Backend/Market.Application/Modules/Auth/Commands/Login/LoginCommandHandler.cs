@@ -16,11 +16,11 @@ public sealed class LoginCommandHandler(
 
         var person = await ctx.People
             .FirstOrDefaultAsync(x => x.Email.ToLower() == email && x.IsEnabled && !x.IsDeleted, ct)
-            ?? throw new MarketConflictException(InvalidCredentialsMessage);
+            ?? throw new MarketUnauthorizedException(InvalidCredentialsMessage);
 
         var verify = hasher.VerifyHashedPassword(person, person.PasswordHash, request.Password);
         if (verify == PasswordVerificationResult.Failed)
-            throw new MarketConflictException(InvalidCredentialsMessage);
+            throw new MarketUnauthorizedException(InvalidCredentialsMessage);
 
         var tokens = jwt.IssueTokens(person);
 

@@ -33,7 +33,8 @@ public sealed class MarketExceptionHandler(
 
         // A rejected request (validation, not found, business rule) is expected, so it is a warning;
         // only an unexpected exception is an error.
-        if (ex is MarketNotFoundException or MarketConflictException or MarketBusinessRuleException or ValidationException)
+        if (ex is MarketNotFoundException or MarketConflictException or MarketBusinessRuleException or ValidationException
+            or MarketUnauthorizedException)
             logger.LogWarning("Request rejected: {Message} Path: {Path}, Method: {Method}, TraceId: {TraceId}, User: {User}",
                 ex.Message, ctx.Request.Path, ctx.Request.Method, traceId, user);
         else
@@ -45,6 +46,7 @@ public sealed class MarketExceptionHandler(
         ctx.Response.StatusCode = ex switch
         {
             MarketNotFoundException => StatusCodes.Status404NotFound,
+            MarketUnauthorizedException => StatusCodes.Status401Unauthorized,
             MarketConflictException or MarketBusinessRuleException => StatusCodes.Status409Conflict,
             ValidationException => StatusCodes.Status400BadRequest,
             _ => StatusCodes.Status500InternalServerError
@@ -65,6 +67,11 @@ public sealed class MarketExceptionHandler(
         {
             case MarketNotFoundException:
                 code = "not_found";
+                message = ex.Message;
+                break;
+
+            case MarketUnauthorizedException:
+                code = "unauthorized";
                 message = ex.Message;
                 break;
 
