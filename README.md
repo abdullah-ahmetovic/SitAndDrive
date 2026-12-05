@@ -24,6 +24,8 @@ Both roles can switch between light and dark mode. The step by step flow is in [
 |---|---|
 | Backend | .NET 8, ASP.NET Core Web API, Clean Architecture (`Market.API`, `Market.Application`, `Market.Domain`, `Market.Infrastructure`, `Market.Shared`) |
 | Application layer | CQRS with MediatR, FluentValidation in a pipeline behavior, one global exception handler |
+| Concurrency | A `Version` column on cars, customers, reservations and invoices: of two requests that change the same row at once only the first is saved, the other gets 409 |
+| Time | Days (pickup, return, "today") are counted in BiH time (`Europe/Sarajevo`), moments are saved in UTC |
 | Database | SQL Server (LocalDB for development), EF Core with migrations, soft delete through a global filter |
 | Security | JWT access token and refresh token, roles Admin and Customer |
 | Frontend | Angular 21, Angular Material, feature modules loaded on demand |

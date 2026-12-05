@@ -4,7 +4,7 @@ Zipped database backups are stored in this folder.
 
 ## SitAndDrive.zip
 
-A full SQL Server backup (`SitAndDrive.bak`) of a new database created on 04.12.2026 from all 16 migrations up to `RecordWhoRejected`, with the development seed:
+A full SQL Server backup (`SitAndDrive.bak`) of a new database created on 05.12.2026 from all 18 migrations up to `RemoveUnusedStatusColumns`, with the development seed:
 
 - the company, the branch "Sarajevo - Centar", the country, manufacturers, models and 8 cars (data in Bosnian);
 - test users `admin@sitdrive.ba` (admin) and `customer@sitdrive.ba` (customer);
