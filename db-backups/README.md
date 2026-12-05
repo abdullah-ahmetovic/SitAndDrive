@@ -8,9 +8,10 @@ A full SQL Server backup (`SitAndDrive.bak`) of a new database created on 05.12.
 
 - the company, the branch "Sarajevo - Centar", the country, manufacturers, models and 8 cars (data in Bosnian);
 - test users `admin@sitdrive.ba` (admin) and `customer@sitdrive.ba` (customer);
-- currencies (KM as the base, EUR with the fixed rate 1.95583) and approximate rates for USD, CHF, GBP and RSD.
+- currencies (KM as the base, EUR with the fixed rate 1.95583) and approximate rates for USD, CHF, GBP and RSD;
+- demo rentals of the test customer, dated from 05.12.2026: four finished rentals with invoices (paid in KM and in EUR, one partial refund, one review), an approved rental that can be closed, and a pending, a cancelled and a rejected reservation.
 
-It has no reservations, invoices, payments or car photos yet.
+It has no car photos.
 
 ## Restore
 
