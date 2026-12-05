@@ -1,0 +1,91 @@
+<div class="jobs-container">
+  <h2>Pozadinski procesi</h2>
+  <p class="hint">
+    Proces se pokreće sam pri pokretanju aplikacije i svaki dan u 00:05. Rezervacije na čekanju kojima je prošao datum
+    preuzimanja odbija sistem, jer ih niko nije odobrio na vrijeme.
+  </p>
+
+  <mat-card class="job-card">
+    <mat-card-content>
+      <div class="job-row">
+        <div>
+          <h3>{{ jobName }}</h3>
+          @if (nextRunUtc) {
+            <p class="hint">Sljedeće pokretanje: <strong>{{ nextRunUtc | date: 'dd.MM.yyyy. HH:mm' }}</strong></p>
+          }
+        </div>
+        <button mat-raised-button color="primary" type="button" (click)="runNow()" [disabled]="running">
+          <mat-icon>play_arrow</mat-icon> Pokreni sada
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card class="job-card">
+    <mat-card-content>
+      <mat-form-field>
+        <mat-label>Rezultat</mat-label>
+        <mat-select [(ngModel)]="statusFilter" (selectionChange)="applyFilter()">
+          <mat-option [value]="null">-- Svi --</mat-option>
+          @for (s of statuses; track s) {
+            <mat-option [value]="s">{{ statusLabels[s] }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </mat-card-content>
+  </mat-card>
+
+  @if (loading) {
+    <div class="spinner-wrapper"><mat-spinner diameter="40"></mat-spinner></div>
+  }
+  @if (errorMessage) {
+    <p class="error">{{ errorMessage }}</p>
+  }
+
+  <div class="table-container">
+    <table mat-table [dataSource]="runs">
+      <ng-container matColumnDef="startedAtUtc">
+        <th mat-header-cell *matHeaderCellDef>Početak</th>
+        <td mat-cell *matCellDef="let run">{{ run.startedAtUtc | date: 'dd.MM.yyyy. HH:mm:ss' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="finishedAtUtc">
+        <th mat-header-cell *matHeaderCellDef>Kraj</th>
+        <td mat-cell *matCellDef="let run">{{ run.finishedAtUtc ? (run.finishedAtUtc | date: 'dd.MM.yyyy. HH:mm:ss') : '-' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="trigger">
+        <th mat-header-cell *matHeaderCellDef>Pokrenuo</th>
+        <td mat-cell *matCellDef="let run">{{ triggerLabels[run.trigger] }}</td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Rezultat</th>
+        <td mat-cell *matCellDef="let run">
+          <span class="status" [class.ok]="run.status === JobRunStatus.Succeeded" [class.failed]="run.status === JobRunStatus.Failed">
+            {{ statusLabels[run.status] }}
+          </span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="processedCount">
+        <th mat-header-cell *matHeaderCellDef>Odbijeno rezervacija</th>
+        <td mat-cell *matCellDef="let run">{{ run.processedCount }}</td>
+      </ng-container>
+      <ng-container matColumnDef="error">
+        <th mat-header-cell *matHeaderCellDef>Greška</th>
+        <td mat-cell *matCellDef="let run">{{ run.error || '-' }}</td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell no-data" [attr.colspan]="displayedColumns.length">Proces još nije pokrenut.</td>
+      </tr>
+    </table>
+  </div>
+
+  <mat-paginator
+    [length]="totalItems"
+    [pageSize]="pageSize"
+    [pageIndex]="page - 1"
+    [pageSizeOptions]="[10, 20, 50]"
+    (page)="onPageChange($event)">
+  </mat-paginator>
+</div>

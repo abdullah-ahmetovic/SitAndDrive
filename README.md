@@ -14,7 +14,8 @@ Sit & Drive ("Sjedi i vozi") is a car rental web application. A customer finds a
 - adds, edits and deletes cars, uploads their photos and imports or exports the car list as CSV;
 - approves or rejects reservations, closes a rental (the invoice is created), records payments and refunds;
 - keeps the exchange rate list and the application settings (rental length, cancellation deadline, deposit);
-- sees the dashboard: reservations by status, revenue by month, most rented cars and recent transactions.
+- sees the dashboard: reservations by status, revenue by month, most rented cars and recent transactions;
+- follows the background job that every night rejects pending reservations whose pickup day has passed, sees each of its runs and can start it at once.
 
 Both roles can switch between light and dark mode. The step by step flow is in [`dokumenti/flow.md`](dokumenti/flow.md).
 
