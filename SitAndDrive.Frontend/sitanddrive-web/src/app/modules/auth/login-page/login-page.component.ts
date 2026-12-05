@@ -63,7 +63,7 @@ export class LoginPageComponent {
       timeout(5000),
       catchError((err: unknown) => {
         if (err instanceof HttpErrorResponse) {
-          if (err.status === 401 || err.status === 409) {
+          if (err.status === 401) {
             this.errorMessage = 'Pogrešan email ili lozinka.';
           } else if (err.status === 0) {
             this.errorMessage = 'Server nije dostupan. Provjerite vezu i pokušajte ponovo.';
