@@ -65,6 +65,10 @@ public static class DependencyInjection
         services.AddScoped<ICurrencyConverter, CurrencyConverter>();
         AddExchangeRateProvider(services, configuration);
 
+        // Daily background job; not in the test environments, where tests start it by hand.
+        if (!env.IsTest())
+            services.AddHostedService<Jobs.ExpiredReservationsScheduler>();
+
         return services;
     }
 

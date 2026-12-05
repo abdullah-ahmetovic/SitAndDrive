@@ -1,0 +1,65 @@
+.jobs-container {
+  padding: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+
+  h2 {
+    margin: 0 0 8px;
+  }
+}
+
+.hint {
+  margin: 0 0 16px;
+  color: var(--app-text-secondary);
+}
+
+.job-card {
+  margin-bottom: 16px;
+
+  h3 {
+    margin: 0 0 4px;
+  }
+}
+
+.job-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.spinner-wrapper {
+  display: flex;
+  justify-content: center;
+  padding: 16px;
+}
+
+.table-container {
+  overflow-x: auto;
+
+  table {
+    width: 100%;
+  }
+}
+
+.status {
+  font-weight: 500;
+
+  &.ok {
+    color: #2e7d32;
+  }
+
+  &.failed {
+    color: #c62828;
+  }
+}
+
+.no-data {
+  padding: 16px;
+  text-align: center;
+}
+
+.error {
+  color: #c62828;
+}

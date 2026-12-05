@@ -24,6 +24,7 @@ public interface IAppDbContext
     DbSet<Invoice> Invoices { get; }
     DbSet<CarReview> CarReviews { get; }
     DbSet<Transaction> Transactions { get; }
+    DbSet<BackgroundJobRun> BackgroundJobRuns { get; }
 
     DbSet<RefreshTokenEntity> RefreshTokens { get; }
 
