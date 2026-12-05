@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpEventType } from '@angular/common/http';
 import { MatButtonModule } from '@angular/material/button';
@@ -16,7 +16,8 @@ const MAX_SIZE_MB = 5;
 const MAX_IMAGES = 10;
 
 /**
- * Admin management of a car's photos: upload with a progress bar, choose the main photo, delete.
+ * Admin management of a car's photos: choose a photo with the button or drag it onto the drop zone,
+ * see a preview, upload it with a progress bar, choose the main photo, delete.
  */
 @Component({
   selector: 'app-car-images',
@@ -25,7 +26,7 @@ const MAX_IMAGES = 10;
   templateUrl: './car-images.component.html',
   styleUrl: './car-images.component.scss'
 })
-export class CarImagesComponent implements OnInit {
+export class CarImagesComponent implements OnInit, OnDestroy {
   @Input({ required: true }) carId!: number;
 
   images: CarImage[] = [];
@@ -35,10 +36,24 @@ export class CarImagesComponent implements OnInit {
   error = '';
   readonly maxImages = MAX_IMAGES;
 
+  /** The photo chosen but not uploaded yet, and its preview made in the browser. */
+  selectedFile: File | null = null;
+  previewUrl: string | null = null;
+  /** True while a file is dragged over the drop zone, to highlight it. */
+  dragging = false;
+
   constructor(private carService: CarService, private notify: NotificationService) {}
 
   ngOnInit(): void {
     this.load();
+  }
+
+  ngOnDestroy(): void {
+    this.clearSelection();
+  }
+
+  get canAdd(): boolean {
+    return this.progress === null && this.images.length < MAX_IMAGES;
   }
 
   imageUrl(image: CarImage): string {
@@ -49,10 +64,47 @@ export class CarImagesComponent implements OnInit {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
     input.value = ''; // the same file can be chosen again
-    if (!file) {
-      return;
+    if (file) {
+      this.choose(file);
     }
+  }
 
+  // The browser opens a dropped file itself unless dragover and drop call preventDefault.
+  onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    this.dragging = this.canAdd;
+  }
+
+  onDragLeave(): void {
+    this.dragging = false;
+  }
+
+  onDrop(event: DragEvent): void {
+    event.preventDefault();
+    this.dragging = false;
+    const file = event.dataTransfer?.files[0];
+    if (file && this.canAdd) {
+      this.choose(file);
+    }
+  }
+
+  /** Uploads the chosen photo after the preview. */
+  uploadSelected(): void {
+    if (this.selectedFile) {
+      this.upload(this.selectedFile);
+    }
+  }
+
+  clearSelection(): void {
+    if (this.previewUrl) {
+      URL.revokeObjectURL(this.previewUrl); // frees the memory of the preview
+    }
+    this.selectedFile = null;
+    this.previewUrl = null;
+  }
+
+  /** The same checks for a chosen and a dropped file; a valid file gets a preview. */
+  private choose(file: File): void {
     this.error = '';
     if (!ALLOWED_TYPES.includes(file.type)) {
       this.error = 'Dozvoljene su samo slike JPG, PNG ili WEBP.';
@@ -63,7 +115,9 @@ export class CarImagesComponent implements OnInit {
       return;
     }
 
-    this.upload(file);
+    this.clearSelection();
+    this.selectedFile = file;
+    this.previewUrl = URL.createObjectURL(file);
   }
 
   setMain(image: CarImage): void {
@@ -103,6 +157,7 @@ export class CarImagesComponent implements OnInit {
           this.progress = event.total ? Math.round((100 * event.loaded) / event.total) : 0;
         } else if (event.type === HttpEventType.Response) {
           this.progress = null;
+          this.clearSelection();
           this.notify.success('Slika je dodana.');
           this.load();
         }
