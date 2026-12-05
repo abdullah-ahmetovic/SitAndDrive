@@ -30,7 +30,7 @@ Both roles can switch between light and dark mode. The step by step flow is in [
 | Time | Days (pickup, return, "today") are counted in BiH time (`Europe/Sarajevo`), moments are saved in UTC |
 | Database | SQL Server (LocalDB for development), EF Core with migrations, soft delete through a global filter |
 | Security | JWT access token and refresh token, roles Admin and Customer |
-| Frontend | Angular 21, Angular Material, feature modules loaded on demand |
+| Frontend | Angular 21, Angular Material, feature modules loaded on demand, Chart.js for the dashboard charts |
 | Tests | xUnit unit and integration tests in `Market.Tests` |
 
 ## Run the application

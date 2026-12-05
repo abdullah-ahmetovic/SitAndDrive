@@ -74,75 +74,10 @@
   }
 }
 
-.columns {
-  display: flex;
-  gap: 8px;
-  align-items: flex-end;
-  height: 220px;
-}
-
-.column {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  height: 100%;
-
-  .amount {
-    font-size: 12px;
-    color: #444;
-  }
-
-  .bar-area {
-    flex: 1;
-    width: 100%;
-    display: flex;
-    align-items: flex-end;
-  }
-
-  .bar {
-    width: 100%;
-    background: #3f51b5;
-    border-radius: 4px 4px 0 0;
-    min-height: 2px;
-  }
-
-  .month {
-    font-size: 12px;
-    color: var(--app-text-secondary);
-    margin-top: 4px;
-    white-space: nowrap;
-  }
-}
-
-.row {
-  display: grid;
-  grid-template-columns: 100px 1fr 40px;
-  align-items: center;
-  gap: 8px;
-  margin: 8px 0;
-}
-
-.row-track {
-  background: var(--app-divider);
-  border-radius: 4px;
-  height: 18px;
-}
-
-.row-bar {
-  height: 100%;
-  border-radius: 4px;
-  background: #3f51b5;
-
-  &.status-0 { background: #f9a825; }
-  &.status-1 { background: #2e7d32; }
-  &.status-2 { background: #c62828; }
-  &.status-3 { background: #757575; }
-  &.status-4 { background: #3f51b5; }
-}
-
-.row-value {
-  text-align: right;
+/* Chart.js fills its container, so the container sets the height. */
+.chart-box {
+  position: relative;
+  height: 240px;
 }
 
 
@@ -155,20 +90,17 @@
 }
 
 .donut {
+  position: relative;
   width: 200px;
   height: 200px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   flex-shrink: 0;
 }
 
 .donut-hole {
-  width: 130px;
-  height: 130px;
-  border-radius: 50%;
-  background: var(--app-surface);
+  /* The total in the middle of the doughnut; clicks go through to the chart for its tooltips. */
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
   display: flex;
   flex-direction: column;
   align-items: center;
