@@ -1,0 +1,45 @@
+.qr-card {
+  margin-bottom: 16px;
+}
+
+.qr-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: center;
+}
+
+.qr-image {
+  width: 160px;
+  height: 160px;
+  /* White around the code, so it can be scanned in dark mode too. */
+  background: #fff;
+  padding: 8px;
+  border-radius: 8px;
+}
+
+.qr-text {
+  flex: 1;
+  min-width: 220px;
+
+  h3 {
+    margin: 0 0 4px;
+  }
+}
+
+.hint {
+  margin: 0 0 8px;
+  color: var(--app-text-secondary);
+}
+
+.link {
+  margin: 0 0 12px;
+  font-family: monospace;
+  word-break: break-all;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

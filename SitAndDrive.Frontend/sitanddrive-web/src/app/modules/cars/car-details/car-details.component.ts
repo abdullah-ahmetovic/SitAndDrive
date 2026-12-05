@@ -13,6 +13,7 @@ import { CarService } from '../../../services/car.service';
 import { ReservationService } from '../../../services/reservation.service';
 import { CarAvailability, CarDetails, CarTransmission, EntityStatus } from '../../../models/car.model';
 import { localDay, toDay } from '../../../validators/form-validators';
+import { CarQrCodeComponent } from '../car-qr-code/car-qr-code.component';
 
 @Component({
   selector: 'app-car-details',
@@ -27,6 +28,7 @@ import { localDay, toDay } from '../../../validators/form-validators';
     MatIconModule,
     MatInputModule,
     MatProgressSpinnerModule,
+    CarQrCodeComponent,
   ],
   templateUrl: './car-details.component.html',
   styleUrl: './car-details.component.scss'

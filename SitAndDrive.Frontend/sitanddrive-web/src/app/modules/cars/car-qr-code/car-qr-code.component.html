@@ -1,0 +1,22 @@
+<mat-card class="qr-card">
+  <mat-card-content>
+    <div class="qr-row">
+      @if (qrDataUrl) {
+        <img class="qr-image" [src]="qrDataUrl" [alt]="'QR kod za ' + carName">
+      }
+      <div class="qr-text">
+        <h3>Podijeli auto</h3>
+        <p class="hint">Skenirajte kod kamerom telefona da otvorite ovu stranicu ili pošaljite link.</p>
+        <p class="link">{{ link }}</p>
+        <div class="actions">
+          <button mat-stroked-button type="button" (click)="copyLink()">
+            <mat-icon>content_copy</mat-icon> Kopiraj link
+          </button>
+          <a mat-stroked-button [href]="qrDataUrl" [attr.download]="fileName">
+            <mat-icon>download</mat-icon> Preuzmi QR kod
+          </a>
+        </div>
+      </div>
+    </div>
+  </mat-card-content>
+</mat-card>

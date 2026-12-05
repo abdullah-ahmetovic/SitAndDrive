@@ -6,6 +6,7 @@ Sit & Drive ("Sjedi i vozi") is a car rental web application. A customer finds a
 
 **Customer**
 - browses the car catalogue with filters (branch, make, model, year, price, free dates) and sorting, and opens a car's details and photo gallery;
+- shares a car with a QR code on its page (scanned with a phone it opens the same page), copies the link or downloads the code as a PNG;
 - registers, signs in and books a car after an availability check;
 - follows the status of their reservations and cancels one until pickup;
 - picks the payment currency of the invoice, downloads the invoice as a PDF and reviews the rental after it is closed.
