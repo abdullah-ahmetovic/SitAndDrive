@@ -45,7 +45,7 @@
           <div><dt>Potrošnja</dt><dd>{{ car.fuelConsumption | number:'1.1-1' }} L/100 km</dd></div>
           <div><dt>Poslovnica</dt><dd>{{ car.branchName }}</dd></div>
           <div><dt>Tablica</dt><dd>{{ car.licensePlate }}</dd></div>
-          <div><dt>Cijena/dan</dt><dd>{{ car.pricePerDay | number:'1.2-2' }} KM</dd></div>
+          <div><dt>Cijena/dan</dt><dd>{{ car.pricePerDay | money }}</dd></div>
         </dl>
       </mat-card-content>
     </mat-card>
@@ -59,7 +59,7 @@
         @if (isActive) {
           @if (car.depositAmount > 0) {
             <p class="deposit">
-              Kaucija: {{ car.depositAmount | number:'1.2-2' }} KM. Uzima se na šalteru pri preuzimanju
+              Kaucija: {{ car.depositAmount | money }}. Uzima se na šalteru pri preuzimanju
               i vraća se nakon što se auto vrati neoštećeno.
             </p>
           }

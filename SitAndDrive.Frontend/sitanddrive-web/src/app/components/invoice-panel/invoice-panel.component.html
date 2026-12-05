@@ -7,9 +7,9 @@
       </div>
       <p>{{ invoice.customerName }}, {{ invoice.carName }} ({{ invoice.licensePlate }})</p>
       <p>Dana: {{ invoice.daysUsed }}</p>
-      <p>Osnovica: {{ invoice.basePrice | number:'1.2-2' }} KM</p>
-      <p>Popust: {{ invoice.discount | number:'1.2-2' }} KM</p>
-      <p class="total">Ukupno: {{ invoice.totalPrice | number:'1.2-2' }} KM</p>
+      <p>Osnovica: {{ invoice.basePrice | money }}</p>
+      <p>Popust: {{ invoice.discount | money }}</p>
+      <p class="total">Ukupno: {{ invoice.totalPrice | money }}</p>
 
       <div class="payment">
         @if (!invoice.isPaid) {
@@ -76,7 +76,7 @@
                 <td>{{ methodLabel(t.paymentMethod) }}{{ t.approvalNumber ? ' #' + t.approvalNumber : '' }}</td>
                 <td>{{ isRefund(t) ? '-' : '' }}{{ t.amount | number:'1.2-2' }} {{ label(t.currencyCode) }}</td>
                 <td>{{ t.exchangeRate | number:'1.2-6' }}</td>
-                <td>{{ isRefund(t) ? '-' : '' }}{{ t.amountInBase | number:'1.2-2' }} KM</td>
+                <td>{{ isRefund(t) ? '-' : '' }}{{ t.amountInBase | money }}</td>
                 <td>{{ t.reason || '' }}</td>
               </tr>
             }

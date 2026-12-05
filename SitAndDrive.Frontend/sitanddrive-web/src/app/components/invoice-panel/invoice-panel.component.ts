@@ -18,6 +18,7 @@ import {
 import { CurrencyService } from '../../services/currency.service';
 import { ReservationService } from '../../services/reservation.service';
 import { NotificationService } from '../../services/notification.service';
+import { MoneyPipe } from '../../pipes/money.pipe';
 
 /**
  * Invoice of a closed rental. The invoice is in KM. Before the payment the owner or the admin chooses the
@@ -27,7 +28,7 @@ import { NotificationService } from '../../services/notification.service';
 @Component({
   selector: 'app-invoice-panel',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  imports: [MoneyPipe, CommonModule, FormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule],
   templateUrl: './invoice-panel.component.html',
   styleUrl: './invoice-panel.component.scss',
 })
