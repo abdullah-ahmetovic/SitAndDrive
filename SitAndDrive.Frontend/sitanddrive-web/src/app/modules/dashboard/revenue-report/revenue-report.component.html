@@ -1,0 +1,20 @@
+<mat-card class="revenue-report">
+  <h3>Izvještaj o prihodu (PDF)</h3>
+  <p class="hint">Sve uplate i povrati u izabranom periodu, sa zbirom u KM.</p>
+  <div class="period">
+    <mat-form-field>
+      <mat-label>Od</mat-label>
+      <input matInput type="date" [max]="to || today" [(ngModel)]="from">
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Do</mat-label>
+      <input matInput type="date" [min]="from" [(ngModel)]="to">
+    </mat-form-field>
+    <button mat-raised-button color="primary" type="button" (click)="download()" [disabled]="!!periodError || downloading">
+      <mat-icon>picture_as_pdf</mat-icon> Preuzmi PDF
+    </button>
+  </div>
+  @if (periodError) {
+    <p class="error">{{ periodError }}</p>
+  }
+</mat-card>

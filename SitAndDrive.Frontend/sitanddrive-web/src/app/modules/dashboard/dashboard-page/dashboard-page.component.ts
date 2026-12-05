@@ -8,6 +8,7 @@ import { finalize } from 'rxjs/operators';
 import { Dashboard, RecentTransaction } from '../../../models/dashboard.model';
 import { RESERVATION_STATUS_LABELS, ReservationStatus, TransactionType } from '../../../models/reservation.model';
 import { DashboardService } from '../../../services/dashboard.service';
+import { RevenueReportComponent } from '../revenue-report/revenue-report.component';
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'avg', 'sep', 'okt', 'nov', 'dec'];
 
@@ -25,7 +26,7 @@ interface ChartBar {
 @Component({
   selector: 'app-dashboard-page',
   standalone: true,
-  imports: [CommonModule, RouterModule, MatCardModule, MatIconModule, MatProgressSpinnerModule],
+  imports: [CommonModule, RouterModule, MatCardModule, MatIconModule, MatProgressSpinnerModule, RevenueReportComponent],
   templateUrl: './dashboard-page.component.html',
   styleUrl: './dashboard-page.component.scss',
 })
