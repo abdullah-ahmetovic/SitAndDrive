@@ -46,30 +46,12 @@
       <mat-card class="chart">
         <h3>Prihod po mjesecima (KM)</h3>
         <p class="hint">Uplate minus povrati, u KM, za zadnjih 6 mjeseci.</p>
-        <div class="columns">
-          @for (bar of revenueBars; track bar.label) {
-            <div class="column" [title]="bar.label + ': ' + (bar.value | number:'1.2-2') + ' KM'">
-              <span class="amount">{{ bar.value | number:'1.0-0' }}</span>
-              <div class="bar-area">
-                <div class="bar" [style.height.%]="bar.percent"></div>
-              </div>
-              <span class="month">{{ bar.label }}</span>
-            </div>
-          }
-        </div>
+        <div class="chart-box"><canvas #revenueCanvas></canvas></div>
       </mat-card>
 
       <mat-card class="chart">
         <h3>Rezervacije po statusu</h3>
-        @for (bar of statusBars; track bar.status) {
-          <div class="row">
-            <span class="row-label">{{ bar.label }}</span>
-            <div class="row-track">
-              <div [class]="statusClass(bar.status)" [style.width.%]="bar.percent"></div>
-            </div>
-            <span class="row-value">{{ bar.value }}</span>
-          </div>
-        }
+        <div class="chart-box"><canvas #statusCanvas></canvas></div>
       </mat-card>
     </div>
 
@@ -81,7 +63,8 @@
           <p class="hint">Još nema završenih najmova.</p>
         } @else {
           <div class="donut-row">
-            <div class="donut" [style.background]="donutBackground">
+            <div class="donut">
+              <canvas #topCarsCanvas></canvas>
               <div class="donut-hole">
                 <span class="donut-value">{{ totalTopRentals }}</span>
                 <span class="donut-label">{{ rentalsWord(totalTopRentals) }}</span>
