@@ -435,6 +435,10 @@ namespace Market.Infrastructure.Migrations
                     b.Property<int>("Transmission")
                         .HasColumnType("int");
 
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
                     b.Property<string>("Vin")
                         .IsRequired()
                         .HasMaxLength(40)
@@ -476,6 +480,7 @@ namespace Market.Infrastructure.Migrations
                             PowerKw = 81.0,
                             Status = 0,
                             Transmission = 0,
+                            Version = 0,
                             Vin = "WVWZZZ1KZFW000001",
                             Year = 2018
                         },
@@ -495,6 +500,7 @@ namespace Market.Infrastructure.Migrations
                             PowerKw = 135.0,
                             Status = 0,
                             Transmission = 1,
+                            Version = 0,
                             Vin = "WBA8E9C50GK000002",
                             Year = 2020
                         },
@@ -514,6 +520,7 @@ namespace Market.Infrastructure.Migrations
                             PowerKw = 150.0,
                             Status = 0,
                             Transmission = 1,
+                            Version = 0,
                             Vin = "WDDWF4KB1FR000003",
                             Year = 2021
                         },
@@ -533,6 +540,7 @@ namespace Market.Infrastructure.Migrations
                             PowerKw = 110.0,
                             Status = 0,
                             Transmission = 1,
+                            Version = 0,
                             Vin = "WAUZZZ8K9FA000004",
                             Year = 2019
                         },
@@ -552,6 +560,7 @@ namespace Market.Infrastructure.Migrations
                             PowerKw = 103.0,
                             Status = 0,
                             Transmission = 0,
+                            Version = 0,
                             Vin = "JTDKN3DU5A0000005",
                             Year = 2022
                         },
@@ -571,6 +580,7 @@ namespace Market.Infrastructure.Migrations
                             PowerKw = 95.0,
                             Status = 0,
                             Transmission = 0,
+                            Version = 0,
                             Vin = "2HGFC2F59MH000006",
                             Year = 2021
                         },
@@ -590,6 +600,7 @@ namespace Market.Infrastructure.Migrations
                             PowerKw = 140.0,
                             Status = 0,
                             Transmission = 1,
+                            Version = 0,
                             Vin = "WVWZZZ3CZWE000007",
                             Year = 2023
                         },
@@ -609,6 +620,7 @@ namespace Market.Infrastructure.Migrations
                             PowerKw = 195.0,
                             Status = 0,
                             Transmission = 1,
+                            Version = 0,
                             Vin = "5UXCR6C05L9000008",
                             Year = 2022
                         });
@@ -964,6 +976,10 @@ namespace Market.Infrastructure.Migrations
                     b.Property<int>("PersonId")
                         .HasColumnType("int");
 
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CountryId");
@@ -1075,6 +1091,10 @@ namespace Market.Infrastructure.Migrations
                     b.Property<decimal>("TotalPrice")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -1296,6 +1316,10 @@ namespace Market.Infrastructure.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
                         .HasColumnType("int");
 
                     b.HasKey("Id");

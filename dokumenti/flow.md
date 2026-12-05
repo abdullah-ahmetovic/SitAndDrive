@@ -14,6 +14,8 @@ Roles: Customer and Admin.
 
 The admin also manages the cars (photos with a main photo, CSV import and export), and has a dashboard, the exchange rate list and the application settings. A car that has reservations cannot be deleted; it can be marked inactive instead.
 
+If two requests change the same reservation, invoice, car or customer at the same moment (two admins, a double click), only the first one is saved and the other gets "try again" (409); each of these rows has a `Version` that grows on every save.
+
 Days (pickup, return, "today") are calendar days in Bosnia and Herzegovina, so a day starts at 00:00 here and not at 00:00 UTC. Moments (when a reservation was made, approved or paid) are saved in UTC and shown in local time.
 
 Each step is tracked as an issue on the GitHub Project board.

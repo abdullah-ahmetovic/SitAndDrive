@@ -3,7 +3,7 @@ using Market.Domain.Entities.Finance;
 
 namespace Market.Domain.SitDrive.Entities;
 
-public sealed class Invoice : BaseEntity, ITenant
+public sealed class Invoice : BaseEntity, ITenant, IVersioned
 {
     public int FirmId { get; set; }
 
@@ -26,4 +26,6 @@ public sealed class Invoice : BaseEntity, ITenant
     public CurrencyEntity Currency { get; set; } = default!;
 
     public ICollection<Transaction> Transactions { get; set; } = new List<Transaction>();
+
+    public int Version { get; set; }
 }
