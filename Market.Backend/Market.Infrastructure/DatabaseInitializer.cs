@@ -32,6 +32,8 @@ public static class DatabaseInitializer
         if (env.IsDevelopment())
         {
             await DynamicDataSeeder.SeedAsync(ctx, hasher);
+            // Demo rentals, so closing a rental, payments, refunds and the dashboard can be tried on the first start.
+            await DemoDataSeeder.SeedAsync(ctx, scope.ServiceProvider.GetRequiredService<TimeProvider>());
         }
     }
 }

@@ -63,6 +63,8 @@ Open `http://localhost:4200`. The `testing` configuration calls the API at `http
 
 A new customer can also register on the Registracija page.
 
+**Demo data.** On the first start in Development the API also adds demo rentals of the test customer, counted from that day, so every screen can be tried at once: finished rentals with invoices paid in KM and EUR (one partial refund, one review), an approved rental the administrator can close today, and a pending, a cancelled and a rejected reservation. A database that already has reservations gets nothing. For a clean start, delete the LocalDB database `SitAndDrive` and start the API again.
+
 ## Configuration and secrets
 
 | File | Purpose |
