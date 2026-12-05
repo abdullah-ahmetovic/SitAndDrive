@@ -1,5 +1,6 @@
 using FluentValidation.TestHelper;
 using Market.Application.Abstractions;
+using Market.Application.Common;
 using Market.Application.Common.Exceptions;
 using Market.Application.Modules.SitDrive.Reservations.Commands.CreateReservation;
 using Market.Domain.SitDrive.Entities;
@@ -151,7 +152,7 @@ public class CreateReservationTests
     }
 
     [Theory]
-    [InlineData(1, 2, true)]   // today is 1 June
+    [InlineData(2, 3, true)]   // today is 1 June, so the earliest pickup is 2 June
     [InlineData(5, 6, true)]
     [InlineData(5, 5, false)]  // same day
     [InlineData(6, 5, false)]  // return before pickup
@@ -191,6 +192,33 @@ public class CreateReservationTests
         await Create(context, 99, 15, 17);
 
         Assert.Equal(2, await context.Reservations.CountAsync());
+    }
+
+    [Fact]
+    public void Validator_PickupToday_IsRejected()
+    {
+        var validator = new CreateReservationCommandValidator(Clock);
+
+        var result = validator.TestValidate(
+            new CreateReservationCommand(CarId, new DateTime(2030, 6, 1), new DateTime(2030, 6, 3)));
+
+        result.ShouldHaveValidationErrorFor(x => x.PickupDate).WithErrorMessage("Preuzimanje je moguće najranije sutra.");
+    }
+
+    [Fact]
+    public void Validator_CountsTodayInBosnianTime()
+    {
+        // 23:30 UTC on 1 June is 01:30 on 2 June in BiH (summer time, UTC+2),
+        // so today is already 2 June and the earliest pickup is 3 June.
+        var clock = new FakeTimeProvider(new DateTimeOffset(2030, 6, 1, 23, 30, 0, TimeSpan.Zero));
+        clock.SetLocalTimeZone(BosniaTimeProvider.Zone);
+        var validator = new CreateReservationCommandValidator(clock);
+
+        var secondJune = validator.Validate(new CreateReservationCommand(CarId, new DateTime(2030, 6, 2), new DateTime(2030, 6, 4)));
+        var thirdJune = validator.Validate(new CreateReservationCommand(CarId, new DateTime(2030, 6, 3), new DateTime(2030, 6, 5)));
+
+        Assert.False(secondJune.IsValid);
+        Assert.True(thirdJune.IsValid);
     }
 
     [Fact]

@@ -9,7 +9,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { LookupService } from '../../../services/lookup.service';
 import { LookupItem } from '../../../models/car.model';
-import { toDay } from '../../../validators/form-validators';
+import { localDay, toDay } from '../../../validators/form-validators';
 
 @Component({
   selector: 'app-search-bar',
@@ -32,7 +32,8 @@ export class SearchBarComponent implements OnInit {
   pickupDate = '';
   returnDate = '';
   error = '';
-  today = new Date().toISOString().slice(0, 10);
+  // The earliest pickup is tomorrow, like the backend rule.
+  tomorrow = localDay(1);
 
   constructor(private lookupService: LookupService, private router: Router) {}
 
@@ -47,8 +48,8 @@ export class SearchBarComponent implements OnInit {
       this.error = 'Odaberite datum preuzimanja i povratka.';
       return;
     }
-    if (toDay(this.pickupDate) < toDay(this.today)) {
-      this.error = 'Datum preuzimanja ne može biti u prošlosti.';
+    if (toDay(this.pickupDate) < toDay(this.tomorrow)) {
+      this.error = 'Preuzimanje je moguće najranije sutra.';
       return;
     }
     if (toDay(this.returnDate) <= toDay(this.pickupDate)) {

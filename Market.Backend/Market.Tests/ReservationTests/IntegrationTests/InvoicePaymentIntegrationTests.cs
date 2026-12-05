@@ -61,13 +61,13 @@ public class InvoicePaymentIntegrationTests
         {
             var db = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
             var reservation = await db.Reservations.SingleAsync(x => x.Id == id);
-            reservation.PlannedPickupDate = DateTime.UtcNow.Date.AddDays(-3);
+            reservation.PlannedPickupDate = TestDates.Today.AddDays(-3);
             await db.SaveChangesAsync();
         }
 
         var close = await admin.PostAsJsonAsync($"{ReservationsUrl}/{id}/close", new
         {
-            returnedDate = DateTime.UtcNow.Date.ToString("yyyy-MM-dd"),
+            returnedDate = TestDates.Today.ToString("yyyy-MM-dd"),
             discount = 0
         });
         close.EnsureSuccessStatusCode();

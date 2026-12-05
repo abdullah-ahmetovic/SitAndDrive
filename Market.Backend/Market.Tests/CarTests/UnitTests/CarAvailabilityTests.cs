@@ -120,19 +120,22 @@ public class CarAvailabilityTests
     }
 
     [Fact]
-    public void Validator_PastPickupOrReturnBeforePickup_HasErrors()
+    public void Validator_PickupBeforeTomorrowOrReturnBeforePickup_HasErrors()
     {
         var clock = new FakeTimeProvider(new DateTimeOffset(2030, 6, 10, 12, 0, 0, TimeSpan.Zero));
         var validator = new GetCarAvailabilityQueryValidator(clock);
 
         var valid = validator.TestValidate(
-            new GetCarAvailabilityQuery(CarId, new DateTime(2030, 6, 10), new DateTime(2030, 6, 11)));
+            new GetCarAvailabilityQuery(CarId, new DateTime(2030, 6, 11), new DateTime(2030, 6, 12)));
+        var today = validator.TestValidate(
+            new GetCarAvailabilityQuery(CarId, new DateTime(2030, 6, 10), new DateTime(2030, 6, 12)));
         var past = validator.TestValidate(
             new GetCarAvailabilityQuery(CarId, new DateTime(2030, 6, 9), new DateTime(2030, 6, 11)));
         var sameDay = validator.TestValidate(
             new GetCarAvailabilityQuery(CarId, new DateTime(2030, 6, 12), new DateTime(2030, 6, 12)));
 
         valid.ShouldNotHaveAnyValidationErrors();
+        today.ShouldHaveValidationErrorFor(x => x.From);
         past.ShouldHaveValidationErrorFor(x => x.From);
         sameDay.ShouldHaveValidationErrorFor(x => x.To);
     }

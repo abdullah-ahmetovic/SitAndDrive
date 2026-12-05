@@ -21,7 +21,7 @@ import {
   ReservationStatus
 } from '../../../models/reservation.model';
 import { NotificationService } from '../../../services/notification.service';
-import { fieldError, maxDecimals, notFutureDate, toDay } from '../../../validators/form-validators';
+import { fieldError, localDay, maxDecimals, notFutureDate, toDay } from '../../../validators/form-validators';
 
 @Component({
   selector: 'app-reservation-admin',
@@ -62,7 +62,7 @@ export class ReservationAdminComponent implements OnInit {
     label
   }));
 
-  today = new Date().toISOString().slice(0, 10);
+  today = localDay();
   closing?: ReservationListItem;
   closeError = '';
   readonly fieldError = fieldError;

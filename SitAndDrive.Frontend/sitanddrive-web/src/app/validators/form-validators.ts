@@ -52,6 +52,16 @@ export function minAge(years: number): ValidatorFn {
   };
 }
 
+/**
+ * A calendar day as yyyy-MM-dd in local time (BiH), e.g. localDay(1) is tomorrow.
+ * new Date().toISOString() would give the UTC day, which is still yesterday between 00:00 and 01:00 here.
+ */
+export function localDay(daysFromToday = 0): string {
+  const d = new Date();
+  d.setDate(d.getDate() + daysFromToday);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 /** Day number of a date, so dates are compared without the time of day. */
 export function toDay(value: string | Date): number {
   const d = typeof value === 'string' ? new Date(value.slice(0, 10) + 'T00:00:00') : value;

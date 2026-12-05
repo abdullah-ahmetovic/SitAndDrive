@@ -65,12 +65,12 @@
           <div class="date-row">
             <mat-form-field>
               <mat-label>Datum preuzimanja</mat-label>
-              <input matInput type="date" [min]="today" [(ngModel)]="from" (ngModelChange)="onDatesChange()">
+              <input matInput type="date" [min]="tomorrow" [(ngModel)]="from" (ngModelChange)="onDatesChange()">
             </mat-form-field>
 
             <mat-form-field>
               <mat-label>Datum povratka</mat-label>
-              <input matInput type="date" [min]="from || today" [(ngModel)]="to" (ngModelChange)="onDatesChange()">
+              <input matInput type="date" [min]="from || tomorrow" [(ngModel)]="to" (ngModelChange)="onDatesChange()">
             </mat-form-field>
 
             <button mat-raised-button color="primary" [disabled]="checking" (click)="checkAvailability()">

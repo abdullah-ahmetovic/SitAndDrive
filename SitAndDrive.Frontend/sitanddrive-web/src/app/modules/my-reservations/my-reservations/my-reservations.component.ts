@@ -17,6 +17,7 @@ import {
   ReservationStatus
 } from '../../../models/reservation.model';
 import { NotificationService } from '../../../services/notification.service';
+import { toDay } from '../../../validators/form-validators';
 
 @Component({
   selector: 'app-my-reservations',
@@ -90,10 +91,10 @@ export class MyReservationsComponent implements OnInit {
     this.loadReservations();
   }
 
-  /** Waiting or approved, and only before the pickup moment, like the backend cancel rule. */
+  /** Waiting or approved, and only before the pickup day starts (00:00 here), like the backend cancel rule. */
   canCancel(reservation: ReservationListItem): boolean {
     const active = reservation.status === ReservationStatus.Pending || reservation.status === ReservationStatus.Approved;
-    return active && Date.now() < Date.parse(reservation.pickupDate.slice(0, 10) + 'T00:00:00Z');
+    return active && Date.now() < toDay(reservation.pickupDate);
   }
 
   hasInvoice(reservation: ReservationListItem): boolean {

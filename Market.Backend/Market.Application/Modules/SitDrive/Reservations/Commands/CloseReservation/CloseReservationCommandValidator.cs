@@ -7,7 +7,7 @@ public sealed class CloseReservationCommandValidator
 {
     public CloseReservationCommandValidator(TimeProvider clock)
     {
-        var today = clock.GetUtcNow().UtcDateTime.Date;
+        var today = clock.GetLocalNow().Date; // the calendar day in BiH
 
         RuleFor(x => x.Id).GreaterThan(0);
 

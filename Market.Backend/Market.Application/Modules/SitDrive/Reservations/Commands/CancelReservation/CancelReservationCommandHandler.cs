@@ -25,7 +25,9 @@ public sealed class CancelReservationCommandHandler : IRequestHandler<CancelRese
         if (reservation.Status != ReservationStatus.Pending && reservation.Status != ReservationStatus.Approved)
             throw new MarketConflictException("Otkazati se može samo rezervacija koja čeka ili je odobrena.");
 
-        var now = _clock.GetUtcNow().UtcDateTime;
+        // The pickup date is a calendar day in BiH, so "now" is the time in BiH as well:
+        // the pickup day starts at 00:00 here, not at 00:00 UTC.
+        var now = _clock.GetLocalNow().DateTime;
 
         if (now >= reservation.PlannedPickupDate)
             throw new MarketBusinessRuleException(
@@ -39,7 +41,7 @@ public sealed class CancelReservationCommandHandler : IRequestHandler<CancelRese
 
         // A late cancellation is still allowed, the admin only sees that it was late.
         reservation.Status = ReservationStatus.Cancelled;
-        reservation.CancelledAtUtc = now;
+        reservation.CancelledAtUtc = _clock.GetUtcNow().UtcDateTime;
         reservation.IsLateCancellation = now > lateFrom;
 
         await _db.SaveChangesAsync(ct);

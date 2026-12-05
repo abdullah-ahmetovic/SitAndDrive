@@ -21,7 +21,7 @@
       <div class="field-group">
         <label class="field-label">Datum</label>
         <mat-form-field appearance="outline" class="compact-field">
-          <input matInput type="date" [min]="today" [(ngModel)]="pickupDate">
+          <input matInput type="date" [min]="tomorrow" [(ngModel)]="pickupDate">
         </mat-form-field>
       </div>
     </div>
@@ -42,7 +42,7 @@
       <div class="field-group">
         <label class="field-label">Datum</label>
         <mat-form-field appearance="outline" class="compact-field">
-          <input matInput type="date" [min]="pickupDate || today" [(ngModel)]="returnDate">
+          <input matInput type="date" [min]="pickupDate || tomorrow" [(ngModel)]="returnDate">
         </mat-form-field>
       </div>
     </div>
