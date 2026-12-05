@@ -52,6 +52,8 @@ public sealed class RefundPaymentCommandHandler : IRequestHandler<RefundPaymentC
         };
 
         _db.Transactions.Add(refund);
+        // The refundable amount was read from this invoice, so a second refund at the same moment gets 409.
+        _db.Invoices.MarkChanged(invoice);
         await _db.SaveChangesAsync(ct);
 
         return refund.Id;

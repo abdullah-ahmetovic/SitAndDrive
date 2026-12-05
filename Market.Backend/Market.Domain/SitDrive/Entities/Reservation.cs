@@ -3,7 +3,7 @@ using Market.Domain.SitDrive.Enums;
 
 namespace Market.Domain.SitDrive.Entities;
 
-public sealed class Reservation : BaseEntity, ITenant
+public sealed class Reservation : BaseEntity, ITenant, IVersioned
 {
     public int FirmId { get; set; }
 
@@ -43,4 +43,5 @@ public sealed class Reservation : BaseEntity, ITenant
     // 1:1 CarReview
     public CarReview? Review { get; set; }
 
+    public int Version { get; set; }
 }

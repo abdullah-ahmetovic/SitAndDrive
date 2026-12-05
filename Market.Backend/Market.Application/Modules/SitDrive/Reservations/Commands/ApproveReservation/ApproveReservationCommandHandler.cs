@@ -30,8 +30,8 @@ public sealed class ApproveReservationCommandHandler : IRequestHandler<ApproveRe
                 "reservation.pickup_passed",
                 "Datum preuzimanja je prošao, pa se rezervacija ne može odobriti.");
 
-        if (!await _db.Cars.AnyAsync(x => x.Id == reservation.CarId && x.Status == EntityStatus.Active, ct))
-            throw new MarketBusinessRuleException(
+        var car = await _db.Cars.FirstOrDefaultAsync(x => x.Id == reservation.CarId && x.Status == EntityStatus.Active, ct)
+            ?? throw new MarketBusinessRuleException(
                 "reservation.car_not_offered",
                 "Auto više nije u ponudi, pa se rezervacija ne može odobriti.");
 
@@ -53,6 +53,9 @@ public sealed class ApproveReservationCommandHandler : IRequestHandler<ApproveRe
         reservation.Status = ReservationStatus.Approved;
         reservation.ApprovedAtUtc = _clock.GetUtcNow().UtcDateTime;
         reservation.ApprovedByEmployeeId = employee.Id;
+        // Two admins approving two reservations for the same car and days at the same moment:
+        // both change this car's row, so only the first approval is saved and the second gets 409.
+        _db.Cars.MarkChanged(car);
 
         await _db.SaveChangesAsync(ct);
     }

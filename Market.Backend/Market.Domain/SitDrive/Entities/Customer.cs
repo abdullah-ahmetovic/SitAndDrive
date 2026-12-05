@@ -2,7 +2,7 @@
 
 namespace Market.Domain.SitDrive.Entities;
 
-public sealed class Customer : BaseEntity, ITenant
+public sealed class Customer : BaseEntity, ITenant, IVersioned
 {
     public int FirmId { get; set; }
 
@@ -17,4 +17,6 @@ public sealed class Customer : BaseEntity, ITenant
     public Country Country { get; set; } = default!;
 
     public ICollection<Reservation> Reservations { get; set; } = new List<Reservation>();
+
+    public int Version { get; set; }
 }

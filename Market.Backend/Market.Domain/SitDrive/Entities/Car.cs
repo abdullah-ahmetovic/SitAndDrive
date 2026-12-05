@@ -3,7 +3,7 @@ using Market.Domain.SitDrive.Enums;
 
 namespace Market.Domain.SitDrive.Entities;
 
-public class Car : BaseEntity, ITenant
+public class Car : BaseEntity, ITenant, IVersioned
 {
     public int FirmId { get; set; }
     public int ManufacturerId { get; set; }
@@ -28,6 +28,8 @@ public class Car : BaseEntity, ITenant
 
     public ICollection<Reservation> Reservations { get; set; } = new List<Reservation>();
     public ICollection<CarImage> Images { get; set; } = new List<CarImage>();
+
+    public int Version { get; set; }
 
     /// <summary>
     /// Limits shared by the EF configuration and the FluentValidation validators.

@@ -47,12 +47,14 @@ public sealed class PayInvoiceCommandHandler : IRequestHandler<PayInvoiceCommand
         };
 
         _db.Transactions.Add(payment);
+        // The currency was read from this invoice, so a currency change at the same moment gets 409.
+        _db.Invoices.MarkChanged(invoice);
 
         try
         {
             await _db.SaveChangesAsync(ct);
         }
-        catch (DbUpdateException)
+        catch (DbUpdateException ex) when (ex is not DbUpdateConcurrencyException)
         {
             // Another request paid the invoice in the meantime: the unique index allows only one payment.
             throw new MarketConflictException("Račun je već plaćen.");

@@ -68,6 +68,10 @@ public sealed class CreateReservationCommandHandler : IRequestHandler<CreateRese
         };
 
         _db.Reservations.Add(reservation);
+        // The free dates of the car and of the customer were checked above; two requests at the same moment
+        // (a double click, two tabs) both change these rows, so only the first reservation is saved.
+        _db.Cars.MarkChanged(car);
+        _db.Customers.MarkChanged(customer);
         await _db.SaveChangesAsync(ct);
 
         return reservation.Id;
