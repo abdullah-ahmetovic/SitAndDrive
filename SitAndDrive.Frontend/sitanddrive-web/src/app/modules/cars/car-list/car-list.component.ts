@@ -26,11 +26,13 @@ import {
 } from '../../../models/car.model';
 import { NotificationService } from '../../../services/notification.service';
 import { localDay } from '../../../validators/form-validators';
+import { MoneyPipe } from '../../../pipes/money.pipe';
 
 @Component({
   selector: 'app-car-list',
   standalone: true,
   imports: [
+    MoneyPipe,
     CommonModule,
     FormsModule,
     MatTableModule,

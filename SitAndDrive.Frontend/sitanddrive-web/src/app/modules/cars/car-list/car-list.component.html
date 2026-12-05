@@ -156,7 +156,7 @@
 
       <ng-container matColumnDef="pricePerDay">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Cijena/dan</th>
-        <td mat-cell *matCellDef="let car">{{ car.pricePerDay | number:'1.2-2' }} KM</td>
+        <td mat-cell *matCellDef="let car">{{ car.pricePerDay | money }}</td>
       </ng-container>
 
       <ng-container matColumnDef="branch">

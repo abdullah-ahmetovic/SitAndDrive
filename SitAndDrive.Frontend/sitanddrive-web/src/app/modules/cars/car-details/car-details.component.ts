@@ -14,11 +14,13 @@ import { ReservationService } from '../../../services/reservation.service';
 import { CarAvailability, CarDetails, CarTransmission, EntityStatus } from '../../../models/car.model';
 import { localDay, toDay } from '../../../validators/form-validators';
 import { CarQrCodeComponent } from '../car-qr-code/car-qr-code.component';
+import { MoneyPipe } from '../../../pipes/money.pipe';
 
 @Component({
   selector: 'app-car-details',
   standalone: true,
   imports: [
+    MoneyPipe,
     CommonModule,
     FormsModule,
     RouterLink,

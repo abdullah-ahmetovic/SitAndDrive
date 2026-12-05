@@ -26,7 +26,7 @@
       </div>
       <div class="kpi">
         <mat-icon>payments</mat-icon>
-        <span class="value">{{ dashboard.revenueThisMonth | number:'1.2-2' }} KM</span>
+        <span class="value">{{ dashboard.revenueThisMonth | money }}</span>
         <span class="label">Prihod ovaj mjesec</span>
       </div>
       <div class="kpi">
@@ -100,9 +100,9 @@
                 </span>
                 <span class="tx-amount">
                   <span class="tx-date">{{ t.paidAt + 'Z' | date:'dd.MM.yyyy.' }}</span>
-                  <span [class.refund]="isRefund(t)">{{ isRefund(t) ? '-' : '' }}{{ t.amount | number:'1.2-2' }} {{ t.currencyCode === 'BAM' ? 'KM' : t.currencyCode }}</span>
+                  <span [class.refund]="isRefund(t)">{{ isRefund(t) ? '-' : '' }}{{ t.amount | money: t.currencyCode }}</span>
                   @if (t.currencyCode !== 'BAM') {
-                    <span class="tx-sub">{{ isRefund(t) ? '-' : '' }}{{ t.amountInBase | number:'1.2-2' }} KM</span>
+                    <span class="tx-sub">{{ isRefund(t) ? '-' : '' }}{{ t.amountInBase | money }}</span>
                   }
                 </span>
               </li>
