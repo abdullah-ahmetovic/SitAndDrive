@@ -12,7 +12,7 @@ import { AuthService } from '../../../services/auth.service';
 import { CarService } from '../../../services/car.service';
 import { ReservationService } from '../../../services/reservation.service';
 import { CarAvailability, CarDetails, CarTransmission, EntityStatus } from '../../../models/car.model';
-import { toDay } from '../../../validators/form-validators';
+import { localDay, toDay } from '../../../validators/form-validators';
 
 @Component({
   selector: 'app-car-details',
@@ -36,7 +36,8 @@ export class CarDetailsComponent implements OnInit {
   loading = true;
   loadError = '';
 
-  today = new Date().toISOString().slice(0, 10);
+  // The earliest pickup is tomorrow, like the backend rule.
+  tomorrow = localDay(1);
   from = '';
   to = '';
   checking = false;
@@ -98,8 +99,8 @@ export class CarDetailsComponent implements OnInit {
     }
 
     // The same date rules as the backend, so a typed date is stopped before the request.
-    if (toDay(this.from) < toDay(this.today)) {
-      this.availabilityError = 'Datum preuzimanja ne može biti u prošlosti.';
+    if (toDay(this.from) < toDay(this.tomorrow)) {
+      this.availabilityError = 'Preuzimanje je moguće najranije sutra.';
       return;
     }
     if (toDay(this.to) <= toDay(this.from)) {

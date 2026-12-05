@@ -32,7 +32,7 @@ public sealed class RegisterCommandValidator : AbstractValidator<RegisterCommand
             .MaximumLength(50).WithMessage("Broj vozačke dozvole može imati najviše 50 znakova.");
 
         RuleFor(x => x.DateOfBirth)
-            .Must(date => date.Date <= timeProvider.GetUtcNow().UtcDateTime.Date.AddYears(-MinimumAge))
+            .Must(date => date.Date <= timeProvider.GetLocalNow().Date.AddYears(-MinimumAge))
             .WithMessage($"Kupac mora imati najmanje {MinimumAge} godina.");
     }
 }

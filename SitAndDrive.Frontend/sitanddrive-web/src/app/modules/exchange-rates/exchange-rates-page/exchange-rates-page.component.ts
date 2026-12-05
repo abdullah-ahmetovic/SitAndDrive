@@ -1,7 +1,7 @@
 import { Component, Inject, LOCALE_ID, OnInit } from '@angular/core';
 import { CommonModule, formatDate } from '@angular/common';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { positive } from '../../../validators/form-validators';
+import { localDay, positive } from '../../../validators/form-validators';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -61,7 +61,7 @@ export class ExchangeRatesPageComponent implements OnInit {
   form: FormGroup;
   saving = false;
   formError = '';
-  today = new Date().toISOString().slice(0, 10);
+  today = localDay();
 
   constructor(
     private fb: FormBuilder,

@@ -24,7 +24,7 @@ public sealed class ApproveReservationCommandHandler : IRequestHandler<ApproveRe
             throw new MarketConflictException("Odobriti se može samo rezervacija koja čeka.");
 
         // The situation can change while a reservation waits, so it is checked again before approval.
-        var today = _clock.GetUtcNow().UtcDateTime.Date;
+        var today = _clock.GetLocalNow().Date; // the calendar day in BiH
         if (reservation.PlannedPickupDate.Date < today)
             throw new MarketBusinessRuleException(
                 "reservation.pickup_passed",

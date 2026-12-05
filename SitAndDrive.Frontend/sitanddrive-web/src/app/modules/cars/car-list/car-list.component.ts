@@ -25,6 +25,7 @@ import {
   ImportCarsResult
 } from '../../../models/car.model';
 import { NotificationService } from '../../../services/notification.service';
+import { localDay } from '../../../validators/form-validators';
 
 @Component({
   selector: 'app-car-list',
@@ -60,7 +61,8 @@ export class CarListComponent implements OnInit {
 
   filter: CarFilter = { status: EntityStatus.Active };
   errorMessage = '';
-  today = new Date().toISOString().slice(0, 10);
+  // The earliest pickup is tomorrow, like the backend rule.
+  tomorrow = localDay(1);
   readonly EntityStatus = EntityStatus;
   importing = false;
   importResult: ImportCarsResult | null = null;

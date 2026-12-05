@@ -22,8 +22,9 @@ public static class DependencyInjection
         // Pipeline behaviors: every request goes through ValidationBehavior before its handler.
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
 
-        // The clock for validators and handlers ("today", "now"); tests replace it with a fixed time.
-        services.AddSingleton(TimeProvider.System);
+        // The clock for validators and handlers ("today", "now"), with the time in BiH as its local time;
+        // tests replace it with a fixed time.
+        services.AddSingleton<TimeProvider>(new BosniaTimeProvider());
 
         return services;
     }

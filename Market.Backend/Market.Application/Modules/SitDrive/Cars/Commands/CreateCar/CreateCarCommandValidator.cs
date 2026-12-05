@@ -8,7 +8,7 @@ public sealed class CreateCarCommandValidator
     public CreateCarCommandValidator(TimeProvider clock)
     {
         // Next year is allowed because new model years go on sale early.
-        var maxYear = clock.GetUtcNow().Year + 1;
+        var maxYear = clock.GetLocalNow().Year + 1;
 
         RuleFor(x => x.Data.ManufacturerId).GreaterThan(0);
         RuleFor(x => x.Data.BranchId).GreaterThan(0);

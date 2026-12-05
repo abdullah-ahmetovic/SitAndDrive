@@ -1,4 +1,5 @@
 using System.Text;
+using Market.Application.Common;
 using Market.Application.Modules.SitDrive.Reservations.Queries.GetInvoice;
 using Market.Infrastructure.Common;
 
@@ -24,7 +25,7 @@ public class InvoicePdfGeneratorTests
             IssuedAt = new DateTime(2030, 6, 15)
         };
 
-        var pdf = new InvoicePdfGenerator().Generate(invoice);
+        var pdf = new InvoicePdfGenerator(new BosniaTimeProvider()).Generate(invoice);
 
         Assert.StartsWith("%PDF", Encoding.ASCII.GetString(pdf, 0, 4));
     }

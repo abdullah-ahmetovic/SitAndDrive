@@ -54,9 +54,15 @@ public class CancelReservationTests
         return context;
     }
 
-    private static Task Cancel(DatabaseContext context, DateTimeOffset now, int? userId = OwnerPersonId) =>
-        new CancelReservationCommandHandler(context, new FakeCurrentUser(userId), new FakeTimeProvider(now))
+    private static Task Cancel(DatabaseContext context, DateTimeOffset now, int? userId = OwnerPersonId, TimeZoneInfo? zone = null)
+    {
+        var clock = new FakeTimeProvider(now);
+        if (zone is not null)
+            clock.SetLocalTimeZone(zone);
+
+        return new CancelReservationCommandHandler(context, new FakeCurrentUser(userId), clock)
             .Handle(new CancelReservationCommand(ReservationId), CancellationToken.None);
+    }
 
     private static DateTimeOffset Before(int hours) =>
         new DateTimeOffset(Pickup, TimeSpan.Zero).AddHours(-hours);
@@ -103,6 +109,33 @@ public class CancelReservationTests
         Assert.Equal(ReservationStatus.Pending, reservation.Status);
         Assert.Null(reservation.CancelledAtUtc);
         Assert.False(reservation.IsLateCancellation);
+    }
+
+    [Fact]
+    public async Task Cancel_PickupDayStartsAtMidnightInBosnia()
+    {
+        using var context = GetInMemoryDbContext();
+
+        // 23:30 UTC on 9 June is 01:30 on 10 June in BiH (summer time, UTC+2): the pickup day has started.
+        await Assert.ThrowsAsync<MarketBusinessRuleException>(() =>
+            Cancel(context, new DateTimeOffset(2030, 6, 9, 23, 30, 0, TimeSpan.Zero), zone: BosniaTimeProvider.Zone));
+
+        Assert.Equal(ReservationStatus.Pending, (await context.Reservations.SingleAsync()).Status);
+    }
+
+    [Fact]
+    public async Task Cancel_LateDeadlineIsCountedInBosnianTime()
+    {
+        using var context = GetInMemoryDbContext();
+
+        // 22:30 UTC on 8 June is 00:30 on 9 June in BiH: less than 24 hours before the pickup day, so it is late.
+        var now = new DateTimeOffset(2030, 6, 8, 22, 30, 0, TimeSpan.Zero);
+        await Cancel(context, now, zone: BosniaTimeProvider.Zone);
+
+        var reservation = await context.Reservations.SingleAsync();
+        Assert.Equal(ReservationStatus.Cancelled, reservation.Status);
+        Assert.True(reservation.IsLateCancellation);
+        Assert.Equal(now.UtcDateTime, reservation.CancelledAtUtc); // the moment is still saved in UTC
     }
 
     [Theory]

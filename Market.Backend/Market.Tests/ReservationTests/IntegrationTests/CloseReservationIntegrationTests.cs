@@ -43,7 +43,7 @@ public class CloseReservationIntegrationTests
         using var scope = _factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
         var reservation = await db.Reservations.SingleAsync(x => x.Id == reservationId);
-        reservation.PlannedPickupDate = DateTime.UtcNow.Date.AddDays(-daysAgo);
+        reservation.PlannedPickupDate = TestDates.Today.AddDays(-daysAgo);
         await db.SaveChangesAsync();
     }
 
@@ -76,12 +76,12 @@ public class CloseReservationIntegrationTests
 
         var close = await admin.PostAsJsonAsync($"{ReservationsUrl}/{id}/close", new
         {
-            returnedDate = DateTime.UtcNow.Date.ToString("yyyy-MM-dd"),
+            returnedDate = TestDates.Today.ToString("yyyy-MM-dd"),
             discount = 5
         });
         var closeAgain = await admin.PostAsJsonAsync($"{ReservationsUrl}/{id}/close", new
         {
-            returnedDate = DateTime.UtcNow.Date.ToString("yyyy-MM-dd"),
+            returnedDate = TestDates.Today.ToString("yyyy-MM-dd"),
             discount = 0
         });
         var byAdmin = await admin.GetFromJsonAsync<InvoiceDto>($"{ReservationsUrl}/{id}/invoice");

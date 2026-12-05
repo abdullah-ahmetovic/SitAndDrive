@@ -1,3 +1,5 @@
+using Market.Application.Common;
+
 namespace Market.Tests;
 
 /// <summary>
@@ -7,5 +9,8 @@ namespace Market.Tests;
 /// </summary>
 internal static class TestDates
 {
-    public static string Day(int daysFromToday) => DateTime.UtcNow.Date.AddDays(daysFromToday).ToString("yyyy-MM-dd");
+    /// <summary>Today in BiH, the day the API counts from (between 00:00 and 01:00 here it is still yesterday in UTC).</summary>
+    public static DateTime Today => new BosniaTimeProvider().GetLocalNow().Date;
+
+    public static string Day(int daysFromToday) => Today.AddDays(daysFromToday).ToString("yyyy-MM-dd");
 }

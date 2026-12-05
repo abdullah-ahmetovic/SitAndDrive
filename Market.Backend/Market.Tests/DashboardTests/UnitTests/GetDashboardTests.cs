@@ -1,3 +1,4 @@
+using Market.Application.Common;
 using Market.Application.Modules.SitDrive.Dashboard.Queries.GetDashboard;
 using Market.Domain.Entities.Finance;
 using Market.Domain.SitDrive.Entities;
@@ -119,6 +120,23 @@ public class GetDashboardTests
         Assert.Equal(160m, dashboard.RevenueByMonth.Single(x => x.Month == 5).Amount);
         Assert.Equal(250m, dashboard.RevenueThisMonth); // 240 + 50 - 40 refund
         Assert.Equal(0m, dashboard.RevenueByMonth.Single(x => x.Month == 1).Amount); // the 2029 payment is outside the chart
+    }
+
+    [Fact]
+    public async Task Revenue_CountsMonthsInBosnianTime()
+    {
+        using var context = GetInMemoryDbContext();
+        // 22:30 UTC on 30 June is 00:30 on 1 July in BiH (summer time, UTC+2), so the payment belongs to July.
+        context.Invoices.Add(new Invoice { Id = 9, FirmId = 7, ReservationId = 4, TotalPrice = 100m });
+        context.Transactions.Add(Payment(9, new DateTime(2030, 6, 30, 22, 30, 0, DateTimeKind.Utc), 100m));
+        context.SaveChanges();
+        _clock.SetUtcNow(new DateTimeOffset(2030, 7, 1, 8, 0, 0, TimeSpan.Zero));
+        _clock.SetLocalTimeZone(BosniaTimeProvider.Zone);
+
+        var dashboard = await Get(context);
+
+        Assert.Equal(100m, dashboard.RevenueThisMonth);
+        Assert.Equal(250m, dashboard.RevenueByMonth.Single(x => x.Month == 6).Amount);
     }
 
     [Fact]

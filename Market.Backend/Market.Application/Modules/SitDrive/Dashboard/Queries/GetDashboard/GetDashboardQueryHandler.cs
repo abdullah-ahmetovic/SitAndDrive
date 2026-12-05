@@ -13,10 +13,11 @@ public sealed class GetDashboardQueryHandler : IRequestHandler<GetDashboardQuery
 
     public async Task<DashboardDto> Handle(GetDashboardQuery request, CancellationToken ct)
     {
-        var now = _clock.GetUtcNow().UtcDateTime;
-        var today = now.Date;
-        var monthStart = new DateTime(today.Year, today.Month, 1, 0, 0, 0, DateTimeKind.Utc);
+        // Days and months are counted in BiH time; payments are saved in UTC and converted for the chart.
+        var today = _clock.GetLocalNow().Date;
+        var monthStart = new DateTime(today.Year, today.Month, 1);
         var chartStart = monthStart.AddMonths(-(GetDashboardQuery.RevenueMonths - 1));
+        var chartStartUtc = TimeZoneInfo.ConvertTimeToUtc(chartStart, _clock.LocalTimeZone);
 
         var pending = await _db.Reservations
             .CountAsync(x => x.Status == ReservationStatus.Pending, ct);
@@ -44,16 +45,21 @@ public sealed class GetDashboardQueryHandler : IRequestHandler<GetDashboardQuery
         // Revenue = payments minus refunds, always in KM (AmountInBase), whatever currency was paid in.
         var transactions = await _db.Transactions
             .AsNoTracking()
-            .Where(x => x.PaidAt >= chartStart)
+            .Where(x => x.PaidAt >= chartStartUtc)
             .Select(x => new { x.PaidAt, x.Type, x.AmountInBase })
             .ToListAsync(ct);
+
+        // A payment at 00:30 on 1 March here is 23:30 on 28 February in UTC, and it belongs to March.
+        var localTransactions = transactions
+            .Select(t => new { PaidAt = _clock.ToLocal(t.PaidAt), t.Type, t.AmountInBase })
+            .ToList();
 
         var revenueByMonth = Enumerable.Range(0, GetDashboardQuery.RevenueMonths)
             .Select(i => chartStart.AddMonths(i))
             .Select(month => new MonthRevenueDto(
                 month.Year,
                 month.Month,
-                transactions
+                localTransactions
                     .Where(t => t.PaidAt.Year == month.Year && t.PaidAt.Month == month.Month)
                     .Sum(t => t.Type == TransactionType.Refund ? -t.AmountInBase : t.AmountInBase)))
             .ToList();

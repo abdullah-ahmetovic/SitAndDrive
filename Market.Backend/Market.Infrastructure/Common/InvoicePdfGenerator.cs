@@ -1,5 +1,6 @@
 using System.Globalization;
 using Market.Application.Abstractions;
+using Market.Application.Common;
 using Market.Application.Modules.SitDrive.Reservations.Queries.GetInvoice;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
@@ -10,7 +11,7 @@ namespace Market.Infrastructure.Common;
 /// <summary>
 /// Builds the invoice PDF with QuestPDF.
 /// </summary>
-public sealed class InvoicePdfGenerator : IInvoicePdfGenerator
+public sealed class InvoicePdfGenerator(TimeProvider clock) : IInvoicePdfGenerator
 {
     // The request culture from configuration (Localization:Culture), e.g. 425,00 KM and 24.11.2026.
     private static CultureInfo Culture => CultureInfo.CurrentCulture;
@@ -33,7 +34,7 @@ public sealed class InvoicePdfGenerator : IInvoicePdfGenerator
                 {
                     column.Item().Text("Sit & Drive").FontSize(22).Bold();
                     column.Item().Text($"Racun #{invoice.Id}").FontSize(16);
-                    column.Item().Text($"Datum izdavanja: {invoice.IssuedAt.ToString("dd.MM.yyyy.", Culture)}");
+                    column.Item().Text($"Datum izdavanja: {IssuedDay(invoice).ToString("dd.MM.yyyy.", Culture)}");
                 });
 
                 page.Content().PaddingVertical(1, Unit.Centimetre).Column(column =>
@@ -54,6 +55,9 @@ public sealed class InvoicePdfGenerator : IInvoicePdfGenerator
                 });
             });
         }).GeneratePdf();
+
+    // IssuedAt is saved in UTC; the invoice shows the day in BiH (00:30 here is still the previous day in UTC).
+    private DateTime IssuedDay(InvoiceDto invoice) => clock.ToLocal(invoice.IssuedAt);
 
     private static void Row(ColumnDescriptor column, string label, string value, bool bold = false)
     {

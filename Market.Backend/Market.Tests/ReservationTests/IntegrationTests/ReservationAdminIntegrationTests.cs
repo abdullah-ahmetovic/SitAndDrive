@@ -93,7 +93,7 @@ public class ReservationAdminIntegrationTests
 
         var item = Assert.Single(result!.Items, x => x.Id == id);
         Assert.Equal(ReservationStatus.Pending, item.Status);
-        Assert.Equal(DateTime.UtcNow.Date.AddDays(StartDay(5006) + 3), item.ReturnDate);
+        Assert.Equal(TestDates.Today.AddDays(StartDay(5006) + 3), item.ReturnDate);
         Assert.Equal("Test Customer", item.CustomerName);
     }
 
