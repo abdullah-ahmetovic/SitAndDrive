@@ -1,0 +1,25 @@
+.revenue-report {
+  margin-top: 16px;
+  padding: 16px;
+
+  h3 {
+    margin: 0 0 4px;
+  }
+}
+
+.hint {
+  margin: 0 0 12px;
+  color: var(--app-text-secondary);
+}
+
+.period {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: baseline;
+}
+
+.error {
+  margin: 0;
+  color: #c62828;
+}

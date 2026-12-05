@@ -53,6 +53,7 @@ public static class DependencyInjection
         services.AddScoped<IAppCurrentUser, AppCurrentUser>();
 
         services.AddSingleton<IInvoicePdfGenerator, InvoicePdfGenerator>();
+        services.AddSingleton<IRevenueReportPdfGenerator, RevenueReportPdfGenerator>();
 
         // Uploaded files (car photos) in a folder from the "FileStorage" section
         services.AddOptions<FileStorageOptions>()
