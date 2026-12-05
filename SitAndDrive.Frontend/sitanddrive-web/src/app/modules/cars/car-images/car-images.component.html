@@ -56,7 +56,9 @@
                   <mat-icon>star_outline</mat-icon>
                 </button>
               }
-              <button mat-icon-button color="warn" matTooltip="Obriši sliku" (click)="delete(image)">
+              <button mat-icon-button color="warn" matTooltip="Obriši sliku"
+                      appConfirm="Obrisati ovu sliku auta?" confirmTitle="Brisanje slike" confirmText="Obriši"
+                      [confirmDanger]="true" (confirmed)="delete(image)">
                 <mat-icon>delete</mat-icon>
               </button>
             </div>

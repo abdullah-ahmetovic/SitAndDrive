@@ -13,6 +13,7 @@ import { finalize } from 'rxjs/operators';
 import { JOB_RUN_STATUS_LABELS, JOB_TRIGGER_LABELS, JobRun, JobRunStatus } from '../../../models/job.model';
 import { JobService } from '../../../services/job.service';
 import { NotificationService } from '../../../services/notification.service';
+import { ConfirmDirective } from '../../../directives/confirm.directive';
 
 /**
  * Status of the background job that rejects expired reservations:
@@ -23,6 +24,7 @@ import { NotificationService } from '../../../services/notification.service';
   standalone: true,
   imports: [
     CommonModule,
+    ConfirmDirective,
     FormsModule,
     MatButtonModule,
     MatCardModule,
@@ -88,29 +90,23 @@ export class JobsPageComponent implements OnInit {
     this.load();
   }
 
+  /** Called after the confirm dialog of the appConfirm directive on the button. */
   runNow(): void {
-    this.notify
-      .confirm('Pokretanje procesa', 'Odmah odbiti sve rezervacije na čekanju kojima je prošao datum preuzimanja?', 'Pokreni')
-      .subscribe((confirmed) => {
-        if (!confirmed) {
-          return;
-        }
-        this.running = true;
-        this.jobService
-          .runExpiredReservations()
-          .pipe(finalize(() => (this.running = false)))
-          .subscribe({
-            next: (run) => {
-              if (run.status === JobRunStatus.Succeeded) {
-                this.notify.success(`Proces je završen. Odbijenih rezervacija: ${run.processedCount}.`);
-              } else {
-                this.notify.error(`Proces nije uspio: ${run.error}`);
-              }
-              this.page = 1;
-              this.load();
-            },
-            error: (err) => this.notify.errorFrom(err, 'Proces nije pokrenut.'),
-          });
+    this.running = true;
+    this.jobService
+      .runExpiredReservations()
+      .pipe(finalize(() => (this.running = false)))
+      .subscribe({
+        next: (run) => {
+          if (run.status === JobRunStatus.Succeeded) {
+            this.notify.success(`Proces je završen. Odbijenih rezervacija: ${run.processedCount}.`);
+          } else {
+            this.notify.error(`Proces nije uspio: ${run.error}`);
+          }
+          this.page = 1;
+          this.load();
+        },
+        error: (err) => this.notify.errorFrom(err, 'Proces nije pokrenut.'),
       });
   }
 }

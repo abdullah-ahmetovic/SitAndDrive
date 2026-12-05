@@ -9,6 +9,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { CarImage } from '../../../models/car.model';
 import { CarService } from '../../../services/car.service';
 import { NotificationService } from '../../../services/notification.service';
+import { ConfirmDirective } from '../../../directives/confirm.directive';
 
 /** The same limits as the backend validator. */
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -22,7 +23,7 @@ const MAX_IMAGES = 10;
 @Component({
   selector: 'app-car-images',
   standalone: true,
-  imports: [CommonModule, MatButtonModule, MatCardModule, MatIconModule, MatProgressBarModule, MatTooltipModule],
+  imports: [CommonModule, ConfirmDirective, MatButtonModule, MatCardModule, MatIconModule, MatProgressBarModule, MatTooltipModule],
   templateUrl: './car-images.component.html',
   styleUrl: './car-images.component.scss'
 })
@@ -130,21 +131,15 @@ export class CarImagesComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** Called after the confirm dialog of the appConfirm directive on the delete button. */
   delete(image: CarImage): void {
-    this.notify
-      .confirm('Brisanje slike', 'Obrisati ovu sliku auta?', 'Obriši', true)
-      .subscribe((ok) => {
-        if (!ok) {
-          return;
-        }
-        this.carService.deleteImage(this.carId, image.id).subscribe({
-          next: () => {
-            this.notify.success('Slika je obrisana.');
-            this.load();
-          },
-          error: (err) => this.notify.errorFrom(err, 'Slika nije obrisana.')
-        });
-      });
+    this.carService.deleteImage(this.carId, image.id).subscribe({
+      next: () => {
+        this.notify.success('Slika je obrisana.');
+        this.load();
+      },
+      error: (err) => this.notify.errorFrom(err, 'Slika nije obrisana.')
+    });
   }
 
   private upload(file: File): void {

@@ -14,7 +14,9 @@
             <p class="hint">Sljedeće pokretanje: <strong>{{ nextRunUtc | date: 'dd.MM.yyyy. HH:mm' }}</strong></p>
           }
         </div>
-        <button mat-raised-button color="primary" type="button" (click)="runNow()" [disabled]="running">
+        <button mat-raised-button color="primary" type="button" [disabled]="running"
+                appConfirm="Odmah odbiti sve rezervacije na čekanju kojima je prošao datum preuzimanja?"
+                confirmTitle="Pokretanje procesa" confirmText="Pokreni" (confirmed)="runNow()">
           <mat-icon>play_arrow</mat-icon> Pokreni sada
         </button>
       </div>
