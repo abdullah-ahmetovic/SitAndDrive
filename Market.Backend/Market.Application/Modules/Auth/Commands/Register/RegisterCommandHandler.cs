@@ -28,7 +28,6 @@ public sealed class RegisterCommandHandler(
             Email = email,
             PhoneNumber = request.PhoneNumber.Trim(),
             DateOfBirth = request.DateOfBirth.Date,
-            Status = EntityStatus.Active,
             Role = UserRole.Customer,
             IsEnabled = true,
             Customer = new Customer

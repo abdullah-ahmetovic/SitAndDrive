@@ -24,8 +24,7 @@ public static class DynamicDataSeeder
             {
                 FirmId = FirmId,
                 BranchId = BranchId,
-                NationalIdNumber = "0101990170001",
-                Status = EntityStatus.Active
+                NationalIdNumber = "0101990170001"
             };
             context.People.Add(admin);
         }
@@ -122,7 +121,6 @@ public static class DynamicDataSeeder
             Email = email,
             PhoneNumber = "+38761000000",
             DateOfBirth = new DateTime(1990, 1, 1),
-            Status = EntityStatus.Active,
             Role = role,
             IsEnabled = true
         };

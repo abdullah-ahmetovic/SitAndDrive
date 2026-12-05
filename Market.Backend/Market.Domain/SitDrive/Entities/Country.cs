@@ -8,7 +8,6 @@ public sealed class Country : BaseEntity, ITenant
     public int FirmId { get; set; }
 
     public string Name { get; set; } = string.Empty;
-    public EntityStatus Status { get; set; } = EntityStatus.Active;
 
     public ICollection<Customer> Customers { get; set; } = new List<Customer>();
 }

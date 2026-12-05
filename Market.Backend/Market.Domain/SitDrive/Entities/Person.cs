@@ -12,7 +12,6 @@ public sealed class Person : BaseEntity, ITenant
     public string LastName { get; set; } = default!;
     public DateTime DateOfBirth { get; set; }
 
-    public EntityStatus Status { get; set; }
 
     public UserRole Role { get; set; } = UserRole.Customer;
     public bool IsEnabled { get; set; } = true;
