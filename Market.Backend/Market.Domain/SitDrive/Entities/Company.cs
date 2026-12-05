@@ -11,7 +11,6 @@ public class Company : BaseEntity, ITenant
     public string Address { get; set; } = default!;
     public string Email { get; set; } = default!;
     public string PhoneNumber { get; set; } = default!;
-    public EntityStatus Status { get; set; }
 
     public ICollection<Branch> Branches { get; set; } = new List<Branch>();
 }

@@ -352,9 +352,6 @@ namespace Market.Infrastructure.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
-
                     b.HasKey("Id");
 
                     b.HasIndex("CompanyId");
@@ -375,8 +372,7 @@ namespace Market.Infrastructure.Migrations
                             FirmId = 1001,
                             IsDeleted = false,
                             Name = "Sarajevo - Centar",
-                            PhoneNumber = "+38761111333",
-                            Status = 0
+                            PhoneNumber = "+38761111333"
                         });
                 });
 
@@ -870,9 +866,6 @@ namespace Market.Infrastructure.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
-
                     b.HasKey("Id");
 
                     b.HasIndex("FirmId", "Name")
@@ -890,8 +883,7 @@ namespace Market.Infrastructure.Migrations
                             FirmId = 1001,
                             IsDeleted = false,
                             Name = "Sit & Drive d.o.o.",
-                            PhoneNumber = "+38761111222",
-                            Status = 0
+                            PhoneNumber = "+38761111222"
                         });
                 });
 
@@ -920,9 +912,6 @@ namespace Market.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
-
                     b.HasKey("Id");
 
                     b.HasIndex("FirmId", "Name")
@@ -937,8 +926,7 @@ namespace Market.Infrastructure.Migrations
                             CreatedAtUtc = new DateTime(2022, 4, 13, 1, 22, 18, 866, DateTimeKind.Local),
                             FirmId = 1001,
                             IsDeleted = false,
-                            Name = "Bosna i Hercegovina",
-                            Status = 0
+                            Name = "Bosna i Hercegovina"
                         });
                 });
 
@@ -1025,9 +1013,6 @@ namespace Market.Infrastructure.Migrations
                         .HasColumnType("nvarchar(30)");
 
                     b.Property<int>("PersonId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("Status")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
@@ -1246,9 +1231,6 @@ namespace Market.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
                         .HasDefaultValue(1);
-
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
 
                     b.HasKey("Id");
 

@@ -15,7 +15,6 @@ public sealed class Employee : BaseEntity, ITenant
     public int BranchId { get; set; }
     public Branch Branch { get; set; } = default!;
 
-    public EntityStatus Status { get; set; }
 
     public ICollection<Reservation> ApprovedReservations { get; set; } = new List<Reservation>();
 }

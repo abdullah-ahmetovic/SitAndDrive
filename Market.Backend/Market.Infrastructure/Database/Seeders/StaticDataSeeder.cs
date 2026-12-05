@@ -77,7 +77,6 @@ public class StaticDataSeeder
             Address = "Zmaja od Bosne 12, Sarajevo",
             Email = "info@sitdrive.ba",
             PhoneNumber = "+38761111222",
-            Status = EntityStatus.Active,
             CreatedAtUtc = DateTime,
             ModifiedAtUtc = null,
             IsDeleted = false
@@ -92,7 +91,6 @@ public class StaticDataSeeder
             Address = "Bulevar Meše Selimovića 20, Sarajevo",
             Email = "sarajevo@sitdrive.ba",
             PhoneNumber = "+38761111333",
-            Status = EntityStatus.Active,
             CreatedAtUtc = DateTime,
             ModifiedAtUtc = null,
             IsDeleted = false
@@ -103,7 +101,6 @@ public class StaticDataSeeder
             Id = 6001,
             FirmId = firmId,
             Name = "Bosna i Hercegovina",
-            Status = EntityStatus.Active,
             CreatedAtUtc = DateTime,
             ModifiedAtUtc = null,
             IsDeleted = false
