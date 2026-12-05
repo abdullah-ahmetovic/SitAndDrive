@@ -12,7 +12,7 @@ Sit & Drive ("Sjedi i vozi") is a car rental web application. A customer finds a
 - picks the payment currency of the invoice, downloads the invoice as a PDF and reviews the rental after it is closed.
 
 **Administrator**
-- adds, edits and deletes cars, uploads their photos and imports or exports the car list as CSV;
+- adds, edits and deletes cars, uploads their photos (chosen or dragged onto the page, with a preview and a progress bar) and imports or exports the car list as CSV;
 - approves or rejects reservations, closes a rental (the invoice is created), records payments and refunds;
 - keeps the exchange rate list and the application settings (rental length, cancellation deadline, deposit);
 - sees the dashboard: reservations by status, revenue by month, most rented cars and recent transactions;

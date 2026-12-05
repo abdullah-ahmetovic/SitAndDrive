@@ -2,15 +2,32 @@
   <mat-card-content>
     <div class="images-header">
       <h3>Slike auta</h3>
-      <label class="upload-button" [class.disabled]="progress !== null || images.length >= maxImages">
-        <mat-icon>add_photo_alternate</mat-icon>
-        Dodaj sliku
-        <input type="file" accept="image/jpeg,image/png,image/webp" hidden
-               [disabled]="progress !== null || images.length >= maxImages"
-               (change)="onFileSelected($event)">
-      </label>
     </div>
     <p class="hint">JPG, PNG ili WEBP do 5 MB, najviše {{ maxImages }} slika. Glavna slika se prikazuje u katalogu.</p>
+
+    @if (selectedFile && previewUrl) {
+      <div class="preview">
+        <img [src]="previewUrl" alt="Pregled slike">
+        <div class="preview-info">
+          <span class="file-name">{{ selectedFile.name }}</span>
+          <span class="hint">{{ selectedFile.size / 1024 / 1024 | number:'1.1-1' }} MB</span>
+          <div class="preview-actions">
+            <button mat-raised-button color="primary" type="button" (click)="uploadSelected()" [disabled]="progress !== null">
+              <mat-icon>cloud_upload</mat-icon> Pošalji
+            </button>
+            <button mat-button type="button" (click)="clearSelection()" [disabled]="progress !== null">Odustani</button>
+          </div>
+        </div>
+      </div>
+    } @else {
+      <label class="drop-zone" [class.dragging]="dragging" [class.disabled]="!canAdd"
+             (dragover)="onDragOver($event)" (dragleave)="onDragLeave()" (drop)="onDrop($event)">
+        <mat-icon>add_photo_alternate</mat-icon>
+        <span>Prevucite sliku ovdje ili kliknite da je izaberete</span>
+        <input type="file" accept="image/jpeg,image/png,image/webp" hidden
+               [disabled]="!canAdd" (change)="onFileSelected($event)">
+      </label>
+    }
 
     @if (progress !== null) {
       <div class="progress">
