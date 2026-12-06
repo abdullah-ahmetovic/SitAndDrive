@@ -1,7 +1,4 @@
 import { Component, Input, OnChanges } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatIconModule } from '@angular/material/icon';
 import QRCode from 'qrcode';
 import { NotificationService } from '../../../services/notification.service';
 
@@ -11,8 +8,7 @@ import { NotificationService } from '../../../services/notification.service';
  */
 @Component({
   selector: 'app-car-qr-code',
-  standalone: true,
-  imports: [MatButtonModule, MatCardModule, MatIconModule],
+  standalone: false,
   templateUrl: './car-qr-code.component.html',
   styleUrl: './car-qr-code.component.scss',
 })

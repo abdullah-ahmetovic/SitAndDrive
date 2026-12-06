@@ -1,30 +1,11 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
-import { MatButtonModule } from '@angular/material/button';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatIconModule } from '@angular/material/icon';
-import { HeroSectionComponent } from '../hero-section/hero-section.component';
-import { SearchBarComponent } from '../search-bar/search-bar.component';
-import { CarCardComponent } from '../car-card/car-card.component';
-import { FooterComponent } from '../footer/footer.component';
+import { Router } from '@angular/router';
 import { CarService } from '../../../services/car.service';
 import { CarListItem, EntityStatus } from '../../../models/car.model';
 
 @Component({
   selector: 'app-landing-page',
-  standalone: true,
-  imports: [
-    CommonModule,
-    RouterLink,
-    MatButtonModule,
-    MatProgressSpinnerModule,
-    MatIconModule,
-    HeroSectionComponent,
-    SearchBarComponent,
-    CarCardComponent,
-    FooterComponent,
-  ],
+  standalone: false,
   templateUrl: './landing-page.component.html',
   styleUrl: './landing-page.component.scss'
 })

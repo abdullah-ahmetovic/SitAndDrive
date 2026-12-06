@@ -1,16 +1,8 @@
 import { Component, Inject, LOCALE_ID, OnInit } from '@angular/core';
-import { CommonModule, formatDate } from '@angular/common';
-import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { formatDate } from '@angular/common';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { localDay, positive } from '../../../validators/form-validators';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTableModule } from '@angular/material/table';
+import { PageEvent } from '@angular/material/paginator';
 import { finalize } from 'rxjs/operators';
 import { Currency, ExchangeRate } from '../../../models/currency.model';
 import { CurrencyService } from '../../../services/currency.service';
@@ -22,21 +14,7 @@ import { NotificationService } from '../../../services/notification.service';
  */
 @Component({
   selector: 'app-exchange-rates-page',
-  standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    ReactiveFormsModule,
-    MatButtonModule,
-    MatCardModule,
-    MatFormFieldModule,
-    MatIconModule,
-    MatInputModule,
-    MatPaginatorModule,
-    MatProgressSpinnerModule,
-    MatSelectModule,
-    MatTableModule,
-  ],
+  standalone: false,
   templateUrl: './exchange-rates-page.component.html',
   styleUrl: './exchange-rates-page.component.scss',
 })

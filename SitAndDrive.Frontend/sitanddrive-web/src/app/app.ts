@@ -1,25 +1,12 @@
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
-import { MatToolbarModule } from '@angular/material/toolbar';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from './services/auth.service';
 import { NotificationService } from './services/notification.service';
 import { SessionTimeoutService } from './services/session-timeout.service';
 import { ThemeService } from './services/theme.service';
 
 @Component({
+  standalone: false,
   selector: 'app-root',
-  imports: [
-    CommonModule,
-    RouterOutlet,
-    RouterLink,
-    RouterLinkActive,
-    MatToolbarModule,
-    MatButtonModule,
-    MatIconModule,
-  ],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })

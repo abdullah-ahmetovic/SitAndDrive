@@ -1,14 +1,13 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import { provideHttpClient } from '@angular/common/http';
 import { App } from './app';
+import { AppModule } from './app.module';
 
 describe('App', () => {
   beforeEach(async () => {
     localStorage.clear(); // a visitor, not signed in
+    // App is declared in AppModule, so the test uses the same module as the running app.
     await TestBed.configureTestingModule({
-      imports: [App],
-      providers: [provideRouter([]), provideHttpClient()],
+      imports: [AppModule],
     }).compileComponents();
   });
 

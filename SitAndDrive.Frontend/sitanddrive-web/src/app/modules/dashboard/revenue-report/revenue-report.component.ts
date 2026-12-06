@@ -1,10 +1,4 @@
 import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
 import { finalize } from 'rxjs/operators';
 import { DashboardService } from '../../../services/dashboard.service';
 import { NotificationService } from '../../../services/notification.service';
@@ -22,8 +16,7 @@ function toInputDate(day: Date): string {
  */
 @Component({
   selector: 'app-revenue-report',
-  standalone: true,
-  imports: [FormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule],
+  standalone: false,
   templateUrl: './revenue-report.component.html',
   styleUrl: './revenue-report.component.scss',
 })

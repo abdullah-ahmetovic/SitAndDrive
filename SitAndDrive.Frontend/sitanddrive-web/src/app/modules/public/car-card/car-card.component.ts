@@ -1,14 +1,10 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CarService } from '../../../services/car.service';
-import { CommonModule } from '@angular/common';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
 import { CarListItem, CarTransmission } from '../../../models/car.model';
 
 @Component({
   selector: 'app-car-card',
-  standalone: true,
-  imports: [CommonModule, MatButtonModule, MatIconModule],
+  standalone: false,
   templateUrl: './car-card.component.html',
   styleUrl: './car-card.component.scss'
 })
