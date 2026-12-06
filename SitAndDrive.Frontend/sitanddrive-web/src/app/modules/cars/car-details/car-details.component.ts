@@ -1,38 +1,16 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { FormBuilder, Validators } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../../services/auth.service';
 import { CarService } from '../../../services/car.service';
 import { ReservationService } from '../../../services/reservation.service';
 import { CarAvailability, CarDetails, CarTransmission, EntityStatus } from '../../../models/car.model';
 import { RENTAL_MAX_DAYS_AHEAD, fieldError, localDay, pickupDay, returnAfter } from '../../../validators/form-validators';
-import { CarQrCodeComponent } from '../car-qr-code/car-qr-code.component';
-import { MoneyPipe } from '../../../pipes/money.pipe';
 
 @Component({
   selector: 'app-car-details',
-  standalone: true,
-  imports: [
-    MoneyPipe,
-    CommonModule,
-    ReactiveFormsModule,
-    RouterLink,
-    MatButtonModule,
-    MatCardModule,
-    MatFormFieldModule,
-    MatIconModule,
-    MatInputModule,
-    MatProgressSpinnerModule,
-    CarQrCodeComponent,
-  ],
+  standalone: false,
   templateUrl: './car-details.component.html',
   styleUrl: './car-details.component.scss'
 })

@@ -6,7 +6,7 @@ import { formatNumber } from '@angular/common';
  * {{ 1234.5 | money }} gives "1.234,50 KM", {{ 230.08 | money:'EUR' }} gives "230,08 EUR".
  * The base currency BAM is shown as "KM", like everywhere in the app.
  */
-@Pipe({ name: 'money', standalone: true })
+@Pipe({ name: 'money', standalone: false })
 export class MoneyPipe implements PipeTransform {
   constructor(@Inject(LOCALE_ID) private locale: string) {}
 

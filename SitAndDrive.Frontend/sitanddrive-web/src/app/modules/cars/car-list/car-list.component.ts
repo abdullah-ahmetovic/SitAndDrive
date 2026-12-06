@@ -1,17 +1,7 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { MatTableModule } from '@angular/material/table';
-import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
-import { MatSortModule, Sort } from '@angular/material/sort';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
-import { MatInputModule } from '@angular/material/input';
-import { MatCardModule } from '@angular/material/card';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { PageEvent } from '@angular/material/paginator';
+import { Sort } from '@angular/material/sort';
 import { AuthService } from '../../../services/auth.service';
 import { CarService } from '../../../services/car.service';
 import { LookupService } from '../../../services/lookup.service';
@@ -26,26 +16,10 @@ import {
 } from '../../../models/car.model';
 import { NotificationService } from '../../../services/notification.service';
 import { localDay } from '../../../validators/form-validators';
-import { MoneyPipe } from '../../../pipes/money.pipe';
 
 @Component({
   selector: 'app-car-list',
-  standalone: true,
-  imports: [
-    MoneyPipe,
-    CommonModule,
-    FormsModule,
-    MatTableModule,
-    MatPaginatorModule,
-    MatSortModule,
-    MatButtonModule,
-    MatIconModule,
-    MatFormFieldModule,
-    MatSelectModule,
-    MatInputModule,
-    MatCardModule,
-    MatProgressSpinnerModule,
-  ],
+  standalone: false,
   templateUrl: './car-list.component.html',
   styleUrl: './car-list.component.scss'
 })

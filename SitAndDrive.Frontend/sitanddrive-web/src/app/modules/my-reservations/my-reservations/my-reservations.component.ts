@@ -1,16 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTableModule } from '@angular/material/table';
+import { FormBuilder, Validators } from '@angular/forms';
+import { PageEvent } from '@angular/material/paginator';
 import { ReservationService } from '../../../services/reservation.service';
-import { InvoicePanelComponent } from '../../../components/invoice-panel/invoice-panel.component';
 import {
   RESERVATION_STATUS_LABELS,
   ReservationListItem,
@@ -21,21 +12,7 @@ import { fieldError, toDay } from '../../../validators/form-validators';
 
 @Component({
   selector: 'app-my-reservations',
-  standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    ReactiveFormsModule,
-    MatButtonModule,
-    MatCardModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatPaginatorModule,
-    MatProgressSpinnerModule,
-    MatSelectModule,
-    MatTableModule,
-    InvoicePanelComponent,
-  ],
+  standalone: false,
   templateUrl: './my-reservations.component.html',
   styleUrl: './my-reservations.component.scss'
 })

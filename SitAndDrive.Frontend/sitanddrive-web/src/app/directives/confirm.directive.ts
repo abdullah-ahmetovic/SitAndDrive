@@ -7,7 +7,7 @@ import { NotificationService } from '../services/notification.service';
  * The (confirmed) event fires only when the user clicks the confirm button, so the component
  * method does only the action itself.
  */
-@Directive({ selector: '[appConfirm]', standalone: true })
+@Directive({ selector: '[appConfirm]', standalone: false })
 export class ConfirmDirective {
   /** The question in the dialog. */
   @Input('appConfirm') message = 'Da li ste sigurni?';

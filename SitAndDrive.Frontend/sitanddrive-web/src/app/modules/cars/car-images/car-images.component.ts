@@ -1,15 +1,8 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { HttpEventType } from '@angular/common/http';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatIconModule } from '@angular/material/icon';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { CarImage } from '../../../models/car.model';
 import { CarService } from '../../../services/car.service';
 import { NotificationService } from '../../../services/notification.service';
-import { ConfirmDirective } from '../../../directives/confirm.directive';
 
 /** The same limits as the backend validator. */
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -22,8 +15,7 @@ const MAX_IMAGES = 10;
  */
 @Component({
   selector: 'app-car-images',
-  standalone: true,
-  imports: [CommonModule, ConfirmDirective, MatButtonModule, MatCardModule, MatIconModule, MatProgressBarModule, MatTooltipModule],
+  standalone: false,
   templateUrl: './car-images.component.html',
   styleUrl: './car-images.component.scss'
 })

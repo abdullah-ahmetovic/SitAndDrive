@@ -1,11 +1,6 @@
 import { Component, EventEmitter, Inject, Input, LOCALE_ID, OnChanges, Output, inject } from '@angular/core';
-import { CommonModule, formatNumber } from '@angular/common';
-import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
+import { formatNumber } from '@angular/common';
+import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { finalize } from 'rxjs/operators';
 import { Currency } from '../../models/currency.model';
 import {
@@ -18,7 +13,6 @@ import {
 import { CurrencyService } from '../../services/currency.service';
 import { ReservationService } from '../../services/reservation.service';
 import { NotificationService } from '../../services/notification.service';
-import { MoneyPipe } from '../../pipes/money.pipe';
 import { fieldError, integer, maxDecimals, notBlank, positive } from '../../validators/form-validators';
 
 /**
@@ -28,8 +22,7 @@ import { fieldError, integer, maxDecimals, notBlank, positive } from '../../vali
  */
 @Component({
   selector: 'app-invoice-panel',
-  standalone: true,
-  imports: [MoneyPipe, CommonModule, ReactiveFormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  standalone: false,
   templateUrl: './invoice-panel.component.html',
   styleUrl: './invoice-panel.component.scss',
 })

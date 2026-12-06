@@ -1,13 +1,6 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { CarService } from '../../../services/car.service';
 import { LookupService } from '../../../services/lookup.service';
 import { fieldError, integer, maxDecimals, notBlank, positive } from '../../../validators/form-validators';
@@ -20,22 +13,10 @@ import {
   UpdateCarRequest
 } from '../../../models/car.model';
 import { NotificationService } from '../../../services/notification.service';
-import { CarImagesComponent } from '../car-images/car-images.component';
 
 @Component({
   selector: 'app-car-form',
-  standalone: true,
-  imports: [
-    CommonModule,
-    ReactiveFormsModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatSelectModule,
-    MatButtonModule,
-    MatCardModule,
-    MatProgressSpinnerModule,
-    CarImagesComponent,
-  ],
+  standalone: false,
   templateUrl: './car-form.component.html',
   styleUrl: './car-form.component.scss'
 })

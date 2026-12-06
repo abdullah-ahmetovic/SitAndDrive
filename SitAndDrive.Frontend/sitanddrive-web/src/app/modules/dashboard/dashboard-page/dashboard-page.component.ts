@@ -1,16 +1,9 @@
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
-import { MatCardModule } from '@angular/material/card';
-import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Chart, ChartConfiguration, registerables } from 'chart.js';
 import { finalize } from 'rxjs/operators';
 import { Dashboard, RecentTransaction } from '../../../models/dashboard.model';
 import { RESERVATION_STATUS_LABELS, TransactionType } from '../../../models/reservation.model';
 import { DashboardService } from '../../../services/dashboard.service';
-import { RevenueReportComponent } from '../revenue-report/revenue-report.component';
-import { MoneyPipe } from '../../../pipes/money.pipe';
 
 // Chart.js is split into parts; registering all of them once is enough for bar and doughnut charts.
 Chart.register(...registerables);
@@ -32,8 +25,7 @@ const KM = new Intl.NumberFormat('bs-BA', { minimumFractionDigits: 2, maximumFra
  */
 @Component({
   selector: 'app-dashboard-page',
-  standalone: true,
-  imports: [MoneyPipe, CommonModule, RouterModule, MatCardModule, MatIconModule, MatProgressSpinnerModule, RevenueReportComponent],
+  standalone: false,
   templateUrl: './dashboard-page.component.html',
   styleUrl: './dashboard-page.component.scss',
 })

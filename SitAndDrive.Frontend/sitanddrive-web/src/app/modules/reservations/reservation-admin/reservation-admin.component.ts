@@ -1,19 +1,9 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { Observable } from 'rxjs';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
-import { MatSortModule, Sort } from '@angular/material/sort';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTableModule } from '@angular/material/table';
+import { PageEvent } from '@angular/material/paginator';
+import { Sort } from '@angular/material/sort';
 import { ReservationService } from '../../../services/reservation.service';
-import { InvoicePanelComponent } from '../../../components/invoice-panel/invoice-panel.component';
 import {
   RESERVATION_STATUS_LABELS,
   ReservationFilter,
@@ -25,23 +15,7 @@ import { fieldError, localDay, maxDecimals, notFutureDate, toDay } from '../../.
 
 @Component({
   selector: 'app-reservation-admin',
-  standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    ReactiveFormsModule,
-    MatButtonModule,
-    MatCardModule,
-    MatFormFieldModule,
-    MatIconModule,
-    MatInputModule,
-    MatPaginatorModule,
-    MatSortModule,
-    MatProgressSpinnerModule,
-    MatSelectModule,
-    MatTableModule,
-    InvoicePanelComponent,
-  ],
+  standalone: false,
   templateUrl: './reservation-admin.component.html',
   styleUrl: './reservation-admin.component.scss'
 })
