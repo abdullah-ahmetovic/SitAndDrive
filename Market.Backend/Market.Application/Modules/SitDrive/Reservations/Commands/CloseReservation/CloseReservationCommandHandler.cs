@@ -62,6 +62,7 @@ public sealed class CloseReservationCommandHandler : IRequestHandler<CloseReserv
 
         _db.Invoices.Add(invoice);
         reservation.Status = ReservationStatus.Completed;
+        reservation.ActualReturnDate = returned;
 
         await _db.SaveChangesAsync(ct);
 

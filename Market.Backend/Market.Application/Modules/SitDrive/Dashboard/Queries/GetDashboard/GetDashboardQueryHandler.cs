@@ -22,11 +22,10 @@ public sealed class GetDashboardQueryHandler : IRequestHandler<GetDashboardQuery
         var pending = await _db.Reservations
             .CountAsync(x => x.Status == ReservationStatus.Pending, ct);
 
-        // An approved rental is out from its pickup day until the booked return day.
+        // An approved rental is out from its pickup day until the admin closes it, also after the planned
+        // return day (the car has not come back yet). A customer who did not come is marked as NoShow.
         var activeRentals = await _db.Reservations
-            .Where(x => x.Status == ReservationStatus.Approved
-                && x.PlannedPickupDate <= today
-                && x.PlannedPickupDate.AddDays(x.DaysCount) > today)
+            .Where(x => x.Status == ReservationStatus.Approved && x.PlannedPickupDate <= today)
             .Select(x => new { x.CarId, CarIsActive = x.Car.Status == EntityStatus.Active })
             .ToListAsync(ct);
 

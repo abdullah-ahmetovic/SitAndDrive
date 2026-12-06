@@ -71,6 +71,7 @@ public static class DemoDataSeeder
             CurrencyEntity? currency, PaymentMethod method, long? approvalNumber)
         {
             var reservation = Approved(carId, pickupDay, days, ReservationStatus.Completed);
+            reservation.ActualReturnDate = today.AddDays(pickupDay + daysUsed);
             var basePrice = daysUsed * reservation.DailyPrice;
             var total = basePrice - discount;
             var paidAt = At(pickupDay + daysUsed, 11);
@@ -151,6 +152,11 @@ public static class DemoDataSeeder
         var cancelled = NewReservation(Golf, 10, 2, ReservationStatus.Cancelled);
         cancelled.CancelledAtUtc = At(-1, 18);
         context.Reservations.Add(cancelled);
+
+        // Approved, but the customer did not come: marked as not picked up, without an invoice.
+        var noShow = Approved(Corolla, -6, 2, ReservationStatus.NoShow);
+        noShow.NoShowAtUtc = At(-6, 16);
+        context.Reservations.Add(noShow);
 
         var rejected = NewReservation(Bmw, -30, 2, ReservationStatus.Rejected);
         rejected.RejectedAtUtc = At(-36, 9);

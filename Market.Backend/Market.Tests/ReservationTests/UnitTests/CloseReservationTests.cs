@@ -64,7 +64,9 @@ public class CloseReservationTests
         Assert.Equal(20m, invoice.Discount);
         Assert.Equal(380m, invoice.TotalPrice);
         Assert.Equal(Now.UtcDateTime, invoice.IssuedAt);
-        Assert.Equal(ReservationStatus.Completed, (await context.Reservations.SingleAsync()).Status);
+        var reservation = await context.Reservations.SingleAsync();
+        Assert.Equal(ReservationStatus.Completed, reservation.Status);
+        Assert.Equal(Pickup.AddDays(5), reservation.ActualReturnDate);
     }
 
     [Fact]
@@ -107,6 +109,8 @@ public class CloseReservationTests
         await Close(context, Pickup.AddDays(8));
 
         Assert.Equal(8, (await context.Invoices.SingleAsync()).DaysUsed);
+        // The real return day is saved, not the planned one.
+        Assert.Equal(Pickup.AddDays(8), (await context.Reservations.SingleAsync()).ActualReturnDate);
     }
 
     [Fact]

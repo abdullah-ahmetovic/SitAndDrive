@@ -27,15 +27,12 @@ public sealed class CreateReservationCommandHandler : IRequestHandler<CreateRese
 
         var pickup = request.PickupDate.Date;
         var returnDate = request.ReturnDate.Date;
-        var days = (returnDate - pickup).Days;
+        var days = RentalPeriodRules.Days(pickup, returnDate);
 
         var settings = await _db.ApplicationSettings.FirstOrDefaultAsync(x => x.FirmId == car.FirmId, ct)
             ?? throw new MarketNotFoundException("Postavke aplikacije nisu pronađene.");
 
-        if (days < settings.MinRentalDays || days > settings.MaxRentalDays)
-            throw new MarketBusinessRuleException(
-                "reservation.rental_length",
-                $"Najam mora trajati između {settings.MinRentalDays} i {settings.MaxRentalDays} dana.");
+        RentalPeriodRules.EnsureLength(days, settings);
 
         // One customer drives one car at a time, so a customer cannot hold several cars for the same days.
         var hasOverlap = await _db.Reservations.AnyAsync(x =>
@@ -49,7 +46,7 @@ public sealed class CreateReservationCommandHandler : IRequestHandler<CreateRese
 
         var isAvailable = await _db.Cars
             .Where(x => x.Id == car.Id)
-            .AvailableBetween(pickup, returnDate)
+            .AvailableBetween(pickup, returnDate, _clock.GetLocalNow().Date)
             .AnyAsync(ct);
 
         if (!isAvailable)

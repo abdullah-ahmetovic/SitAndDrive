@@ -108,6 +108,20 @@ public class GetDashboardTests
     }
 
     [Fact]
+    public async Task ActiveRentals_IncludeAnApprovedRentalPastItsReturnDayThatIsNotClosed()
+    {
+        using var context = GetInMemoryDbContext();
+        // Car 3 should have come back on 12 June; the rental is not closed, so the car is still out.
+        context.Reservations.Add(Reservation(9, carId: 3, new DateTime(2030, 6, 10), 2, ReservationStatus.Approved));
+        context.SaveChanges();
+
+        var dashboard = await Get(context);
+
+        Assert.Equal(2, dashboard.ActiveRentals);
+        Assert.Equal(66.7m, dashboard.FleetUtilizationPercent);
+    }
+
+    [Fact]
     public async Task Revenue_IsPaymentsMinusRefundsInKm_ForTheLastSixMonths()
     {
         using var context = GetInMemoryDbContext();

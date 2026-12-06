@@ -34,6 +34,12 @@ public sealed class Reservation : BaseEntity, ITenant, IVersioned
 
     public bool IsLateCancellation { get; set; }
 
+    /// <summary>The day the car really came back, saved when the rental is closed (it can differ from the planned return).</summary>
+    public DateTime? ActualReturnDate { get; set; }
+
+    /// <summary>When the admin marked the approved reservation as not picked up.</summary>
+    public DateTime? NoShowAtUtc { get; set; }
+
     public int CustomerId { get; set; }
     public Customer Customer { get; set; } = default!;
 

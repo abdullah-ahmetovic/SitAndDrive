@@ -130,7 +130,7 @@ public class CreateReviewTests
 
         var details = await new GetCarByIdQueryHandler(context, TestUser.Guest)
             .Handle(new GetCarByIdQuery(CarId), CancellationToken.None);
-        var list = await new GetCarsQueryHandler(context, TestUser.Guest).Handle(
+        var list = await new GetCarsQueryHandler(context, TestUser.Guest, TimeProvider.System).Handle(
             new GetCarsQuery(new PageRequest(), null, null, null, null, null, null, null),
             CancellationToken.None);
 

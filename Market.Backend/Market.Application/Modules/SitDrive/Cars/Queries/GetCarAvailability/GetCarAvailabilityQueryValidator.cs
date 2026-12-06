@@ -1,4 +1,4 @@
-using Market.Application.Modules.SitDrive.Reservations.Commands.CreateReservation;
+using Market.Application.Modules.SitDrive.Reservations;
 
 namespace Market.Application.Modules.SitDrive.Cars.Queries.GetCarAvailability;
 
@@ -12,12 +12,8 @@ public sealed class GetCarAvailabilityQueryValidator
 
         RuleFor(x => x.CarId).GreaterThan(0);
 
-        // The same earliest pickup as for a reservation, so a free answer can always be booked.
-        RuleFor(x => x.From)
-            .GreaterThanOrEqualTo(today.AddDays(CreateReservationCommandValidator.MinDaysAhead))
-            .WithMessage("Preuzimanje je moguće najranije sutra.");
-
-        RuleFor(x => x.To)
-            .GreaterThan(x => x.From).WithMessage("Datum povratka mora biti poslije datuma preuzimanja.");
+        // The same period rules as the reservation, so a free answer can always be booked.
+        RuleFor(x => x.From).ValidPickupDay(today);
+        RuleFor(x => x.To).ReturnDayAfter(x => x.From);
     }
 }

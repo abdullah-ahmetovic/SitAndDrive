@@ -14,7 +14,10 @@ public sealed class ReservationListItemDto
 
     public DateTime ReservationDate { get; init; }
     public DateTime PickupDate { get; init; }
+    /// <summary>The planned return day.</summary>
     public DateTime ReturnDate { get; init; }
+    /// <summary>The day the car really came back; empty until the rental is closed.</summary>
+    public DateTime? ActualReturnDate { get; init; }
     public int DaysCount { get; init; }
 
     public ReservationStatus Status { get; init; }

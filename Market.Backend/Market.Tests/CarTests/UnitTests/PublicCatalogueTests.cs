@@ -38,7 +38,7 @@ public class PublicCatalogueTests
     };
 
     private static Task<PageResult<CarListItemDto>> List(DatabaseContext context, TestUser user, EntityStatus? status = null) =>
-        new GetCarsQueryHandler(context, user).Handle(
+        new GetCarsQueryHandler(context, user, TimeProvider.System).Handle(
             new GetCarsQuery(new PageRequest(), null, null, null, null, null, null, null, Status: status),
             CancellationToken.None);
 

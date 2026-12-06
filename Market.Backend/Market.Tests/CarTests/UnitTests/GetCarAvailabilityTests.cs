@@ -1,5 +1,7 @@
 using Market.Application.Common.Exceptions;
+using Market.Application.Common;
 using Market.Application.Modules.SitDrive.Cars.Queries.GetCarAvailability;
+using Market.Application.Modules.SitDrive.Cars.Queries.GetCars;
 using Market.Domain.SitDrive.Entities;
 using Market.Domain.SitDrive.Enums;
 using Microsoft.Extensions.Time.Testing;
@@ -32,7 +34,7 @@ public class GetCarAvailabilityTests
     }
 
     private static Task<CarAvailabilityDto?> Check(DatabaseContext context, int days) =>
-        new GetCarAvailabilityQueryHandler(context)
+        new GetCarAvailabilityQueryHandler(context, new FakeTimeProvider(new DateTimeOffset(2030, 6, 1, 12, 0, 0, TimeSpan.Zero)))
             .Handle(new GetCarAvailabilityQuery(CarId, Pickup, Pickup.AddDays(days)), CancellationToken.None);
 
     [Theory]
@@ -55,5 +57,23 @@ public class GetCarAvailabilityTests
         var ex = await Assert.ThrowsAsync<MarketBusinessRuleException>(() => Check(context, 31));
 
         Assert.Equal("Najam mora trajati između 1 i 30 dana.", ex.Message);
+    }
+
+    [Fact]
+    public async Task CarSearch_RentalLongerThanTheMaximum_IsRejectedLikeTheReservation()
+    {
+        using var context = GetInMemoryDbContext();
+        var handler = new GetCarsQueryHandler(context, TestUser.Guest,
+            new FakeTimeProvider(new DateTimeOffset(2030, 6, 1, 12, 0, 0, TimeSpan.Zero)));
+
+        Task Search(int days) => handler.Handle(
+            new GetCarsQuery(new PageRequest(), null, null, null, null, null, null, null,
+                AvailableFrom: Pickup, AvailableTo: Pickup.AddDays(days)),
+            CancellationToken.None);
+
+        await Search(30);
+        var ex = await Assert.ThrowsAsync<MarketBusinessRuleException>(() => Search(31));
+
+        Assert.Equal("reservation.rental_length", ex.Code);
     }
 }

@@ -73,7 +73,7 @@ public class DemoDataSeederTests
 
         await DemoDataSeeder.SeedAsync(context, _clock);
 
-        Assert.Equal(8, await context.Reservations.CountAsync());
+        Assert.Equal(9, await context.Reservations.CountAsync());
         Assert.Equal(5, await context.Transactions.CountAsync());
     }
 

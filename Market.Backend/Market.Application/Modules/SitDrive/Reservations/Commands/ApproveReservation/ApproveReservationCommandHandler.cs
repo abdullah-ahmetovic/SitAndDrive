@@ -1,3 +1,4 @@
+using Market.Application.Modules.SitDrive.Cars.Queries;
 using Market.Domain.SitDrive.Enums;
 
 namespace Market.Application.Modules.SitDrive.Reservations.Commands.ApproveReservation;
@@ -35,16 +36,21 @@ public sealed class ApproveReservationCommandHandler : IRequestHandler<ApproveRe
                 "reservation.car_not_offered",
                 "Auto više nije u ponudi, pa se rezervacija ne može odobriti.");
 
-        // Two approved reservations must never hold the same car on the same day.
+        // Two approved reservations must never hold the same car on the same day. An earlier rental that is
+        // past its return day and not closed holds the car too: the car has not come back yet.
         var end = reservation.PlannedPickupDate.AddDays(reservation.DaysCount);
-        var takenByAnother = await _db.Reservations.AnyAsync(x =>
-            x.Id != reservation.Id
-            && x.CarId == reservation.CarId
-            && x.Status == ReservationStatus.Approved
-            && x.PlannedPickupDate < end
-            && x.PlannedPickupDate.AddDays(x.DaysCount) > reservation.PlannedPickupDate, ct);
+        var other = await _db.Reservations
+            .Where(x => x.Id != reservation.Id && x.CarId == reservation.CarId && x.Status == ReservationStatus.Approved)
+            .Where(CarAvailabilityExtensions.HoldsCar(reservation.PlannedPickupDate, end, today))
+            .Select(x => new { x.Id, ReturnDate = x.PlannedPickupDate.AddDays(x.DaysCount) })
+            .FirstOrDefaultAsync(ct);
 
-        if (takenByAnother)
+        if (other is not null && other.ReturnDate < today)
+            throw new MarketConflictException(
+                $"Auto još nije vraćeno iz najma #{other.Id} (povratak {other.ReturnDate:dd.MM.yyyy.}). " +
+                "Zatvorite taj najam ili ga označite kao nepreuzet, pa onda odobrite ovu rezervaciju.");
+
+        if (other is not null)
             throw new MarketConflictException("Auto je za te datume već odobreno drugoj rezervaciji.");
 
         var employee = await _db.Employees.FirstOrDefaultAsync(x => x.PersonId == _currentUser.UserId, ct)
