@@ -9,10 +9,12 @@ namespace Market.Application.Modules.SitDrive.Cars.Queries.GetCars;
 public sealed class GetCarsQueryHandler : IRequestHandler<GetCarsQuery, PageResult<CarListItemDto>>
 {
     private readonly IAppDbContext _db;
+    private readonly IAppCurrentUser _user;
 
-    public GetCarsQueryHandler(IAppDbContext db)
+    public GetCarsQueryHandler(IAppDbContext db, IAppCurrentUser user)
     {
         _db = db;
+        _user = user;
     }
 
     public async Task<PageResult<CarListItemDto>> Handle(GetCarsQuery request, CancellationToken ct)
@@ -47,7 +49,11 @@ public sealed class GetCarsQueryHandler : IRequestHandler<GetCarsQuery, PageResu
         if (request.PriceTo.HasValue)
             query = query.Where(x => x.DailyPrice <= request.PriceTo.Value);
 
-        if (request.Status.HasValue)
+        // The catalogue is public: a guest or customer always gets only the offered cars, whatever the
+        // request says. Only the administrator can list inactive cars.
+        if (!_user.IsAdmin)
+            query = query.Where(x => x.Status == EntityStatus.Active);
+        else if (request.Status.HasValue)
             query = query.Where(x => x.Status == request.Status.Value);
 
         if (request.AvailableFrom.HasValue && request.AvailableTo.HasValue)

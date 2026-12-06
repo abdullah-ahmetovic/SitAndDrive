@@ -61,7 +61,7 @@
       <ng-container matColumnDef="status">
         <th mat-header-cell *matHeaderCellDef>Rezultat</th>
         <td mat-cell *matCellDef="let run">
-          <span class="status" [class.ok]="run.status === JobRunStatus.Succeeded" [class.failed]="run.status === JobRunStatus.Failed">
+          <span class="status" [class.ok]="run.status === JobRunStatus.Succeeded" [class.failed]="run.status === JobRunStatus.Failed || run.status === JobRunStatus.Interrupted">
             {{ statusLabels[run.status] }}
           </span>
         </td>

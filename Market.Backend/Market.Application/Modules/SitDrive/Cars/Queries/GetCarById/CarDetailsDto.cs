@@ -15,7 +15,8 @@ public sealed class CarDetailsDto
     public int CarModelId { get; init; }
     public string CarModelName { get; init; } = default!;
     public string LicensePlate { get; init; } = default!;
-    public string Vin { get; init; } = default!;
+    /// <summary>Only for the administrator (the car form); the public catalogue does not need it.</summary>
+    public string? Vin { get; init; }
     public string Color { get; init; } = default!;
 
     public CarTransmission Transmission { get; init; }

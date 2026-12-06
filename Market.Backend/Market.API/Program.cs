@@ -101,6 +101,9 @@ public partial class Program
             app.UseAuthentication();
             app.UseAuthorization();
 
+            // Counts requests only on endpoints with [EnableRateLimiting] (login, register, email check).
+            app.UseRateLimiter();
+
             app.MapControllers();
 
             // Database migrations + seeding

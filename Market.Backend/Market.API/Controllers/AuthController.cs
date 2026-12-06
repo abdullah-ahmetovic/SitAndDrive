@@ -3,6 +3,7 @@ using Market.Application.Modules.Auth.Commands.Logout;
 using Market.Application.Modules.Auth.Commands.Refresh;
 using Market.Application.Modules.Auth.Commands.Register;
 using Market.Application.Modules.Auth.Queries.IsEmailAvailable;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Market.API.Controllers;
 
@@ -11,6 +12,7 @@ namespace Market.API.Controllers;
 public sealed class AuthController(IMediator mediator) : ControllerBase
 {
     [HttpPost("login")]
+    [EnableRateLimiting(RateLimitPolicies.Auth)]
     [AllowAnonymous]
     public async Task<ActionResult<LoginCommandDto>> Login([FromBody] LoginCommand command, CancellationToken ct)
     {
@@ -18,6 +20,7 @@ public sealed class AuthController(IMediator mediator) : ControllerBase
     }
 
     [HttpPost("register")]
+    [EnableRateLimiting(RateLimitPolicies.Auth)]
     [AllowAnonymous]
     public async Task<IActionResult> Register([FromBody] RegisterCommand command, CancellationToken ct)
     {
@@ -26,6 +29,7 @@ public sealed class AuthController(IMediator mediator) : ControllerBase
     }
 
     [HttpGet("email-available")]
+    [EnableRateLimiting(RateLimitPolicies.Auth)]
     [AllowAnonymous]
     public async Task<ActionResult<bool>> IsEmailAvailable([FromQuery] string email, CancellationToken ct)
     {

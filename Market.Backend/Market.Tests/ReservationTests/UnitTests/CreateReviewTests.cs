@@ -128,9 +128,9 @@ public class CreateReviewTests
         await Review(context, rating: 5, reservationId: 1);
         await Review(context, rating: 2, reservationId: 2);
 
-        var details = await new GetCarByIdQueryHandler(context)
+        var details = await new GetCarByIdQueryHandler(context, TestUser.Guest)
             .Handle(new GetCarByIdQuery(CarId), CancellationToken.None);
-        var list = await new GetCarsQueryHandler(context).Handle(
+        var list = await new GetCarsQueryHandler(context, TestUser.Guest).Handle(
             new GetCarsQuery(new PageRequest(), null, null, null, null, null, null, null),
             CancellationToken.None);
 
@@ -144,7 +144,7 @@ public class CreateReviewTests
     {
         using var context = GetInMemoryDbContext();
 
-        var details = await new GetCarByIdQueryHandler(context)
+        var details = await new GetCarByIdQueryHandler(context, TestUser.Guest)
             .Handle(new GetCarByIdQuery(CarId), CancellationToken.None);
 
         Assert.Null(details!.AverageRating);
