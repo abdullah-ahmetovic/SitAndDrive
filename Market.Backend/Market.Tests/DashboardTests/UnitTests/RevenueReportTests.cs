@@ -117,6 +117,15 @@ public class RevenueReportTests
     }
 
     [Fact]
+    public void Validator_MissingToDate_GivesOneMessage()
+    {
+        var result = new GetRevenueReportQueryValidator()
+            .Validate(new GetRevenueReportQuery(new DateTime(2030, 6, 1), default));
+
+        Assert.Equal("Unesite datum do.", Assert.Single(result.Errors).ErrorMessage);
+    }
+
+    [Fact]
     public async Task Pdf_IsAPdfFile()
     {
         using var context = GetInMemoryDbContext();

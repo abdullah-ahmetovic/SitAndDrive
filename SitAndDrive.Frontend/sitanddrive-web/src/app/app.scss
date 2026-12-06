@@ -175,8 +175,29 @@
 }
 
 @media (max-width: 600px) {
+  /* On a phone the links go to a second row, so the bar never gets wider than the screen. */
+  .app-toolbar {
+    height: auto;
+    padding: 8px 12px;
+  }
+
   .toolbar-inner {
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+
+  .nav-brand {
+    font-size: 1.25rem;
+  }
+
+  .toolbar-links {
+    order: 3;
+    width: 100%;
+    gap: 16px;
+  }
+
+  .toolbar-actions {
+    gap: 4px;
   }
 
   .user-name {
