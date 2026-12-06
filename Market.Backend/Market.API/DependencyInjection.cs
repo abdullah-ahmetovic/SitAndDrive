@@ -6,8 +6,16 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Text;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Market.API;
+
+/// <summary>Names of the rate limiting policies, used in [EnableRateLimiting] on the controllers.</summary>
+public static class RateLimitPolicies
+{
+    public const string Auth = "auth";
+}
 
 public static class DependencyInjection
 {
@@ -91,6 +99,27 @@ public static class DependencyInjection
             };
             c.AddSecurityDefinition("Bearer", bearer);
             c.AddSecurityRequirement(new OpenApiSecurityRequirement { { bearer, Array.Empty<string>() } });
+        });
+
+        // Rate limiting for the public account endpoints (login, register, email check): one IP address can
+        // send at most PermitLimit requests per window, so nobody can guess passwords or collect which emails
+        // have an account with many fast requests. The numbers come from configuration.
+        var permitLimit = configuration.GetValue("RateLimiting:AuthPermitLimit", 10);
+        var window = TimeSpan.FromSeconds(configuration.GetValue("RateLimiting:AuthWindowSeconds", 60));
+
+        services.AddRateLimiter(options =>
+        {
+            options.AddPolicy(RateLimitPolicies.Auth, http => RateLimitPartition.GetFixedWindowLimiter(
+                partitionKey: http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                factory: _ => new FixedWindowRateLimiterOptions { PermitLimit = permitLimit, Window = window }));
+
+            options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            options.OnRejected = async (context, ct) =>
+                await context.HttpContext.Response.WriteAsJsonAsync(new ErrorDto
+                {
+                    Code = "too_many_requests",
+                    Message = "Previše pokušaja. Pokušajte ponovo za minutu."
+                }, ct);
         });
 
         services.AddExceptionHandler<MarketExceptionHandler>();

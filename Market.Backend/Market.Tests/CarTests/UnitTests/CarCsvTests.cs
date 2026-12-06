@@ -8,6 +8,8 @@ using Market.Application.Modules.SitDrive.Cars.Queries.ExportCars;
 using Market.Domain.SitDrive.Entities;
 using Market.Domain.SitDrive.Enums;
 using MediatR;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
 
 namespace Market.Tests.CarTests.UnitTests;
@@ -36,11 +38,25 @@ public class CarCsvTests
         public IAsyncEnumerable<object?> CreateStream(object request, CancellationToken ct = default) => throw new NotSupportedException();
     }
 
-    private static DatabaseContext GetInMemoryDbContext()
+    /// <summary>Fails the save of a car with the given plate, like an unexpected database error.</summary>
+    private sealed class FailForPlate(string plate) : SaveChangesInterceptor
     {
-        var options = new DbContextOptionsBuilder<DatabaseContext>()
-            .UseInMemoryDatabase(Guid.NewGuid().ToString()) // Each test gets a new database
-            .Options;
+        public override ValueTask<InterceptionResult<int>> SavingChangesAsync(
+            DbContextEventData eventData, InterceptionResult<int> result, CancellationToken ct = default)
+        {
+            if (eventData.Context!.ChangeTracker.Entries<Car>().Any(x => x.State == EntityState.Added && x.Entity.LicensePlate == plate))
+                throw new DbUpdateException("Timeout on table Cars");
+            return base.SavingChangesAsync(eventData, result, ct);
+        }
+    }
+
+    private static DatabaseContext GetInMemoryDbContext(SaveChangesInterceptor? interceptor = null)
+    {
+        var builder = new DbContextOptionsBuilder<DatabaseContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString()); // Each test gets a new database
+        if (interceptor is not null)
+            builder.AddInterceptors(interceptor);
+        var options = builder.Options;
 
         var context = new DatabaseContext(options, new FakeTimeProvider());
         context.Branches.Add(new Branch { Id = 1, FirmId = FirmId, Name = "Sarajevo - Centar", Address = "A", Email = "b@test.ba", PhoneNumber = "1" });
@@ -58,7 +74,7 @@ public class CarCsvTests
     }
 
     private static Task<ImportCarsResultDto> Import(DatabaseContext context, string csv) =>
-        new ImportCarsCommandHandler(context, new CreateCarSender(context))
+        new ImportCarsCommandHandler(context, new CreateCarSender(context), NullLogger<ImportCarsCommandHandler>.Instance)
             .Handle(new ImportCarsCommand(new MemoryStream(Encoding.UTF8.GetBytes(csv)), csv.Length), CancellationToken.None);
 
     private static string Header => string.Join(';', CarCsv.Header);
@@ -123,6 +139,25 @@ public class CarCsvTests
         using var context = GetInMemoryDbContext();
 
         await Assert.ThrowsAsync<MarketBusinessRuleException>(() => Import(context, csv));
+    }
+
+    [Fact]
+    public async Task Import_DatabaseErrorOnOneRow_ReportsItAndSavesTheOthers()
+    {
+        using var context = GetInMemoryDbContext(new FailForPlate("SA-302"));
+        var csv = string.Join("\n",
+            Header,
+            "SA-301;VIN-301;Volkswagen;Golf 7;Sarajevo - Centar;Bijela;2020;Manuelni;81;5,4;80,00;Aktivan",
+            "SA-302;VIN-302;Volkswagen;Golf 7;Sarajevo - Centar;Bijela;2020;Manuelni;81;5,4;80,00;Aktivan",
+            "SA-303;VIN-303;Volkswagen;Golf 7;Sarajevo - Centar;Bijela;2020;Manuelni;81;5,4;80,00;Aktivan");
+
+        var result = await Import(context, csv);
+
+        Assert.Equal(2, result.Imported);
+        var error = Assert.Single(result.Errors);
+        Assert.Equal(3, error.Row); // the file row: header is row 1
+        Assert.Equal(ImportCarsCommandHandler.DatabaseErrorMessage, error.Message);
+        Assert.Equal(["SA-123", "SA-301", "SA-303"], context.Cars.AsNoTracking().OrderBy(x => x.LicensePlate).Select(x => x.LicensePlate).ToArray());
     }
 
     [Fact]

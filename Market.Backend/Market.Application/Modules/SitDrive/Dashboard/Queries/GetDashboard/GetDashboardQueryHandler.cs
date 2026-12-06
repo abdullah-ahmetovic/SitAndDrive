@@ -27,10 +27,14 @@ public sealed class GetDashboardQueryHandler : IRequestHandler<GetDashboardQuery
             .Where(x => x.Status == ReservationStatus.Approved
                 && x.PlannedPickupDate <= today
                 && x.PlannedPickupDate.AddDays(x.DaysCount) > today)
-            .Select(x => x.CarId)
+            .Select(x => new { x.CarId, CarIsActive = x.Car.Status == EntityStatus.Active })
             .ToListAsync(ct);
 
         var activeCars = await _db.Cars.CountAsync(x => x.Status == EntityStatus.Active, ct);
+
+        // Utilization = rented active cars / active cars. Both numbers use the same cars, so a car that
+        // was switched off during a rental cannot push the result over 100 %.
+        var rentedActiveCars = activeRentals.Where(x => x.CarIsActive).Select(x => x.CarId).Distinct().Count();
 
         var byStatus = await _db.Reservations
             .GroupBy(x => x.Status)
@@ -109,7 +113,7 @@ public sealed class GetDashboardQueryHandler : IRequestHandler<GetDashboardQuery
             ActiveCars = activeCars,
             FleetUtilizationPercent = activeCars == 0
                 ? 0
-                : Math.Round(100m * activeRentals.Distinct().Count() / activeCars, 1, MidpointRounding.AwayFromZero),
+                : Math.Round(100m * rentedActiveCars / activeCars, 1, MidpointRounding.AwayFromZero),
             RevenueThisMonth = revenueByMonth.Last().Amount,
             AverageRating = reviews is null ? null : Math.Round(reviews.Average, 1, MidpointRounding.AwayFromZero),
             ReviewCount = reviews?.Count ?? 0,

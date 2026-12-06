@@ -3,6 +3,7 @@ namespace Market.Application.Modules.Auth.Commands.Register;
 public sealed class RegisterCommandValidator : AbstractValidator<RegisterCommand>
 {
     public const int MinimumAge = 18;
+    public const int MaximumAge = 100;
 
     public RegisterCommandValidator(TimeProvider timeProvider)
     {
@@ -31,7 +32,12 @@ public sealed class RegisterCommandValidator : AbstractValidator<RegisterCommand
             .NotEmpty().WithMessage("Broj vozačke dozvole je obavezan.")
             .MaximumLength(50).WithMessage("Broj vozačke dozvole može imati najviše 50 znakova.");
 
+        // A missing date arrives as DateTime.MinValue, which is "old enough", so it must be required first.
         RuleFor(x => x.DateOfBirth)
+            .Cascade(CascadeMode.Stop)
+            .NotEmpty().WithMessage("Datum rođenja je obavezan.")
+            .Must(date => date.Date >= timeProvider.GetLocalNow().Date.AddYears(-MaximumAge))
+            .WithMessage($"Datum rođenja nije ispravan (najviše {MaximumAge} godina).")
             .Must(date => date.Date <= timeProvider.GetLocalNow().Date.AddYears(-MinimumAge))
             .WithMessage($"Kupac mora imati najmanje {MinimumAge} godina.");
     }

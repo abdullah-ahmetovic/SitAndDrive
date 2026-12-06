@@ -1,4 +1,5 @@
 using Market.Application.Modules.SitDrive.Jobs;
+using Market.Application.Modules.SitDrive.Jobs.Commands.CloseInterruptedRuns;
 using Market.Application.Modules.SitDrive.Jobs.Commands.RunExpiredReservations;
 using Market.Domain.SitDrive.Enums;
 using MediatR;
@@ -19,6 +20,7 @@ public sealed class ExpiredReservationsScheduler(
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        await CloseInterruptedRunsAsync(stoppingToken);
         await RunOnceAsync(stoppingToken);
 
         while (!stoppingToken.IsCancellationRequested)
@@ -35,6 +37,24 @@ public sealed class ExpiredReservationsScheduler(
             }
 
             await RunOnceAsync(stoppingToken);
+        }
+    }
+
+    /// <summary>Runs left "Running" by the last stop of the API (e.g. it was killed) become "Interrupted".</summary>
+    private async Task CloseInterruptedRunsAsync(CancellationToken ct)
+    {
+        try
+        {
+            await using var scope = scopeFactory.CreateAsyncScope();
+            var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+            var closed = await mediator.Send(new CloseInterruptedRunsCommand(), ct);
+
+            if (closed > 0)
+                logger.LogWarning("{Count} job runs were left running by the last stop and are now marked interrupted.", closed);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogError(ex, "Old job runs could not be closed.");
         }
     }
 

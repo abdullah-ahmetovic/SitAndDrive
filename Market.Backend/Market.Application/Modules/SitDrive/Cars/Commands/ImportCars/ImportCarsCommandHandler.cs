@@ -1,22 +1,28 @@
 using System.Globalization;
 using Market.Application.Modules.SitDrive.Cars.Commands.CreateCar;
 using Market.Application.Modules.SitDrive.Cars.Csv;
+using Microsoft.Extensions.Logging;
 
 namespace Market.Application.Modules.SitDrive.Cars.Commands.ImportCars;
 
 /// <summary>
 /// Each row is sent as a <see cref="CreateCarCommand"/>, so an imported car passes the same validator
 /// and duplicate checks as a car added on the form. A wrong row is reported and the others are still imported.
+/// Rows are saved one by one, so the result says exactly which rows were saved, also after a database error.
 /// </summary>
 public sealed class ImportCarsCommandHandler : IRequestHandler<ImportCarsCommand, ImportCarsResultDto>
 {
     private readonly IAppDbContext _db;
     private readonly ISender _sender;
+    private readonly ILogger<ImportCarsCommandHandler> _logger;
 
-    public ImportCarsCommandHandler(IAppDbContext db, ISender sender)
+    public const string DatabaseErrorMessage = "Red nije spremljen zbog greške u bazi podataka.";
+
+    public ImportCarsCommandHandler(IAppDbContext db, ISender sender, ILogger<ImportCarsCommandHandler> logger)
     {
         _db = db;
         _sender = sender;
+        _logger = logger;
     }
 
     public async Task<ImportCarsResultDto> Handle(ImportCarsCommand request, CancellationToken ct)
@@ -91,9 +97,24 @@ public sealed class ImportCarsCommandHandler : IRequestHandler<ImportCarsCommand
             {
                 errors.Add(new ImportRowErrorDto(row, ex.Message));
             }
+            catch (DbUpdateException ex)
+            {
+                // An unexpected database error on this row: the rows before it are already saved, so the import
+                // goes on and reports the row. The car that failed is removed from the DbContext, otherwise the
+                // next row's SaveChanges would try to save it again and fail too.
+                _logger.LogError(ex, "CSV import: row {Row} could not be saved.", row);
+                ForgetUnsavedCars();
+                errors.Add(new ImportRowErrorDto(row, DatabaseErrorMessage));
+            }
         }
 
         return new ImportCarsResultDto(imported, errors);
+    }
+
+    private void ForgetUnsavedCars()
+    {
+        foreach (var car in _db.Cars.Local.Where(x => _db.Cars.Entry(x).State == EntityState.Added).ToList())
+            _db.Cars.Entry(car).State = EntityState.Detached;
     }
 
     private static bool Same(string a, string b) => string.Equals(a.Trim(), b.Trim(), StringComparison.OrdinalIgnoreCase);

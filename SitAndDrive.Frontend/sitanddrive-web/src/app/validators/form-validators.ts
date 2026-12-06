@@ -52,6 +52,16 @@ export function minAge(years: number): ValidatorFn {
   };
 }
 
+/** The birth date is not further back than the given number of years (catches typos like 1825). */
+export function maxAge(years: number): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    if (isEmpty(control.value)) return null;
+    const today = new Date();
+    const limit = new Date(today.getFullYear() - years, today.getMonth(), today.getDate());
+    return toDay(control.value) < toDay(limit) ? { maxAge: { years } } : null;
+  };
+}
+
 /**
  * A calendar day as yyyy-MM-dd in local time (BiH), e.g. localDay(1) is tomorrow.
  * new Date().toISOString() would give the UTC day, which is still yesterday between 00:00 and 01:00 here.
@@ -90,6 +100,7 @@ export function fieldError(control: AbstractControl | null, custom: Record<strin
     case 'email': return 'Unesite ispravan email.';
     case 'futureDate': return 'Datum ne može biti u budućnosti.';
     case 'minAge': return `Morate imati najmanje ${e.years} godina.`;
+    case 'maxAge': return `Datum nije ispravan (najviše ${e.years} godina).`;
     case 'pattern': return 'Vrijednost nije u ispravnom formatu.';
     default: return 'Vrijednost nije ispravna.';
   }

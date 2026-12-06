@@ -7,20 +7,25 @@ namespace Market.Application.Modules.SitDrive.Cars.Queries.GetCarById;
 public sealed class GetCarByIdQueryHandler : IRequestHandler<GetCarByIdQuery, CarDetailsDto>
 {
     private readonly IAppDbContext _db;
+    private readonly IAppCurrentUser _user;
 
-    public GetCarByIdQueryHandler(IAppDbContext db)
+    public GetCarByIdQueryHandler(IAppDbContext db, IAppCurrentUser user)
     {
         _db = db;
+        _user = user;
     }
 
     public async Task<CarDetailsDto> Handle(GetCarByIdQuery request, CancellationToken ct)
     {
+        // The endpoint is public: only the administrator sees cars that are not offered and the VIN.
+        var isAdmin = _user.IsAdmin;
+
         var car = await _db.Cars
             .AsNoTracking()
             .Include(x => x.Manufacturer)
             .Include(x => x.CarModel)
             .Include(x => x.Branch)
-            .Where(x => x.Id == request.Id)
+            .Where(x => x.Id == request.Id && (isAdmin || x.Status == EntityStatus.Active))
             .Select(x => new CarDetailsDto
             {
                 Id = x.Id,
@@ -35,7 +40,7 @@ public sealed class GetCarByIdQueryHandler : IRequestHandler<GetCarByIdQuery, Ca
                 CarModelName = x.CarModel.Name,
 
                 LicensePlate = x.LicensePlate,
-                Vin = x.Vin,
+                Vin = isAdmin ? x.Vin : null,
                 Color = x.Color,
 
                 Transmission = x.Transmission,

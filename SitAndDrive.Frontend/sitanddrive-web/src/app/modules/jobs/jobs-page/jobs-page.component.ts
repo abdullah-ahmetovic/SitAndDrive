@@ -42,7 +42,7 @@ export class JobsPageComponent implements OnInit {
   displayedColumns = ['startedAtUtc', 'finishedAtUtc', 'trigger', 'status', 'processedCount', 'error'];
   statusLabels = JOB_RUN_STATUS_LABELS;
   triggerLabels = JOB_TRIGGER_LABELS;
-  statuses = [JobRunStatus.Succeeded, JobRunStatus.Failed, JobRunStatus.Running];
+  statuses = [JobRunStatus.Succeeded, JobRunStatus.Failed, JobRunStatus.Interrupted, JobRunStatus.Running];
   JobRunStatus = JobRunStatus;
 
   jobName = '';

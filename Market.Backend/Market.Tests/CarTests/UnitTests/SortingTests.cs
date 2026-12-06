@@ -39,7 +39,7 @@ public class SortingTests
 
     private static async Task<int[]> Ids(DatabaseContext context, string? sortBy, bool descending)
     {
-        var result = await new GetCarsQueryHandler(context).Handle(
+        var result = await new GetCarsQueryHandler(context, TestUser.Guest).Handle(
             new GetCarsQuery(new PageRequest { Page = 1, PageSize = 10 }, null, null, null, null, null, null, null,
                 SortBy: sortBy, SortDescending: descending),
             CancellationToken.None);

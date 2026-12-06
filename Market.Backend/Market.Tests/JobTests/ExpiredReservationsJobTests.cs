@@ -4,7 +4,10 @@ using Market.Application.Modules.SitDrive.Jobs.Commands.RunExpiredReservations;
 using Market.Application.Modules.SitDrive.Jobs.Queries.GetJobRuns;
 using Market.Domain.SitDrive.Entities;
 using Market.Domain.SitDrive.Enums;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
+using Market.Application.Modules.SitDrive.Jobs.Commands.CloseInterruptedRuns;
 
 namespace Market.Tests.JobTests;
 
@@ -40,7 +43,7 @@ public class ExpiredReservationsJobTests
             Reservation(5, new DateTime(2030, 6, 10), ReservationStatus.Approved)); // approved stays approved
         await db.SaveChangesAsync();
 
-        var run = await new RunExpiredReservationsCommandHandler(db, _clock)
+        var run = await new RunExpiredReservationsCommandHandler(db, _clock, NullLogger<RunExpiredReservationsCommandHandler>.Instance)
             .Handle(new RunExpiredReservationsCommand(JobTrigger.Manual), default);
 
         Assert.Equal(JobRunStatus.Succeeded, run.Status);
@@ -62,7 +65,7 @@ public class ExpiredReservationsJobTests
     {
         await using var db = NewContext();
 
-        await new RunExpiredReservationsCommandHandler(db, _clock)
+        await new RunExpiredReservationsCommandHandler(db, _clock, NullLogger<RunExpiredReservationsCommandHandler>.Instance)
             .Handle(new RunExpiredReservationsCommand(JobTrigger.Scheduler), default);
 
         var saved = await db.BackgroundJobRuns.SingleAsync();
@@ -87,7 +90,7 @@ public class ExpiredReservationsJobTests
     public async Task StatusScreen_ShowsNewestRunsFirstAndTheNextRun()
     {
         await using var db = NewContext();
-        var handler = new RunExpiredReservationsCommandHandler(db, _clock);
+        var handler = new RunExpiredReservationsCommandHandler(db, _clock, NullLogger<RunExpiredReservationsCommandHandler>.Instance);
         await handler.Handle(new RunExpiredReservationsCommand(JobTrigger.Scheduler), default);
         _clock.Advance(TimeSpan.FromMinutes(5));
         await handler.Handle(new RunExpiredReservationsCommand(JobTrigger.Manual), default);
@@ -98,5 +101,74 @@ public class ExpiredReservationsJobTests
         Assert.Equal(JobTrigger.Manual, overview.Runs.Items[0].Trigger);
         Assert.Equal(ExpiredReservationsJob.NextRunUtc(_clock), overview.NextRunUtc);
         Assert.Equal(DateTimeKind.Utc, overview.Runs.Items[0].StartedAtUtc.Kind); // sent with "Z"
+    }
+
+    /// <summary>Throws the given exception on the given save (1 = the first SaveChanges of the context).</summary>
+    private sealed class FailOnSave(int saveNumber, Exception error) : SaveChangesInterceptor
+    {
+        private int _saves;
+
+        public override ValueTask<InterceptionResult<int>> SavingChangesAsync(
+            DbContextEventData eventData, InterceptionResult<int> result, CancellationToken ct = default)
+        {
+            if (++_saves == saveNumber)
+                throw error;
+            return base.SavingChangesAsync(eventData, result, ct);
+        }
+    }
+
+    private DatabaseContext NewContext(SaveChangesInterceptor interceptor)
+    {
+        var options = new DbContextOptionsBuilder<DatabaseContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .AddInterceptors(interceptor)
+            .Options;
+        return new DatabaseContext(options, _clock);
+    }
+
+    [Fact]
+    public async Task FailedRun_KeepsReservations_AndShowsAClearMessage()
+    {
+        await using var db = NewContext(new FailOnSave(3, new DbUpdateException("SQL error: timeout on table Reservations")));
+        db.Reservations.Add(Reservation(1, new DateTime(2030, 6, 14), ReservationStatus.Pending));
+        await db.SaveChangesAsync(); // save 1: the test data; save 2: the "Running" row; save 3: the result fails
+
+        var run = await new RunExpiredReservationsCommandHandler(db, _clock, NullLogger<RunExpiredReservationsCommandHandler>.Instance)
+            .Handle(new RunExpiredReservationsCommand(JobTrigger.Manual), default);
+
+        Assert.Equal(JobRunStatus.Failed, run.Status);
+        Assert.Equal(RunExpiredReservationsCommandHandler.FailedMessage, run.Error); // no database details
+        Assert.Equal(ReservationStatus.Pending, (await db.Reservations.AsNoTracking().SingleAsync()).Status);
+    }
+
+    [Fact]
+    public async Task StoppedRun_IsSavedAsInterrupted_NotRunning()
+    {
+        // Save 1 is the "Running" row; save 2 (the result) fails as if the API was stopping.
+        await using var db = NewContext(new FailOnSave(2, new OperationCanceledException()));
+        var handler = new RunExpiredReservationsCommandHandler(db, _clock, NullLogger<RunExpiredReservationsCommandHandler>.Instance);
+
+        await Assert.ThrowsAsync<OperationCanceledException>(
+            () => handler.Handle(new RunExpiredReservationsCommand(JobTrigger.Scheduler), default));
+
+        var saved = await db.BackgroundJobRuns.AsNoTracking().SingleAsync();
+        Assert.Equal(JobRunStatus.Interrupted, saved.Status);
+        Assert.NotNull(saved.FinishedAtUtc);
+    }
+
+    [Fact]
+    public async Task AtStart_RunsLeftRunning_BecomeInterrupted()
+    {
+        await using var db = NewContext();
+        db.BackgroundJobRuns.AddRange(
+            new BackgroundJobRun { JobName = ExpiredReservationsJob.Name, Status = JobRunStatus.Running, StartedAtUtc = new DateTime(2030, 6, 14) },
+            new BackgroundJobRun { JobName = ExpiredReservationsJob.Name, Status = JobRunStatus.Succeeded, StartedAtUtc = new DateTime(2030, 6, 13) });
+        await db.SaveChangesAsync();
+
+        var closed = await new CloseInterruptedRunsCommandHandler(db, _clock).Handle(new CloseInterruptedRunsCommand(), default);
+
+        Assert.Equal(1, closed);
+        Assert.DoesNotContain(db.BackgroundJobRuns, x => x.Status == JobRunStatus.Running);
+        Assert.Contains(db.BackgroundJobRuns, x => x.Status == JobRunStatus.Succeeded);
     }
 }

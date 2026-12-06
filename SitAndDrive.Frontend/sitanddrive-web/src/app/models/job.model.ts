@@ -4,6 +4,7 @@ export enum JobRunStatus {
   Running = 0,
   Succeeded = 1,
   Failed = 2,
+  Interrupted = 3,
 }
 
 export enum JobTrigger {
@@ -15,6 +16,7 @@ export const JOB_RUN_STATUS_LABELS: Record<number, string> = {
   [JobRunStatus.Running]: 'U toku',
   [JobRunStatus.Succeeded]: 'Uspješno',
   [JobRunStatus.Failed]: 'Greška',
+  [JobRunStatus.Interrupted]: 'Prekinuto',
 };
 
 export const JOB_TRIGGER_LABELS: Record<number, string> = {

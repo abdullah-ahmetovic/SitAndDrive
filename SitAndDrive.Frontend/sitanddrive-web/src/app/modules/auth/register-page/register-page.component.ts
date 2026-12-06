@@ -11,7 +11,7 @@ import {
   AsyncValidatorFn,
 } from '@angular/forms';
 import { Router } from '@angular/router';
-import { fieldError, minAge, notBlank } from '../../../validators/form-validators';
+import { fieldError, maxAge, minAge, notBlank } from '../../../validators/form-validators';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -70,7 +70,7 @@ export class RegisterPageComponent {
       }],
       phoneNumber: ['', [Validators.required, notBlank(), Validators.maxLength(30)]],
       // The backend accepts only customers who are at least 18.
-      dateOfBirth: ['', [Validators.required, minAge(18)]],
+      dateOfBirth: ['', [Validators.required, minAge(18), maxAge(100)]],
       driverLicenseNumber: ['', [Validators.required, notBlank(), Validators.maxLength(50)]],
     });
 
