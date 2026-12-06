@@ -27,7 +27,7 @@ public sealed class RefundPaymentCommandHandler : IRequestHandler<RefundPaymentC
 
         if (request.Data.Amount > refundableAmount)
             throw new MarketConflictException(
-                $"Može se vratiti najviše {refundableAmount:N2}, jer je ostatak uplate već vraćen.");
+                $"Može se vratiti najviše {refundableAmount:N2}, koliko je ostalo od uplate.");
 
         // Rule: the money goes back in the currency it was paid in and with the rate of the payment,
         // so the customer gets back exactly what was paid and neither side gains on a rate change.

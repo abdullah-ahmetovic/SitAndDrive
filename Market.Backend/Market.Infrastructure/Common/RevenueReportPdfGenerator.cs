@@ -33,9 +33,9 @@ public sealed class RevenueReportPdfGenerator : IRevenueReportPdfGenerator
                 page.Header().Column(column =>
                 {
                     column.Item().Text("Sit & Drive").FontSize(20).Bold();
-                    column.Item().Text("Izvjestaj o prihodu").FontSize(15);
+                    column.Item().Text("Izvještaj o prihodu").FontSize(15);
                     column.Item().Text($"Period: {Day(report.From)} - {Day(report.To)}");
-                    column.Item().Text($"Izradjeno: {report.CreatedAt.ToString("dd.MM.yyyy. HH:mm", Culture)}");
+                    column.Item().Text($"Izrađeno: {report.CreatedAt.ToString("dd.MM.yyyy. HH:mm", Culture)}");
                 });
 
                 page.Content().PaddingVertical(0.6f, Unit.Centimetre).Column(column =>
@@ -97,7 +97,7 @@ public sealed class RevenueReportPdfGenerator : IRevenueReportPdfGenerator
                 table.Cell().PaddingVertical(2).Text(line.CarName);
                 table.Cell().PaddingVertical(2).Text(refund ? "Povrat" : "Uplata");
                 table.Cell().PaddingVertical(2).AlignRight()
-                    .Text($"{(sign * line.Amount).ToString("N2", Culture)} {line.CurrencyCode}");
+                    .Text($"{(sign * line.Amount).ToString("N2", Culture)} {(line.CurrencyCode == "BAM" ? "KM" : line.CurrencyCode)}");
                 table.Cell().PaddingVertical(2).AlignRight().Text(Money(sign * line.AmountInBase));
             }
         });

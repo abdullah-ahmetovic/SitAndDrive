@@ -59,10 +59,7 @@
           }
         } @else {
           <p class="paid">
-            Plaćeno
-            @if (invoice.refundedAmount > 0) {
-              <span class="refunded">, vraćeno {{ invoice.refundedAmount | number:'1.2-2' }} {{ label(invoice.currencyCode) }}</span>
-            }
+            Plaćeno@if (invoice.refundedAmount > 0) {<span class="refunded">, vraćeno {{ invoice.refundedAmount | number:'1.2-2' }} {{ label(invoice.currencyCode) }}</span>}
           </p>
         }
 

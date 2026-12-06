@@ -7,7 +7,9 @@ public sealed class GetRevenueReportQueryValidator : AbstractValidator<GetRevenu
         RuleFor(x => x.From)
             .NotEmpty().WithMessage("Unesite datum od.");
 
+        // Stop after the first failed check, so a missing date gives one message, not two.
         RuleFor(x => x.To)
+            .Cascade(CascadeMode.Stop)
             .NotEmpty().WithMessage("Unesite datum do.")
             .GreaterThanOrEqualTo(x => x.From).WithMessage("Datum do ne može biti prije datuma od.");
 

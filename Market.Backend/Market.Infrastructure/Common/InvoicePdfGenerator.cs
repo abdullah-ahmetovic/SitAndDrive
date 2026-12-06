@@ -33,7 +33,7 @@ public sealed class InvoicePdfGenerator(TimeProvider clock) : IInvoicePdfGenerat
                 page.Header().Column(column =>
                 {
                     column.Item().Text("Sit & Drive").FontSize(22).Bold();
-                    column.Item().Text($"Racun #{invoice.Id}").FontSize(16);
+                    column.Item().Text($"Račun #{invoice.Id}").FontSize(16);
                     column.Item().Text($"Datum izdavanja: {IssuedDay(invoice).ToString("dd.MM.yyyy.", Culture)}");
                 });
 
