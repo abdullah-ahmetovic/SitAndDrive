@@ -26,11 +26,13 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
       // The access token expired: get a new pair and repeat the request once.
       return auth.refresh().pipe(
-        switchMap((tokens) => next(withToken(req, tokens.accessToken))),
+        // Only a failed refresh ends the session. The catch is before switchMap, so an error of the
+        // repeated request (e.g. 403, 404 or 409) goes to the page as usual and does not log the user out.
         catchError((refreshError: unknown) => {
           auth.clearSession();
           return throwError(() => refreshError);
-        })
+        }),
+        switchMap((tokens) => next(withToken(req, tokens.accessToken)))
       );
     })
   );

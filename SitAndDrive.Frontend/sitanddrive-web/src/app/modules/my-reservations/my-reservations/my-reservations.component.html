@@ -19,19 +19,22 @@
     <mat-card class="review-card">
       <mat-card-content>
         <h3>Ocjena za {{ reviewing.carName }}</h3>
-        <div class="review-row">
+        <div class="review-row" [formGroup]="reviewForm">
           <mat-form-field>
             <mat-label>Ocjena</mat-label>
-            <mat-select [(ngModel)]="rating">
+            <mat-select formControlName="rating">
               @for (value of ratings; track value) {
                 <mat-option [value]="value">{{ value }}</mat-option>
               }
             </mat-select>
+            <mat-error>{{ fieldError(reviewForm.controls.rating) }}</mat-error>
           </mat-form-field>
 
           <mat-form-field class="comment">
             <mat-label>Komentar</mat-label>
-            <input matInput maxlength="500" [(ngModel)]="comment">
+            <input matInput formControlName="comment">
+            <mat-hint align="end">{{ reviewForm.controls.comment.value.length }} / {{ commentMaxLength }}</mat-hint>
+            <mat-error>{{ fieldError(reviewForm.controls.comment) }}</mat-error>
           </mat-form-field>
 
           <button mat-raised-button color="primary" [disabled]="saving" (click)="saveReview()">Sačuvaj</button>

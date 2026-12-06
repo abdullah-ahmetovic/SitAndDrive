@@ -62,6 +62,29 @@ export function maxAge(years: number): ValidatorFn {
   };
 }
 
+/** A reservation can be made at most this many days ahead (backend RentalPeriodRules.MaxDaysAhead). */
+export const RENTAL_MAX_DAYS_AHEAD = 365;
+
+/** The pickup day of a rental: from tomorrow to RENTAL_MAX_DAYS_AHEAD days ahead, like the backend RentalPeriodRules. */
+export function pickupDay(): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    if (isEmpty(control.value)) return null;
+    const day = toDay(control.value);
+    if (day < toDay(localDay(1))) return { pickupTooEarly: true };
+    if (day > toDay(localDay(RENTAL_MAX_DAYS_AHEAD))) return { pickupTooLate: true };
+    return null;
+  };
+}
+
+/** The return day is at least one day after the pickup day in the sibling field (whole days are rented). */
+export function returnAfter(pickupField: string): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const pickup = control.parent?.get(pickupField)?.value;
+    if (isEmpty(control.value) || isEmpty(pickup)) return null;
+    return toDay(control.value) <= toDay(pickup) ? { returnBeforePickup: true } : null;
+  };
+}
+
 /**
  * A calendar day as yyyy-MM-dd in local time (BiH), e.g. localDay(1) is tomorrow.
  * new Date().toISOString() would give the UTC day, which is still yesterday between 00:00 and 01:00 here.
@@ -101,6 +124,9 @@ export function fieldError(control: AbstractControl | null, custom: Record<strin
     case 'futureDate': return 'Datum ne može biti u budućnosti.';
     case 'minAge': return `Morate imati najmanje ${e.years} godina.`;
     case 'maxAge': return `Datum nije ispravan (najviše ${e.years} godina).`;
+    case 'pickupTooEarly': return 'Preuzimanje je moguće najranije sutra.';
+    case 'pickupTooLate': return `Rezervacija je moguća najviše ${RENTAL_MAX_DAYS_AHEAD} dana unaprijed.`;
+    case 'returnBeforePickup': return 'Datum povratka mora biti poslije datuma preuzimanja.';
     case 'pattern': return 'Vrijednost nije u ispravnom formatu.';
     default: return 'Vrijednost nije ispravna.';
   }

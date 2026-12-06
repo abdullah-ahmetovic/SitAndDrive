@@ -1,6 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -17,7 +17,7 @@ import {
   ReservationStatus
 } from '../../../models/reservation.model';
 import { NotificationService } from '../../../services/notification.service';
-import { toDay } from '../../../validators/form-validators';
+import { fieldError, toDay } from '../../../validators/form-validators';
 
 @Component({
   selector: 'app-my-reservations',
@@ -25,6 +25,7 @@ import { toDay } from '../../../validators/form-validators';
   imports: [
     CommonModule,
     FormsModule,
+    ReactiveFormsModule,
     MatButtonModule,
     MatCardModule,
     MatFormFieldModule,
@@ -52,10 +53,17 @@ export class MyReservationsComponent implements OnInit {
   loading = false;
   errorMessage = '';
 
+  private readonly fb = inject(FormBuilder);
+  readonly fieldError = fieldError;
+
   readonly ratings = [5, 4, 3, 2, 1];
+  /** Max comment length, the same as CarReview.Constraints.CommentMaxLength on the backend. */
+  readonly commentMaxLength = 500;
   reviewing?: ReservationListItem;
-  rating = 5;
-  comment = '';
+  readonly reviewForm = this.fb.nonNullable.group({
+    rating: [5, [Validators.required, Validators.min(1), Validators.max(5)]],
+    comment: ['', [Validators.maxLength(this.commentMaxLength)]]
+  });
   reviewError = '';
   saving = false;
 
@@ -107,8 +115,7 @@ export class MyReservationsComponent implements OnInit {
 
   startReview(reservation: ReservationListItem): void {
     this.reviewing = reservation;
-    this.rating = 5;
-    this.comment = '';
+    this.reviewForm.reset({ rating: 5, comment: '' });
     this.reviewError = '';
   }
 
@@ -117,15 +124,17 @@ export class MyReservationsComponent implements OnInit {
   }
 
   saveReview(): void {
-    if (!this.reviewing) {
+    this.reviewForm.markAllAsTouched();
+    if (!this.reviewing || this.reviewForm.invalid) {
       return;
     }
 
+    const { rating, comment } = this.reviewForm.getRawValue();
     this.saving = true;
 
     this.reservationService.createReview(this.reviewing.id, {
-      rating: this.rating,
-      comment: this.comment || null
+      rating,
+      comment: comment.trim() || null
     }).subscribe({
       next: () => {
         this.saving = false;

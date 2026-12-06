@@ -64,15 +64,17 @@
             </p>
           }
 
-          <div class="date-row">
+          <div class="date-row" [formGroup]="periodForm">
             <mat-form-field>
               <mat-label>Datum preuzimanja</mat-label>
-              <input matInput type="date" [min]="tomorrow" [(ngModel)]="from" (ngModelChange)="onDatesChange()">
+              <input matInput type="date" [min]="tomorrow" [max]="lastPickupDay" formControlName="from">
+              <mat-error>{{ fieldError(periodForm.controls.from) }}</mat-error>
             </mat-form-field>
 
             <mat-form-field>
               <mat-label>Datum povratka</mat-label>
-              <input matInput type="date" [min]="from || tomorrow" [(ngModel)]="to" (ngModelChange)="onDatesChange()">
+              <input matInput type="date" [min]="periodForm.controls.from.value || tomorrow" formControlName="to">
+              <mat-error>{{ fieldError(periodForm.controls.to) }}</mat-error>
             </mat-form-field>
 
             <button mat-raised-button color="primary" [disabled]="checking" (click)="checkAvailability()">

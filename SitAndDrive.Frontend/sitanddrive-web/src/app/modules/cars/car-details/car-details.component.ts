@@ -1,6 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -12,7 +13,7 @@ import { AuthService } from '../../../services/auth.service';
 import { CarService } from '../../../services/car.service';
 import { ReservationService } from '../../../services/reservation.service';
 import { CarAvailability, CarDetails, CarTransmission, EntityStatus } from '../../../models/car.model';
-import { localDay, toDay } from '../../../validators/form-validators';
+import { RENTAL_MAX_DAYS_AHEAD, fieldError, localDay, pickupDay, returnAfter } from '../../../validators/form-validators';
 import { CarQrCodeComponent } from '../car-qr-code/car-qr-code.component';
 import { MoneyPipe } from '../../../pipes/money.pipe';
 
@@ -22,7 +23,7 @@ import { MoneyPipe } from '../../../pipes/money.pipe';
   imports: [
     MoneyPipe,
     CommonModule,
-    FormsModule,
+    ReactiveFormsModule,
     RouterLink,
     MatButtonModule,
     MatCardModule,
@@ -40,10 +41,17 @@ export class CarDetailsComponent implements OnInit {
   loading = true;
   loadError = '';
 
-  // The earliest pickup is tomorrow, like the backend rule.
-  tomorrow = localDay(1);
-  from = '';
-  to = '';
+  private readonly fb = inject(FormBuilder);
+  readonly fieldError = fieldError;
+
+  // The same period rules as the backend (RentalPeriodRules): pickup from tomorrow up to a year ahead,
+  // the return at least one day after the pickup.
+  readonly tomorrow = localDay(1);
+  readonly lastPickupDay = localDay(RENTAL_MAX_DAYS_AHEAD);
+  readonly periodForm = this.fb.nonNullable.group({
+    from: ['', [Validators.required, pickupDay()]],
+    to: ['', [Validators.required, returnAfter('from')]]
+  });
   checking = false;
   availability?: CarAvailability;
   availabilityError = '';
@@ -58,7 +66,12 @@ export class CarDetailsComponent implements OnInit {
     private reservationService: ReservationService,
     private route: ActivatedRoute,
     private router: Router
-  ) {}
+  ) {
+    const { from, to } = this.periodForm.controls;
+    // The return is checked against the pickup, so it is checked again when the pickup changes.
+    from.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => to.updateValueAndValidity({ emitEvent: false }));
+    this.periodForm.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.onDatesChange());
+  }
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
@@ -97,25 +110,17 @@ export class CarDetailsComponent implements OnInit {
   }
 
   checkAvailability(): void {
-    if (!this.car || !this.from || !this.to) {
-      this.availabilityError = 'Odaberite oba datuma.';
+    // A typed date that breaks the rules is shown under its field and not sent.
+    this.periodForm.markAllAsTouched();
+    if (!this.car || this.periodForm.invalid) {
       return;
     }
 
-    // The same date rules as the backend, so a typed date is stopped before the request.
-    if (toDay(this.from) < toDay(this.tomorrow)) {
-      this.availabilityError = 'Preuzimanje je moguće najranije sutra.';
-      return;
-    }
-    if (toDay(this.to) <= toDay(this.from)) {
-      this.availabilityError = 'Datum povratka mora biti poslije datuma preuzimanja.';
-      return;
-    }
-
+    const { from, to } = this.periodForm.getRawValue();
     this.checking = true;
     this.onDatesChange();
 
-    this.carService.checkAvailability(this.car.id, this.from, this.to).subscribe({
+    this.carService.checkAvailability(this.car.id, from, to).subscribe({
       next: (result) => {
         this.availability = result;
         this.checking = false;
@@ -128,7 +133,7 @@ export class CarDetailsComponent implements OnInit {
   }
 
   reserve(): void {
-    if (!this.car) {
+    if (!this.car || this.periodForm.invalid) {
       return;
     }
 
@@ -137,12 +142,13 @@ export class CarDetailsComponent implements OnInit {
       return;
     }
 
+    const { from, to } = this.periodForm.getRawValue();
     this.reserving = true;
 
     this.reservationService.createReservation({
       carId: this.car.id,
-      pickupDate: this.from,
-      returnDate: this.to
+      pickupDate: from,
+      returnDate: to
     }).subscribe({
       next: () => {
         this.availability = undefined;
