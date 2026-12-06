@@ -18,7 +18,7 @@ Chart.register(...registerables);
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'avg', 'sep', 'okt', 'nov', 'dec'];
 
 /** Same colors as the status chips on the reservation pages. */
-const STATUS_COLORS = ['#f9a825', '#2e7d32', '#c62828', '#757575', '#3f51b5'];
+const STATUS_COLORS = ['#f9a825', '#2e7d32', '#c62828', '#757575', '#3f51b5', '#8d6e63'];
 
 /** Grey text and grid lines that can be read in both light and dark mode. */
 const AXIS_COLOR = '#8a8f98';

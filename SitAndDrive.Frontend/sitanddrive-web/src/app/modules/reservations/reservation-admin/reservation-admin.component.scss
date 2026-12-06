@@ -63,7 +63,7 @@
 // Under the planned return day: the real one, or a warning that the car is late.
 .actual-return {
   font-size: 12px;
-  color: rgba(0, 0, 0, 0.6);
+  opacity: 0.7; // the text color of the theme, so it is readable in the light and the dark theme
 }
 
 .overdue {

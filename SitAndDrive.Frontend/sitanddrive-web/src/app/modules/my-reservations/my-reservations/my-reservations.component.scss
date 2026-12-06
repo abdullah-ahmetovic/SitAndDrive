@@ -55,5 +55,5 @@
 // Under the planned return day: the day the car really came back.
 .actual-return {
   font-size: 12px;
-  color: rgba(0, 0, 0, 0.6);
+  opacity: 0.7; // the text color of the theme, so it is readable in the light and the dark theme
 }
