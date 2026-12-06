@@ -4,12 +4,12 @@ Zipped database backups are stored in this folder.
 
 ## SitAndDrive.zip
 
-A full SQL Server backup (`SitAndDrive.bak`) of a new database created on 05.12.2026 from all 19 migrations up to `AddBackgroundJobRuns`, with the development seed:
+A full SQL Server backup (`SitAndDrive.bak`) of a new database created on 06.12.2026 from all 21 migrations up to `NoShowAndActualReturnDate`, with the development seed:
 
 - the company, the branch "Sarajevo - Centar", the country, manufacturers, models and 8 cars (data in Bosnian);
 - test users `admin@sitdrive.ba` (admin) and `customer@sitdrive.ba` (customer);
 - currencies (KM as the base, EUR with the fixed rate 1.95583) and approximate rates for USD, CHF, GBP and RSD;
-- demo rentals of the test customer, dated from 05.12.2026: four finished rentals with invoices (paid in KM and in EUR, one partial refund, one review), an approved rental that can be closed, and a pending, a cancelled and a rejected reservation.
+- demo rentals of the test customer, dated from 06.12.2026: four finished rentals with invoices and their return days (paid in KM and in EUR, one partial refund, one review), an approved rental that can be closed, a reservation the customer did not pick up, and a pending, a cancelled and a rejected reservation.
 
 It has no car photos. The table `BackgroundJobRuns` has the one run of the background job from that first start.
 

@@ -13,7 +13,7 @@ Sit & Drive ("Sjedi i vozi") is a car rental web application. A customer finds a
 
 **Administrator**
 - adds, edits and deletes cars, uploads their photos (chosen or dragged onto the page, with a preview and a progress bar) and imports or exports the car list as CSV;
-- approves or rejects reservations, closes a rental (the invoice is created), records payments and refunds;
+- approves or rejects reservations, marks an approved reservation the customer did not pick up (closed without an invoice), closes a rental with the real return day (the invoice is created), records payments and refunds;
 - keeps the exchange rate list and the application settings (rental length, cancellation deadline, deposit);
 - sees the dashboard: reservations by status, revenue by month, most rented cars and recent transactions;
 - downloads a revenue report for a chosen period as a PDF: every payment and refund and the totals in KM;
@@ -30,8 +30,8 @@ Both roles can switch between light and dark mode. After 15 minutes without acti
 | Concurrency | A `Version` column on cars, customers, reservations and invoices: of two requests that change the same row at once only the first is saved, the other gets 409 |
 | Time | Days (pickup, return, "today") are counted in BiH time (`Europe/Sarajevo`), moments are saved in UTC |
 | Database | SQL Server (LocalDB for development), EF Core with migrations, soft delete through a global filter |
-| Security | JWT access token and refresh token, roles Admin and Customer |
-| Frontend | Angular 21, Angular Material, feature modules loaded on demand, Chart.js for the dashboard charts |
+| Security | JWT access token and refresh token, roles Admin and Customer, a rate limit on sign-in and registration (10 requests a minute per IP address) |
+| Frontend | Angular 21 with NgModules (`AppModule`, `SharedModule` and a feature module per area, loaded on demand), Reactive Forms, Angular Material, Chart.js for the dashboard charts |
 | Tests | xUnit unit and integration tests in `Market.Tests` |
 
 ## Run the application
@@ -66,7 +66,7 @@ Open `http://localhost:4200`. The `testing` configuration calls the API at `http
 
 A new customer can also register on the Registracija page.
 
-**Demo data.** On the first start in Development the API also adds demo rentals of the test customer, counted from that day, so every screen can be tried at once: finished rentals with invoices paid in KM and EUR (one partial refund, one review), an approved rental the administrator can close today, and a pending, a cancelled and a rejected reservation. A database that already has reservations gets nothing. For a clean start, delete the LocalDB database `SitAndDrive` and start the API again.
+**Demo data.** On the first start in Development the API also adds demo rentals of the test customer, counted from that day, so every screen can be tried at once: finished rentals with invoices paid in KM and EUR (one partial refund, one review), an approved rental the administrator can close today, a reservation the customer did not pick up, and a pending, a cancelled and a rejected reservation. A database that already has reservations gets nothing. For a clean start, delete the LocalDB database `SitAndDrive` and start the API again.
 
 ## Configuration and secrets
 
@@ -83,7 +83,7 @@ Jwt__Key=<at least 32 random characters>
 ConnectionStrings__Main=<SQL Server connection string>
 ```
 
-Other settings: `Cors:AllowedOrigins` (frontend addresses), `Localization:Culture` (number and date format of texts the API builds, `bs-Latn-BA`), `FileStorage:RootPath` (folder for car photos, `Uploads`, not in git), `ExchangeRates:Provider` (`None`: the administrator enters rates; `Frankfurter`: rates can also be downloaded through `POST /Currencies/rates/refresh`).
+Other settings: `Cors:AllowedOrigins` (frontend addresses), `Localization:Culture` (number and date format of texts the API builds, `bs-Latn-BA`), `FileStorage:RootPath` (folder for car photos, `Uploads`, not in git), `ExchangeRates:Provider` (`None`: the administrator enters rates; `Frankfurter`: rates can also be downloaded through `POST /Currencies/rates/refresh`), `RateLimiting:AuthPermitLimit` and `RateLimiting:AuthWindowSeconds` (sign-in and registration attempts per IP address, 10 in 60 seconds).
 
 ## Tests
 
