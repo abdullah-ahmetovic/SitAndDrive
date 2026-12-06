@@ -1,6 +1,6 @@
-import { Component, EventEmitter, Inject, Input, LOCALE_ID, OnChanges, Output } from '@angular/core';
+import { Component, EventEmitter, Inject, Input, LOCALE_ID, OnChanges, Output, inject } from '@angular/core';
 import { CommonModule, formatNumber } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -19,6 +19,7 @@ import { CurrencyService } from '../../services/currency.service';
 import { ReservationService } from '../../services/reservation.service';
 import { NotificationService } from '../../services/notification.service';
 import { MoneyPipe } from '../../pipes/money.pipe';
+import { fieldError, integer, maxDecimals, notBlank, positive } from '../../validators/form-validators';
 
 /**
  * Invoice of a closed rental. The invoice is in KM. Before the payment the owner or the admin chooses the
@@ -28,7 +29,7 @@ import { MoneyPipe } from '../../pipes/money.pipe';
 @Component({
   selector: 'app-invoice-panel',
   standalone: true,
-  imports: [MoneyPipe, CommonModule, FormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  imports: [MoneyPipe, CommonModule, ReactiveFormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule],
   templateUrl: './invoice-panel.component.html',
   styleUrl: './invoice-panel.component.scss',
 })
@@ -42,20 +43,42 @@ export class InvoicePanelComponent implements OnChanges {
   currencies: Currency[] = [];
   errorMessage = '';
   busy = false;
+  /** True while the invoice of the chosen reservation is being read: no money action can run then. */
+  loading = false;
 
+  private readonly fb = inject(FormBuilder);
+
+  readonly fieldError = fieldError;
   readonly paymentMethods = [PaymentMethod.Cash, PaymentMethod.Card];
-  paymentMethod = PaymentMethod.Cash;
-  approvalNumber: number | null = null;
 
-  refundAmount: number | null = null;
-  refundReason = '';
+  readonly currencyControl = new FormControl<string>('', { nonNullable: true });
+
+  readonly paymentForm = this.fb.group({
+    paymentMethod: [PaymentMethod.Cash, Validators.required],
+    // Required only for a card; the rules are switched in the constructor.
+    approvalNumber: [null as number | null],
+  });
+
+  readonly refundForm = this.fb.group({
+    // The upper limit (what is left of the payment) is set when the invoice is loaded.
+    amount: [null as number | null, [Validators.required, positive(), maxDecimals(2)]],
+    reason: ['', [Validators.required, notBlank(), Validators.maxLength(200)]],
+  });
 
   constructor(
     private reservationService: ReservationService,
     private currencyService: CurrencyService,
     private notify: NotificationService,
     @Inject(LOCALE_ID) private locale: string
-  ) {}
+  ) {
+    // Like the backend validator: a card payment needs an approval number (a whole number > 0), cash has none.
+    this.paymentForm.controls.paymentMethod.valueChanges.subscribe((method) => {
+      const approval = this.paymentForm.controls.approvalNumber;
+      approval.setValidators(method === PaymentMethod.Card ? [Validators.required, integer(), Validators.min(1)] : []);
+      if (method !== PaymentMethod.Card) approval.setValue(null);
+      approval.updateValueAndValidity();
+    });
+  }
 
   /** The base currency is shown as "KM" like on every other screen; other currencies by their code. */
   label(code: string): string {
@@ -68,6 +91,12 @@ export class InvoicePanelComponent implements OnChanges {
   }
 
   ngOnChanges(): void {
+    // Another reservation was chosen: forget everything of the previous invoice first, so its amounts are never
+    // shown, and no payment, refund or currency change can be sent while the new invoice is not loaded.
+    this.invoice = undefined;
+    this.errorMessage = '';
+    this.paymentForm.reset({ paymentMethod: PaymentMethod.Cash, approvalNumber: null });
+    this.refundForm.reset({ amount: null, reason: '' });
     this.load();
     if (this.currencies.length === 0) {
       // Only currencies with a rate can be chosen for a payment.
@@ -78,7 +107,12 @@ export class InvoicePanelComponent implements OnChanges {
   }
 
   get isCard(): boolean {
-    return this.paymentMethod === PaymentMethod.Card;
+    return this.paymentForm.controls.paymentMethod.value === PaymentMethod.Card;
+  }
+
+  /** Money actions are allowed only on an invoice that is loaded and is not being changed right now. */
+  get canAct(): boolean {
+    return !!this.invoice && !this.loading && !this.busy;
   }
 
   get transactions(): InvoiceTransaction[] {
@@ -103,11 +137,18 @@ export class InvoicePanelComponent implements OnChanges {
   }
 
   changeCurrency(code: string): void {
+    if (!this.invoice || !this.canAct) {
+      return;
+    }
     this.busy = true;
+    this.currencyControl.disable({ emitEvent: false });
     this.errorMessage = '';
     this.reservationService
-      .changeInvoiceCurrency(this.reservationId, code)
-      .pipe(finalize(() => (this.busy = false)))
+      .changeInvoiceCurrency(this.invoice.reservationId, code)
+      .pipe(finalize(() => {
+        this.busy = false;
+        this.currencyControl.enable({ emitEvent: false });
+      }))
       .subscribe({
         next: () => this.load(),
         error: (err) => {
@@ -118,69 +159,77 @@ export class InvoicePanelComponent implements OnChanges {
   }
 
   recordPayment(): void {
-    if (!this.invoice || this.busy) {
+    const invoice = this.invoice;
+    if (!invoice || !this.canAct || invoice.amountDue === null) {
       return;
     }
-    // The backend expects a whole number greater than 0 (long).
-    if (this.isCard && !(this.approvalNumber && Number.isInteger(Number(this.approvalNumber)) && this.approvalNumber > 0)) {
-      this.errorMessage = 'Broj odobrenja je obavezan za plaćanje karticom i mora biti cijeli broj veći od 0.';
+    if (this.paymentForm.invalid) {
+      this.paymentForm.markAllAsTouched();
       return;
     }
 
-    const amount = `${this.money(this.invoice.amountDue ?? 0)} ${this.label(this.invoice.currencyCode)}`;
+    const method = this.paymentForm.controls.paymentMethod.value!;
+    const amount = `${this.money(invoice.amountDue)} ${this.label(invoice.currencyCode)}`;
     this.notify
-      .confirm('Evidentiranje uplate', `Evidentirati uplatu ${amount} (${this.methodLabel(this.paymentMethod)})? Nakon uplate valuta se ne može mijenjati.`, 'Evidentiraj uplatu')
-      .subscribe((confirmed) => confirmed && this.sendPayment());
+      .confirm('Evidentiranje uplate', `Evidentirati uplatu ${amount} (${this.methodLabel(method)})? Nakon uplate valuta se ne može mijenjati.`, 'Evidentiraj uplatu')
+      .subscribe((confirmed) => confirmed && this.sendPayment(invoice));
   }
 
-  private sendPayment(): void {
+  /**
+   * Sends the amount and currency the admin saw and confirmed. If the rate or the currency changed in the
+   * meantime, the backend refuses the payment instead of saving an amount nobody confirmed.
+   */
+  private sendPayment(invoice: Invoice): void {
+    const { paymentMethod, approvalNumber } = this.paymentForm.getRawValue();
     this.busy = true;
     this.errorMessage = '';
     this.reservationService
-      .payInvoice(this.reservationId, {
-        paymentMethod: this.paymentMethod,
-        approvalNumber: this.isCard ? this.approvalNumber : null,
+      .payInvoice(invoice.reservationId, {
+        paymentMethod: paymentMethod!,
+        approvalNumber: paymentMethod === PaymentMethod.Card ? Number(approvalNumber) : null,
+        expectedAmount: invoice.amountDue!,
+        expectedCurrencyCode: invoice.currencyCode,
       })
       .pipe(finalize(() => (this.busy = false)))
       .subscribe({
         next: () => {
           this.notify.success('Uplata je evidentirana.');
-          this.approvalNumber = null;
+          this.paymentForm.reset({ paymentMethod: PaymentMethod.Cash, approvalNumber: null });
           this.load();
         },
-        error: (err) => (this.errorMessage = err.error?.message || 'Uplata nije evidentirana.'),
+        error: (err) => {
+          this.errorMessage = err.error?.message || 'Uplata nije evidentirana.';
+          this.load(); // show the current amount, so the admin can confirm it again
+        },
       });
   }
 
   refund(): void {
-    if (!this.invoice || this.busy) {
+    const invoice = this.invoice;
+    if (!invoice || !this.canAct) {
       return;
     }
-    const amount = Number(this.refundAmount);
-    if (!(amount > 0) || amount > this.invoice.refundableAmount || !/^\d+(\.\d{1,2})?$/.test(String(amount))) {
-      this.errorMessage = `Iznos povrata mora biti između 0,01 i ${this.money(this.invoice.refundableAmount)} ${this.label(this.invoice.currencyCode)}.`;
+    if (this.refundForm.invalid) {
+      this.refundForm.markAllAsTouched();
       return;
     }
-    if (!this.refundReason.trim()) {
-      this.errorMessage = 'Razlog povrata je obavezan.';
-      return;
-    }
+
+    const amount = Number(String(this.refundForm.controls.amount.value).replace(',', '.'));
     this.notify
-      .confirm('Povrat novca', `Vratiti ${this.money(amount)} ${this.label(this.invoice.currencyCode)} kupcu (${this.methodLabel(this.payments[0].paymentMethod)})? Povrat se ne može poništiti.`, 'Vrati novac', true)
-      .subscribe((confirmed) => confirmed && this.sendRefund(amount));
+      .confirm('Povrat novca', `Vratiti ${this.money(amount)} ${this.label(invoice.currencyCode)} kupcu (${this.methodLabel(this.payments[0].paymentMethod)})? Povrat se ne može poništiti.`, 'Vrati novac', true)
+      .subscribe((confirmed) => confirmed && this.sendRefund(invoice, amount));
   }
 
-  private sendRefund(amount: number): void {
+  private sendRefund(invoice: Invoice, amount: number): void {
     this.busy = true;
     this.errorMessage = '';
     this.reservationService
-      .refundPayment(this.reservationId, { amount, reason: this.refundReason.trim() })
+      .refundPayment(invoice.reservationId, { amount, reason: this.refundForm.controls.reason.value!.trim() })
       .pipe(finalize(() => (this.busy = false)))
       .subscribe({
         next: () => {
           this.notify.success('Povrat je evidentiran.');
-          this.refundAmount = null;
-          this.refundReason = '';
+          this.refundForm.reset({ amount: null, reason: '' });
           this.load();
         },
         error: (err) => (this.errorMessage = err.error?.message || 'Povrat nije evidentiran.'),
@@ -198,9 +247,28 @@ export class InvoicePanelComponent implements OnChanges {
   }
 
   private load(): void {
-    this.reservationService.getInvoice(this.reservationId).subscribe({
-      next: (invoice) => (this.invoice = invoice),
-      error: (err) => (this.errorMessage = err.error?.message || 'Račun se ne može učitati.'),
-    });
+    const id = this.reservationId;
+    this.loading = true;
+    this.reservationService
+      .getInvoice(id)
+      .pipe(finalize(() => (this.loading = false)))
+      .subscribe({
+        next: (invoice) => {
+          // A late answer for a reservation that is no longer chosen is ignored.
+          if (id !== this.reservationId) return;
+          this.invoice = invoice;
+          this.currencyControl.setValue(invoice.currencyCode, { emitEvent: false });
+          // A refund can be at most what is left of the payment.
+          this.refundForm.controls.amount.setValidators([
+            Validators.required, positive(), maxDecimals(2), Validators.max(invoice.refundableAmount),
+          ]);
+          this.refundForm.controls.amount.updateValueAndValidity();
+        },
+        error: (err) => {
+          if (id !== this.reservationId) return;
+          this.invoice = undefined;
+          this.errorMessage = err.error?.message || 'Račun se ne može učitati.';
+        },
+      });
   }
 }

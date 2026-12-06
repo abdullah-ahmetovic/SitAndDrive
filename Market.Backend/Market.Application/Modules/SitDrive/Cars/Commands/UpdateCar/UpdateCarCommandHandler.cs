@@ -43,6 +43,14 @@ public sealed class UpdateCarCommandHandler : IRequestHandler<UpdateCarCommand>
         if (await otherCars.AnyAsync(x => x.Vin == vin, ct))
             throw new MarketConflictException("Auto s ovim VIN brojem već postoji ili je ranije obrisano.");
 
+        // Once the car was rented or booked it is a known vehicle: a different manufacturer, model or VIN
+        // would be another car. The admin adds a new car instead. Plate, price, color etc. can still change.
+        var identityChanged = car.ManufacturerId != d.ManufacturerId || car.CarModelId != d.CarModelId || car.Vin != vin;
+        if (identityChanged && await _db.Reservations.AnyAsync(x => x.CarId == car.Id
+                && x.Status != ReservationStatus.Cancelled && x.Status != ReservationStatus.Rejected, ct))
+            throw new MarketBusinessRuleException("car.identity_locked",
+                "Proizvođač, model i VIN se ne mogu mijenjati za auto koje ima rezervacije ili završene najmove. Dodajte novo auto.");
+
         car.BranchId = d.BranchId;
         car.ManufacturerId = d.ManufacturerId;
         car.CarModelId = d.CarModelId;

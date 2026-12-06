@@ -1,5 +1,8 @@
 <mat-card class="invoice-card">
   <mat-card-content>
+    @if (loading && !invoice) {
+      <p class="hint">Učitavanje računa...</p>
+    }
     @if (invoice) {
       <div class="header">
         <h3>Račun #{{ invoice.id }}</h3>
@@ -16,7 +19,7 @@
           <div class="row">
             <mat-form-field>
               <mat-label>Valuta plaćanja</mat-label>
-              <mat-select [ngModel]="invoice.currencyCode" [disabled]="busy" (selectionChange)="changeCurrency($event.value)">
+              <mat-select [formControl]="currencyControl" (selectionChange)="changeCurrency($event.value)">
                 @for (c of currencies; track c.code) {
                   <mat-option [value]="c.code">{{ c.code }} - {{ c.name }}</mat-option>
                 }
@@ -35,10 +38,10 @@
           </div>
 
           @if (canRecordPayment) {
-            <div class="row">
+            <form class="row" [formGroup]="paymentForm" (ngSubmit)="recordPayment()">
               <mat-form-field>
                 <mat-label>Način plaćanja</mat-label>
-                <mat-select [(ngModel)]="paymentMethod">
+                <mat-select formControlName="paymentMethod">
                   @for (m of paymentMethods; track m) {
                     <mat-option [value]="m">{{ methodLabel(m) }}</mat-option>
                   }
@@ -47,13 +50,14 @@
               @if (isCard) {
                 <mat-form-field>
                   <mat-label>Broj odobrenja</mat-label>
-                  <input matInput type="number" min="1" [(ngModel)]="approvalNumber">
+                  <input matInput type="number" min="1" formControlName="approvalNumber">
+                  <mat-error>{{ fieldError(paymentForm.get('approvalNumber')) }}</mat-error>
                 </mat-form-field>
               }
-              <button mat-raised-button color="primary" [disabled]="busy || invoice.amountDue === null" (click)="recordPayment()">
+              <button mat-raised-button color="primary" type="submit" [disabled]="!canAct || invoice.amountDue === null">
                 Evidentiraj uplatu
               </button>
-            </div>
+            </form>
           } @else {
             <p class="hint">Račun plaćate na šalteru, u izabranoj valuti.</p>
           }
@@ -81,18 +85,20 @@
         }
 
         @if (canRefund) {
-          <div class="row refund">
+          <form class="row refund" [formGroup]="refundForm" (ngSubmit)="refund()">
             <mat-form-field>
               <mat-label>Iznos povrata ({{ label(invoice.currencyCode) }})</mat-label>
-              <input matInput type="number" min="0.01" [max]="invoice.refundableAmount" step="0.01" [(ngModel)]="refundAmount">
+              <input matInput type="number" min="0.01" step="0.01" formControlName="amount">
               <mat-hint>Najviše {{ invoice.refundableAmount | number:'1.2-2' }} {{ label(invoice.currencyCode) }}</mat-hint>
+              <mat-error>{{ fieldError(refundForm.get('amount'), { max: 'Najviše ' + money(invoice.refundableAmount) + ' ' + label(invoice.currencyCode) + ', koliko je ostalo od uplate.' }) }}</mat-error>
             </mat-form-field>
             <mat-form-field class="reason">
               <mat-label>Razlog povrata</mat-label>
-              <input matInput maxlength="200" [(ngModel)]="refundReason">
+              <input matInput maxlength="200" formControlName="reason">
+              <mat-error>{{ fieldError(refundForm.get('reason')) }}</mat-error>
             </mat-form-field>
-            <button mat-stroked-button color="warn" [disabled]="busy" (click)="refund()">Vrati novac</button>
-          </div>
+            <button mat-stroked-button color="warn" type="submit" [disabled]="!canAct">Vrati novac</button>
+          </form>
           <p class="hint">Novac se vraća u valuti i po kursu uplate, istim načinom plaćanja.</p>
         }
       </div>

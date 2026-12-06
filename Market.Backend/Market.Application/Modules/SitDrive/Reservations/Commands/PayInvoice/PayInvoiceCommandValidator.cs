@@ -16,6 +16,12 @@ public sealed class PayInvoiceCommandValidator : AbstractValidator<PayInvoiceCom
             .GreaterThan(0).WithMessage("Broj odobrenja mora biti pozitivan broj.")
             .When(x => x.Data.PaymentMethod == PaymentMethod.Card);
 
+        RuleFor(x => x.Data.ExpectedAmount)
+            .GreaterThanOrEqualTo(0).WithMessage("Iznos za plaćanje ne može biti negativan.");
+
+        RuleFor(x => x.Data.ExpectedCurrencyCode)
+            .NotEmpty().WithMessage("Valuta plaćanja je obavezna.");
+
         RuleFor(x => x.Data.ApprovalNumber)
             .Null().WithMessage("Plaćanje gotovinom nema broj odobrenja.")
             .When(x => x.Data.PaymentMethod == PaymentMethod.Cash);

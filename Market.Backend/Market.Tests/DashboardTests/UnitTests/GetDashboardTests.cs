@@ -47,9 +47,9 @@ public class GetDashboardTests
             Reservation(8, carId: 3, new DateTime(2030, 6, 8), 1, ReservationStatus.Cancelled));
 
         context.Invoices.AddRange(
-            new Invoice { Id = 5, FirmId = 7, ReservationId = 5, TotalPrice = 160m },
-            new Invoice { Id = 6, FirmId = 7, ReservationId = 6, TotalPrice = 240m },
-            new Invoice { Id = 7, FirmId = 7, ReservationId = 7, TotalPrice = 50m });
+            new Invoice { CarName = "VW Golf", LicensePlate = "A11", CustomerName = "Test Kupac", Id = 5, FirmId = 7, ReservationId = 5, TotalPrice = 160m },
+            new Invoice { CarName = "VW Golf", LicensePlate = "A11", CustomerName = "Test Kupac", Id = 6, FirmId = 7, ReservationId = 6, TotalPrice = 240m },
+            new Invoice { CarName = "VW Golf", LicensePlate = "A11", CustomerName = "Test Kupac", Id = 7, FirmId = 7, ReservationId = 7, TotalPrice = 50m });
 
         context.Transactions.AddRange(
             Payment(5, new DateTime(2030, 5, 3), 160m),
@@ -127,7 +127,7 @@ public class GetDashboardTests
     {
         using var context = GetInMemoryDbContext();
         // 22:30 UTC on 30 June is 00:30 on 1 July in BiH (summer time, UTC+2), so the payment belongs to July.
-        context.Invoices.Add(new Invoice { Id = 9, FirmId = 7, ReservationId = 4, TotalPrice = 100m });
+        context.Invoices.Add(new Invoice { CarName = "VW Golf", LicensePlate = "A11", CustomerName = "Test Kupac", Id = 9, FirmId = 7, ReservationId = 4, TotalPrice = 100m });
         context.Transactions.Add(Payment(9, new DateTime(2030, 6, 30, 22, 30, 0, DateTimeKind.Utc), 100m));
         context.SaveChanges();
         _clock.SetUtcNow(new DateTimeOffset(2030, 7, 1, 8, 0, 0, TimeSpan.Zero));

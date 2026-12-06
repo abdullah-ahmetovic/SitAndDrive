@@ -28,7 +28,7 @@ public sealed class TransactionConfiguration : IEntityTypeConfiguration<Transact
         builder.HasIndex(x => x.InvoiceId)
             .IsUnique()
             .HasFilter("[Type] = 0 AND [IsDeleted] = 0")
-            .HasDatabaseName("IX_Transactions_InvoiceId_OnePayment");
+            .HasDatabaseName(Transaction.Constraints.OnePaymentIndexName);
 
         builder.HasOne(x => x.Currency)
             .WithMany()

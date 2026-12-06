@@ -85,15 +85,16 @@ public class InvoicePaymentIntegrationTests
         var change = await customer.PutAsJsonAsync($"{ReservationsUrl}/{id}/invoice/currency", new { currencyCode = "EUR" });
         var before = await customer.GetFromJsonAsync<InvoiceDto>($"{ReservationsUrl}/{id}/invoice");
 
+        // The admin confirms the amount and currency shown on the invoice.
         var pay = await admin.PostAsJsonAsync($"{ReservationsUrl}/{id}/invoice/payments",
-            new { paymentMethod = PaymentMethod.Card, approvalNumber = 778899 });
+            new { paymentMethod = PaymentMethod.Card, approvalNumber = 778899, expectedAmount = before!.AmountDue, expectedCurrencyCode = "EUR" });
         var payAgain = await admin.PostAsJsonAsync($"{ReservationsUrl}/{id}/invoice/payments",
-            new { paymentMethod = PaymentMethod.Cash, approvalNumber = (long?)null });
+            new { paymentMethod = PaymentMethod.Cash, approvalNumber = (long?)null, expectedAmount = before.AmountDue, expectedCurrencyCode = "EUR" });
         var changeAfter = await customer.PutAsJsonAsync($"{ReservationsUrl}/{id}/invoice/currency", new { currencyCode = "BAM" });
         var after = await customer.GetFromJsonAsync<InvoiceDto>($"{ReservationsUrl}/{id}/invoice");
 
         Assert.Equal(HttpStatusCode.NoContent, change.StatusCode);
-        Assert.Equal("EUR", before!.CurrencyCode);
+        Assert.Equal("EUR", before.CurrencyCode);
         Assert.False(before.IsPaid);
         Assert.Equal(Math.Round(before.TotalPrice / 1.95583m, 2, MidpointRounding.AwayFromZero), before.AmountDue);
 
@@ -118,8 +119,9 @@ public class InvoicePaymentIntegrationTests
         var customer = await Customer();
 
         var refundBefore = await admin.PostAsJsonAsync($"{ReservationsUrl}/{id}/invoice/refunds", new { amount = 10, reason = "Test" });
+        var shown = await admin.GetFromJsonAsync<InvoiceDto>($"{ReservationsUrl}/{id}/invoice");
         (await admin.PostAsJsonAsync($"{ReservationsUrl}/{id}/invoice/payments",
-            new { paymentMethod = PaymentMethod.Cash, approvalNumber = (long?)null })).EnsureSuccessStatusCode();
+            new { paymentMethod = PaymentMethod.Cash, approvalNumber = (long?)null, expectedAmount = shown!.AmountDue, expectedCurrencyCode = "BAM" })).EnsureSuccessStatusCode();
 
         var refund = await admin.PostAsJsonAsync($"{ReservationsUrl}/{id}/invoice/refunds", new { amount = 20, reason = "Auto vraceno ranije" });
         var tooMuch = await admin.PostAsJsonAsync($"{ReservationsUrl}/{id}/invoice/refunds", new { amount = 100000, reason = "Previse" });

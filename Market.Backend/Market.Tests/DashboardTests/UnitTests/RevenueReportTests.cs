@@ -34,7 +34,7 @@ public class RevenueReportTests
             Id = 1, FirmId = 7, CarId = 1, CustomerId = 1, PlannedPickupDate = new DateTime(2030, 5, 1),
             DaysCount = 2, DailyPrice = 50m, Status = ReservationStatus.Completed
         });
-        context.Invoices.Add(new Invoice { Id = 1, FirmId = 7, ReservationId = 1, TotalPrice = 100m });
+        context.Invoices.Add(new Invoice { CarName = "VW Golf", LicensePlate = "A01", CustomerName = "Test Kupac", Id = 1, FirmId = 7, ReservationId = 1, TotalPrice = 100m });
 
         context.Transactions.AddRange(
             // 31 May 22:30 UTC is 1 June 00:30 in BiH: inside a June report.

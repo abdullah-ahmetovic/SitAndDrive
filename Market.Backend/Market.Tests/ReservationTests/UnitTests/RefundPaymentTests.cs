@@ -66,7 +66,7 @@ public class RefundPaymentTests
             DaysCount = 5,
             Status = ReservationStatus.Completed
         });
-        context.Invoices.Add(new Invoice { Id = 1, FirmId = 7, ReservationId = ReservationId, BasePrice = Total, DaysUsed = 5, TotalPrice = Total });
+        context.Invoices.Add(new Invoice { CarName = "VW Golf", LicensePlate = "A11", CustomerName = "Test Owner", Id = 1, FirmId = 7, ReservationId = ReservationId, BasePrice = Total, DaysUsed = 5, TotalPrice = Total });
         context.SaveChanges();
 
         return context;
@@ -77,9 +77,10 @@ public class RefundPaymentTests
         var converter = new CurrencyConverter(context, _clock);
         await new ChangeInvoiceCurrencyCommandHandler(context, new FakeCurrentUser(OwnerPersonId), converter)
             .Handle(new ChangeInvoiceCurrencyCommand(ReservationId, currency), default);
+        var shown = await GetInvoice(context); // the admin pays the amount shown on the invoice
         await new PayInvoiceCommandHandler(context, converter, _clock)
             .Handle(new PayInvoiceCommand(ReservationId,
-                new PayInvoiceRequestDto(method, method == PaymentMethod.Card ? 123456 : null)), default);
+                new PayInvoiceRequestDto(method, method == PaymentMethod.Card ? 123456 : null, shown.AmountDue!.Value, shown.CurrencyCode)), default);
     }
 
     private Task<int> Refund(DatabaseContext context, decimal amount, string reason = "Auto vraceno ranije") =>
@@ -116,7 +117,7 @@ public class RefundPaymentTests
 
         var id = await Refund(context, 50m);
 
-        // 50 EUR × 1.95583 = 97.7915 → 97.79 KM
+        // 50 of 209.37 EUR paid = 409.50 KM × 50 / 209.37 = 97.7934 → 97.79 KM
         var refund = context.Transactions.Single(x => x.Id == id);
         Assert.Equal(2, refund.CurrencyId);
         Assert.Equal(50m, refund.Amount);
@@ -158,17 +159,52 @@ public class RefundPaymentTests
         using var context = GetInMemoryDbContext();
         await PayIn(context, "EUR"); // 209.37 EUR = 409.50 KM
 
-        await Refund(context, 100m);           // 195.58 KM
+        await Refund(context, 100m);           // 409.50 × 100 / 209.37 = 195.59 KM
         var lastId = await Refund(context, 109.37m);
 
-        // 109.37 × 1.95583 would be 213.91 KM, but only 409.50 - 195.58 = 213.92 KM is left,
-        // so the last refund takes the KM that is left and the refunds add up to the payment.
+        // All refunds together are the whole payment, so the KM is 409.50 in total: the last refund
+        // gets 409.50 - 195.59 = 213.91 KM and the refunds add up exactly to the payment.
         var refunds = context.Transactions.Where(x => x.Type == TransactionType.Refund).ToList();
-        Assert.Equal(213.92m, refunds.Single(x => x.Id == lastId).AmountInBase);
+        Assert.Equal(213.91m, refunds.Single(x => x.Id == lastId).AmountInBase);
         Assert.Equal(Total, refunds.Sum(x => x.AmountInBase));
 
         var invoice = await GetInvoice(context);
         Assert.Equal(0m, invoice.RefundableAmount);
+    }
+
+    [Fact]
+    public void ManySmallRefunds_NeverGoNegative_AndEndAtThePaymentKm()
+    {
+        // 10.00 EUR paid = 19.56 KM. One cent EUR is 0.0196 KM: rounded on its own every refund would be
+        // 0.02 KM, and 1000 refunds would be 20.00 KM, more than was paid.
+        var payment = new Transaction { Amount = 10.00m, AmountInBase = 19.56m, ExchangeRate = 1.95583m };
+        decimal refunded = 0m, refundedInBase = 0m;
+
+        for (var i = 0; i < 1000; i++)
+        {
+            var km = RefundPaymentCommandHandler.RefundInBase(payment, refunded, 0.01m, refundedInBase);
+            Assert.True(km >= 0m, $"refund {i + 1} has {km} KM");
+            refunded += 0.01m;
+            refundedInBase += km;
+        }
+
+        Assert.Equal(10.00m, refunded);
+        Assert.Equal(19.56m, refundedInBase);
+    }
+
+    [Fact]
+    public async Task SmallPartialRefunds_ThenTheRest_AddUpToThePayment()
+    {
+        using var context = GetInMemoryDbContext();
+        await PayIn(context, "EUR"); // 209.37 EUR = 409.50 KM
+
+        for (var i = 0; i < 7; i++)
+            await Refund(context, 0.01m);
+        await Refund(context, 209.30m);
+
+        var refunds = context.Transactions.Where(x => x.Type == TransactionType.Refund).ToList();
+        Assert.All(refunds, x => Assert.True(x.AmountInBase >= 0m));
+        Assert.Equal(Total, refunds.Sum(x => x.AmountInBase));
     }
 
     [Fact]

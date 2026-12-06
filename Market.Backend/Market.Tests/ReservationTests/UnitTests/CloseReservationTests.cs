@@ -23,7 +23,11 @@ public class CloseReservationTests
 
         var context = new DatabaseContext(options, new FakeTimeProvider());
 
-        context.Cars.Add(new Car { Id = 1, LicensePlate = "A", Vin = "B", Color = "C", DailyPrice = DailyPrice });
+        context.Manufacturers.Add(new Manufacturer { Id = 1, Name = "Volkswagen" });
+        context.CarModels.Add(new CarModel { Id = 1, ManufacturerId = 1, Name = "Golf" });
+        context.Cars.Add(new Car { Id = 1, ManufacturerId = 1, CarModelId = 1, LicensePlate = "SA-123", Vin = "B", Color = "C", DailyPrice = DailyPrice });
+        context.People.Add(new Person { Id = 10, FirstName = "Amra", LastName = "Hodžić", Email = "amra@test.ba", PhoneNumber = "061", PasswordHash = "x" });
+        context.Customers.Add(new Customer { Id = 1, PersonId = 10, DriverLicenseNumber = "DL-1" });
         context.Reservations.Add(new Reservation
         {
             Id = 1,
@@ -61,6 +65,22 @@ public class CloseReservationTests
         Assert.Equal(380m, invoice.TotalPrice);
         Assert.Equal(Now.UtcDateTime, invoice.IssuedAt);
         Assert.Equal(ReservationStatus.Completed, (await context.Reservations.SingleAsync()).Status);
+    }
+
+    [Fact]
+    public async Task Close_SavesTheCarAndCustomerOnTheInvoice()
+    {
+        using var context = GetInMemoryDbContext();
+        await Close(context, Pickup.AddDays(5));
+
+        // A later change of the car does not change the issued invoice.
+        (await context.Cars.SingleAsync()).LicensePlate = "SA-999";
+        await context.SaveChangesAsync();
+
+        var invoice = await context.Invoices.SingleAsync();
+        Assert.Equal("Volkswagen Golf", invoice.CarName);
+        Assert.Equal("SA-123", invoice.LicensePlate);
+        Assert.Equal("Amra Hodžić", invoice.CustomerName);
     }
 
     [Theory]
