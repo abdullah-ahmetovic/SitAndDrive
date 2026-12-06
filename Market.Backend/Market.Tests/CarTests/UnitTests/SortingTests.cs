@@ -39,7 +39,7 @@ public class SortingTests
 
     private static async Task<int[]> Ids(DatabaseContext context, string? sortBy, bool descending)
     {
-        var result = await new GetCarsQueryHandler(context, TestUser.Guest).Handle(
+        var result = await new GetCarsQueryHandler(context, TestUser.Guest, TimeProvider.System).Handle(
             new GetCarsQuery(new PageRequest { Page = 1, PageSize = 10 }, null, null, null, null, null, null, null,
                 SortBy: sortBy, SortDescending: descending),
             CancellationToken.None);
@@ -70,7 +70,7 @@ public class SortingTests
     [Fact]
     public void UnknownColumn_IsRejectedByTheValidators()
     {
-        var cars = new GetCarsQueryValidator().TestValidate(
+        var cars = new GetCarsQueryValidator(TimeProvider.System).TestValidate(
             new GetCarsQuery(new PageRequest(), null, null, null, null, null, null, null, SortBy: "vin; drop table"));
         var reservations = new GetReservationsQueryValidator().TestValidate(
             new GetReservationsQuery(new PageRequest(), null, null, null, null, SortBy: "password"));

@@ -31,6 +31,7 @@ public sealed class GetMyReservationsQueryHandler
                 ReservationDate = x.ReservationDate,
                 PickupDate = x.PlannedPickupDate,
                 ReturnDate = x.PlannedPickupDate.AddDays(x.DaysCount),
+                ActualReturnDate = x.ActualReturnDate,
                 DaysCount = x.DaysCount,
                 Status = x.Status,
                 IsReviewed = x.Review != null,

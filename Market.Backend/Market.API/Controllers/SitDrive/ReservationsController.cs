@@ -5,6 +5,7 @@ using Market.Application.Modules.SitDrive.Reservations.Commands.ChangeInvoiceCur
 using Market.Application.Modules.SitDrive.Reservations.Commands.CloseReservation;
 using Market.Application.Modules.SitDrive.Reservations.Commands.CreateReservation;
 using Market.Application.Modules.SitDrive.Reservations.Commands.CreateReview;
+using Market.Application.Modules.SitDrive.Reservations.Commands.MarkNoShow;
 using Market.Application.Modules.SitDrive.Reservations.Commands.PayInvoice;
 using Market.Application.Modules.SitDrive.Reservations.Commands.RefundPayment;
 using Market.Application.Modules.SitDrive.Reservations.Commands.RejectReservation;
@@ -161,6 +162,15 @@ public sealed class ReservationsController : ControllerBase
     {
         var invoiceId = await _mediator.Send(new CloseReservationCommand(id, request), ct);
         return StatusCode(StatusCodes.Status201Created, invoiceId);
+    }
+
+    // The customer did not come for the car: closed without an invoice.
+    [Authorize(Roles = nameof(UserRole.Admin))]
+    [HttpPost("{id:int}/no-show")]
+    public async Task<IActionResult> MarkNoShow([FromRoute] int id, CancellationToken ct = default)
+    {
+        await _mediator.Send(new MarkNoShowCommand(id), ct);
+        return NoContent();
     }
 
     [Authorize(Roles = nameof(UserRole.Admin))]

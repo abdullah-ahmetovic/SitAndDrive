@@ -94,6 +94,11 @@ export class ReservationService {
     );
   }
 
+  /** The customer did not come for the approved car: closed without an invoice. */
+  markNoShow(id: number): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/${id}/no-show`, null);
+  }
+
   reject(id: number): Observable<void> {
     return this.http.post<void>(`${this.baseUrl}/${id}/reject`, null);
   }

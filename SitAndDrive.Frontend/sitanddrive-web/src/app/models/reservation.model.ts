@@ -9,7 +9,9 @@ export enum ReservationStatus {
   Approved = 1,
   Rejected = 2,
   Cancelled = 3,
-  Completed = 4
+  Completed = 4,
+  /** Approved, but the customer did not come for the car; closed without an invoice. */
+  NoShow = 5
 }
 
 export const RESERVATION_STATUS_LABELS: Record<ReservationStatus, string> = {
@@ -17,7 +19,8 @@ export const RESERVATION_STATUS_LABELS: Record<ReservationStatus, string> = {
   [ReservationStatus.Approved]: 'Odobrena',
   [ReservationStatus.Rejected]: 'Odbijena',
   [ReservationStatus.Cancelled]: 'Otkazana',
-  [ReservationStatus.Completed]: 'Završena'
+  [ReservationStatus.Completed]: 'Završena',
+  [ReservationStatus.NoShow]: 'Nije preuzeta'
 };
 
 export interface ReservationListItem {
@@ -28,7 +31,10 @@ export interface ReservationListItem {
   customerName: string;
   reservationDate: string;
   pickupDate: string;
+  /** The planned return day. */
   returnDate: string;
+  /** The day the car really came back; null until the rental is closed. */
+  actualReturnDate: string | null;
   daysCount: number;
   status: ReservationStatus;
   isReviewed: boolean;

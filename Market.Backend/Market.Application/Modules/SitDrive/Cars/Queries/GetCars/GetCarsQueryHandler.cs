@@ -1,6 +1,7 @@
 ﻿using System.Linq.Expressions;
 using Market.Application.Abstractions;
 using Market.Application.Common;
+using Market.Application.Modules.SitDrive.Reservations;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,11 +11,13 @@ public sealed class GetCarsQueryHandler : IRequestHandler<GetCarsQuery, PageResu
 {
     private readonly IAppDbContext _db;
     private readonly IAppCurrentUser _user;
+    private readonly TimeProvider _clock;
 
-    public GetCarsQueryHandler(IAppDbContext db, IAppCurrentUser user)
+    public GetCarsQueryHandler(IAppDbContext db, IAppCurrentUser user, TimeProvider clock)
     {
         _db = db;
         _user = user;
+        _clock = clock;
     }
 
     public async Task<PageResult<CarListItemDto>> Handle(GetCarsQuery request, CancellationToken ct)
@@ -57,7 +60,17 @@ public sealed class GetCarsQueryHandler : IRequestHandler<GetCarsQuery, PageResu
             query = query.Where(x => x.Status == request.Status.Value);
 
         if (request.AvailableFrom.HasValue && request.AvailableTo.HasValue)
-            query = query.AvailableBetween(request.AvailableFrom.Value, request.AvailableTo.Value);
+        {
+            var from = request.AvailableFrom.Value;
+            var to = request.AvailableTo.Value;
+
+            // The same rental length as the reservation, so a car found here can be booked for these dates.
+            var settings = await _db.ApplicationSettings.AsNoTracking().FirstOrDefaultAsync(ct);
+            if (settings is not null)
+                RentalPeriodRules.EnsureLength(RentalPeriodRules.Days(from, to), settings);
+
+            query = query.AvailableBetween(from, to, _clock.GetLocalNow().Date);
+        }
 
         // Project to DTO (after filters)
         var dtoQuery = Sort(query, request.SortBy, request.SortDescending)

@@ -163,6 +163,21 @@ export class ReservationAdminComponent implements OnInit {
       });
   }
 
+  /** The customer did not come for the car: the reservation is closed without an invoice and the car is free again. */
+  markNoShow(reservation: ReservationListItem): void {
+    this.notify
+      .confirm(
+        'Nepreuzeta rezervacija',
+        `Kupac ${reservation.customerName} nije preuzeo auto za rezervaciju #${reservation.id}? Rezervacija se zatvara bez računa.`,
+        'Nije preuzeto',
+        true)
+      .subscribe((confirmed) => {
+        if (confirmed) {
+          this.decide(this.reservationService.markNoShow(reservation.id), 'Rezervacija je označena kao nepreuzeta.');
+        }
+      });
+  }
+
   startClosing(reservation: ReservationListItem): void {
     this.closing = reservation;
     this.closeForm.reset({ returnedDate: this.today, discount: 0 });
@@ -219,9 +234,17 @@ export class ReservationAdminComponent implements OnInit {
       });
   }
 
-  /** Only an approved rental whose pickup day has come can be closed (the backend rejects an earlier return). */
+  /**
+   * Only an approved rental whose pickup day has come can be closed (the backend rejects an earlier return).
+   * From the same day the admin can also mark that the customer did not come.
+   */
   canClose(reservation: ReservationListItem): boolean {
     return this.isApproved(reservation) && toDay(reservation.pickupDate) <= toDay(this.today);
+  }
+
+  /** An approved rental past its planned return day that is not closed yet: the car has not come back. */
+  isOverdue(reservation: ReservationListItem): boolean {
+    return this.isApproved(reservation) && toDay(reservation.returnDate) < toDay(this.today);
   }
 
   /** The car cannot come back before it was picked up. */

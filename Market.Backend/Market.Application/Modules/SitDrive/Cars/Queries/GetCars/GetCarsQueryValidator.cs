@@ -1,10 +1,15 @@
+using Market.Application.Modules.SitDrive.Reservations;
+
 namespace Market.Application.Modules.SitDrive.Cars.Queries.GetCars;
 
 public sealed class GetCarsQueryValidator
     : AbstractValidator<GetCarsQuery>
 {
-    public GetCarsQueryValidator()
+    public GetCarsQueryValidator(TimeProvider clock)
     {
+        // The calendar day in BiH, not in UTC.
+        var today = clock.GetLocalNow().Date;
+
         RuleFor(x => x.Status).IsInEnum();
 
         RuleFor(x => x.YearTo)
@@ -33,8 +38,15 @@ public sealed class GetCarsQueryValidator
             .NotNull().WithMessage("Datum povratka je obavezan kada je unesen datum preuzimanja.")
             .When(x => x.AvailableFrom.HasValue);
 
-        RuleFor(x => x.AvailableTo)
-            .GreaterThan(x => x.AvailableFrom!.Value).WithMessage("Datum povratka mora biti poslije datuma preuzimanja.")
+        // The same period rules as the reservation, so the search offers only dates that can be booked.
+        RuleFor(x => x.AvailableFrom!.Value)
+            .ValidPickupDay(today)
+            .OverridePropertyName(nameof(GetCarsQuery.AvailableFrom))
+            .When(x => x.AvailableFrom.HasValue && x.AvailableTo.HasValue);
+
+        RuleFor(x => x.AvailableTo!.Value)
+            .ReturnDayAfter(x => x.AvailableFrom!.Value)
+            .OverridePropertyName(nameof(GetCarsQuery.AvailableTo))
             .When(x => x.AvailableFrom.HasValue && x.AvailableTo.HasValue);
     }
 }

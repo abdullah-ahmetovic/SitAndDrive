@@ -2,6 +2,7 @@ using Market.Application.Abstractions;
 using Market.Application.Common;
 using Market.Application.Common.Exceptions;
 using Market.Application.Modules.SitDrive.Reservations.Commands.ApproveReservation;
+using Market.Application.Modules.SitDrive.Reservations.Commands.MarkNoShow;
 using Market.Application.Modules.SitDrive.Reservations.Commands.RejectReservation;
 using Market.Domain.SitDrive.Entities;
 using Market.Domain.SitDrive.Enums;
@@ -82,6 +83,7 @@ public class ReservationDecisionTests
     [InlineData(ReservationStatus.Rejected)]
     [InlineData(ReservationStatus.Cancelled)]
     [InlineData(ReservationStatus.Completed)]
+    [InlineData(ReservationStatus.NoShow)]
     public async Task Decisions_OnNonPendingReservation_ThrowConflict(ReservationStatus status)
     {
         using var context = GetInMemoryDbContext(status);
@@ -148,5 +150,72 @@ public class ReservationDecisionTests
             await Assert.ThrowsAsync<MarketConflictException>(() => Approve(context));
         else
             await Approve(context);
+    }
+
+    [Fact]
+    public async Task Approve_EarlierRentalPastItsReturnDayNotClosed_IsRejectedWithAWarning()
+    {
+        using var context = GetInMemoryDbContext(ReservationStatus.Pending);
+        // Picked up on 28 May for 3 days: the car should have come back on 31 May, and it is 5 June now.
+        context.Reservations.Add(new Reservation
+        {
+            Id = 2, CarId = 1, CustomerId = 2, PlannedPickupDate = new DateTime(2030, 5, 28),
+            DaysCount = 3, Status = ReservationStatus.Approved
+        });
+        await context.SaveChangesAsync();
+        var clock = new FakeTimeProvider(new DateTimeOffset(2030, 6, 5, 12, 0, 0, TimeSpan.Zero));
+
+        var ex = await Assert.ThrowsAsync<MarketConflictException>(() =>
+            new ApproveReservationCommandHandler(context, new FakeCurrentUser(AdminPersonId), clock)
+                .Handle(new ApproveReservationCommand(1), CancellationToken.None));
+
+        Assert.Contains("#2", ex.Message);
+        Assert.Equal(ReservationStatus.Pending, (await context.Reservations.SingleAsync(x => x.Id == 1)).Status);
+    }
+
+    private static Task MarkNoShow(DatabaseContext context, TimeProvider clock, int id = 1) =>
+        new MarkNoShowCommandHandler(context, clock).Handle(new MarkNoShowCommand(id), CancellationToken.None);
+
+    [Theory]
+    [InlineData(10)] // on the pickup day
+    [InlineData(14)] // a few days later
+    public async Task MarkNoShow_ApprovedReservationFromThePickupDay_IsClosedWithoutAnInvoice(int day)
+    {
+        using var context = GetInMemoryDbContext(ReservationStatus.Approved);
+        var now = new DateTimeOffset(2030, 6, day, 9, 0, 0, TimeSpan.Zero);
+
+        await MarkNoShow(context, new FakeTimeProvider(now));
+
+        var reservation = await context.Reservations.SingleAsync();
+        Assert.Equal(ReservationStatus.NoShow, reservation.Status);
+        Assert.Equal(now.UtcDateTime, reservation.NoShowAtUtc);
+        Assert.Null(reservation.ActualReturnDate);
+        Assert.Empty(context.Invoices);
+    }
+
+    [Fact]
+    public async Task MarkNoShow_BeforeThePickupDay_IsRejected()
+    {
+        using var context = GetInMemoryDbContext(ReservationStatus.Approved);
+
+        var ex = await Assert.ThrowsAsync<MarketBusinessRuleException>(() => MarkNoShow(context, Clock));
+
+        Assert.Equal("reservation.pickup_not_reached", ex.Code);
+        Assert.Equal(ReservationStatus.Approved, (await context.Reservations.SingleAsync()).Status);
+    }
+
+    [Theory]
+    [InlineData(ReservationStatus.Pending)]
+    [InlineData(ReservationStatus.Rejected)]
+    [InlineData(ReservationStatus.Cancelled)]
+    [InlineData(ReservationStatus.Completed)]
+    [InlineData(ReservationStatus.NoShow)]
+    public async Task MarkNoShow_NotApprovedReservation_ThrowsConflict(ReservationStatus status)
+    {
+        using var context = GetInMemoryDbContext(status);
+        var onPickupDay = new FakeTimeProvider(new DateTimeOffset(2030, 6, 10, 9, 0, 0, TimeSpan.Zero));
+
+        await Assert.ThrowsAsync<MarketConflictException>(() => MarkNoShow(context, onPickupDay));
+        await Assert.ThrowsAsync<MarketNotFoundException>(() => MarkNoShow(context, onPickupDay, id: 999));
     }
 }

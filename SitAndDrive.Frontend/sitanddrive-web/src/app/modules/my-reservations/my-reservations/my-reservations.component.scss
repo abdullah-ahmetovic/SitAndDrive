@@ -51,3 +51,9 @@
   padding: 24px;
   color: var(--app-text-secondary);
 }
+
+// Under the planned return day: the day the car really came back.
+.actual-return {
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.6);
+}
