@@ -46,5 +46,8 @@ public sealed class Transaction : BaseEntity, ITenant
         public const int RatePrecision = 18;
         public const int RateScale = 6;
         public const int ReasonMaxLength = 200;
+
+        /// <summary>The unique index that allows only one payment per invoice.</summary>
+        public const string OnePaymentIndexName = "IX_Transactions_InvoiceId_OnePayment";
     }
 }

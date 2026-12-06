@@ -17,6 +17,9 @@ public sealed class CloseReservationCommandHandler : IRequestHandler<CloseReserv
     public async Task<int> Handle(CloseReservationCommand request, CancellationToken ct)
     {
         var reservation = await _db.Reservations
+            .Include(x => x.Car).ThenInclude(x => x.Manufacturer)
+            .Include(x => x.Car).ThenInclude(x => x.CarModel)
+            .Include(x => x.Customer).ThenInclude(x => x.Person)
             .FirstOrDefaultAsync(x => x.Id == request.Id, ct)
             ?? throw new MarketNotFoundException("Rezervacija nije pronađena.");
 
@@ -46,6 +49,10 @@ public sealed class CloseReservationCommandHandler : IRequestHandler<CloseReserv
         {
             FirmId = reservation.FirmId,
             ReservationId = reservation.Id,
+            // Saved on the invoice now, so a later change of the car or the customer does not change it.
+            CarName = reservation.Car.Manufacturer.Name + " " + reservation.Car.CarModel.Name,
+            LicensePlate = reservation.Car.LicensePlate,
+            CustomerName = reservation.Customer.Person.FirstName + " " + reservation.Customer.Person.LastName,
             BasePrice = basePrice,
             DaysUsed = daysUsed,
             Discount = request.Data.Discount,

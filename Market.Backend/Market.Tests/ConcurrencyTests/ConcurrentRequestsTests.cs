@@ -70,7 +70,7 @@ public class ConcurrentRequestsTests
             Reservation(3, new DateTime(2030, 6, 12), 2, ReservationStatus.Pending),
             // A finished rental with an invoice of 100 KM, paid in KM.
             Reservation(4, new DateTime(2030, 5, 10), 2, ReservationStatus.Completed));
-        context.Invoices.Add(new Invoice { Id = 4, FirmId = FirmId, ReservationId = 4, BasePrice = 100m, DaysUsed = 2, TotalPrice = 100m });
+        context.Invoices.Add(new Invoice { CarName = "VW Golf", LicensePlate = "A11", CustomerName = "Test Kupac", Id = 4, FirmId = FirmId, ReservationId = 4, BasePrice = 100m, DaysUsed = 2, TotalPrice = 100m });
         context.Transactions.Add(new Transaction
         {
             FirmId = FirmId, InvoiceId = 4, Type = TransactionType.Payment, CurrencyId = 1,

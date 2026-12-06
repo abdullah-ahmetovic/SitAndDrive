@@ -14,6 +14,10 @@ public sealed class InvoiceConfiguration : IEntityTypeConfiguration<Invoice>
 
         builder.Property(x => x.FirmId).IsRequired();
 
+        builder.Property(x => x.CarName).HasMaxLength(Invoice.Constraints.CarNameMaxLength).IsRequired();
+        builder.Property(x => x.LicensePlate).HasMaxLength(Car.Constraints.LicensePlateMaxLength).IsRequired();
+        builder.Property(x => x.CustomerName).HasMaxLength(Invoice.Constraints.CustomerNameMaxLength).IsRequired();
+
         builder.Property(x => x.BasePrice).HasPrecision(18, 2);
         builder.Property(x => x.Discount).HasPrecision(18, 2);
         builder.Property(x => x.TotalPrice).HasPrecision(18, 2);

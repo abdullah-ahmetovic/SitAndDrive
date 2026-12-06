@@ -110,6 +110,9 @@ export interface RefundPaymentRequest {
 export interface PayInvoiceRequest {
   paymentMethod: PaymentMethod;
   approvalNumber: number | null;
+  /** The amount and currency the admin saw and confirmed; the backend refuses the payment if they changed. */
+  expectedAmount: number;
+  expectedCurrencyCode: string;
 }
 
 export interface ReservationFilter {

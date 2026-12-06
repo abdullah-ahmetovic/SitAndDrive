@@ -22,8 +22,8 @@ public sealed class RefundPaymentCommandHandler : IRequestHandler<RefundPaymentC
             ?? throw new MarketConflictException("Račun nije plaćen, pa nema šta da se vrati.");
 
         var refunds = invoice.Transactions.Where(x => x.Type == TransactionType.Refund).ToList();
-        var refundableAmount = payment.Amount - refunds.Sum(x => x.Amount);
-        var refundableInBase = payment.AmountInBase - refunds.Sum(x => x.AmountInBase);
+        var refundedAmount = refunds.Sum(x => x.Amount);
+        var refundableAmount = payment.Amount - refundedAmount;
 
         if (request.Data.Amount > refundableAmount)
             throw new MarketConflictException(
@@ -31,10 +31,7 @@ public sealed class RefundPaymentCommandHandler : IRequestHandler<RefundPaymentC
 
         // Rule: the money goes back in the currency it was paid in and with the rate of the payment,
         // so the customer gets back exactly what was paid and neither side gains on a rate change.
-        // The last refund takes the KM that is left, so rounding never leaves a few fenings behind.
-        var amountInBase = request.Data.Amount == refundableAmount
-            ? refundableInBase
-            : Math.Round(request.Data.Amount * payment.ExchangeRate, 2, MidpointRounding.AwayFromZero);
+        var amountInBase = RefundInBase(payment, refundedAmount, request.Data.Amount, refunds.Sum(x => x.AmountInBase));
 
         var refund = new Transaction
         {
@@ -57,5 +54,23 @@ public sealed class RefundPaymentCommandHandler : IRequestHandler<RefundPaymentC
         await _db.SaveChangesAsync(ct);
 
         return refund.Id;
+    }
+
+    /// <summary>
+    /// The KM amount of a refund, counted for ALL refunds together and in proportion to the payment:
+    /// KM refunded so far after this refund = payment KM * (refunded so far + this refund) / paid amount,
+    /// rounded once. This refund gets the difference to the KM already saved for earlier refunds.
+    /// Rounding each small refund on its own could add up to more KM than the payment (and leave the last
+    /// refund negative); this way the KM grows with every refund, never goes over the payment, and the last
+    /// refund ends exactly at the payment's KM.
+    /// Example: 10.00 EUR paid = 19.56 KM. Refunds of 0.01 EUR: each is 0.0196 KM, rounded alone 0.02 KM, so
+    /// 1000 of them would be 20.00 KM. Counted together, after 1000 refunds it is exactly 19.56 KM.
+    /// </summary>
+    public static decimal RefundInBase(Transaction payment, decimal refundedBefore, decimal amount, decimal refundedInBaseBefore)
+    {
+        var totalInBase = Math.Round(
+            payment.AmountInBase * (refundedBefore + amount) / payment.Amount, 2, MidpointRounding.AwayFromZero);
+
+        return totalInBase - refundedInBaseBefore;
     }
 }

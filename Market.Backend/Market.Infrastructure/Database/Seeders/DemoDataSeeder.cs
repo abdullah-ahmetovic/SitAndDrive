@@ -24,16 +24,21 @@ public static class DemoDataSeeder
         if (await context.Reservations.IgnoreQueryFilters().AnyAsync())
             return;
 
-        var customer = await context.Customers.FirstOrDefaultAsync(x => x.Person.Email == CustomerEmail);
+        var customer = await context.Customers.Include(x => x.Person).FirstOrDefaultAsync(x => x.Person.Email == CustomerEmail);
         var admin = await context.Employees.FirstOrDefaultAsync(x => x.Person.Email == AdminEmail);
         var eur = await context.Currencies.FirstOrDefaultAsync(x => x.Code == "EUR");
         var prices = await context.Cars.ToDictionaryAsync(x => x.Id, x => x.DailyPrice);
+        var carInfo = (await context.Cars
+                .Select(x => new { x.Id, Name = x.Manufacturer.Name + " " + x.CarModel.Name, x.LicensePlate })
+                .ToListAsync())
+            .ToDictionary(x => x.Id);
 
         int[] cars = [Golf, Bmw, Mercedes, Audi, Corolla, Civic];
         if (customer is null || admin is null || eur is null || !cars.All(prices.ContainsKey))
             return;
 
         int customerId = customer.Id, adminId = admin.Id;
+        var customerName = customer.Person.FirstName + " " + customer.Person.LastName;
         var today = clock.GetLocalNow().Date; // the calendar day in BiH
 
         // A moment on a day counted from today, at the given hour in BiH, saved in UTC like every moment.
@@ -78,6 +83,9 @@ public static class DemoDataSeeder
             {
                 FirmId = FirmId,
                 Reservation = reservation,
+                CarName = carInfo[carId].Name,
+                LicensePlate = carInfo[carId].LicensePlate,
+                CustomerName = customerName,
                 BasePrice = basePrice,
                 DaysUsed = daysUsed,
                 Discount = discount,

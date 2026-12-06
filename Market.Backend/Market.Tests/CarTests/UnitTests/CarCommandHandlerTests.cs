@@ -153,6 +153,37 @@ public class CarCommandHandlerTests
         Assert.False(await context.Cars.AnyAsync(x => x.Id == CarId));
     }
 
+    [Theory]
+    [InlineData(ReservationStatus.Approved, false)]
+    [InlineData(ReservationStatus.Completed, false)] // its invoice was issued for this car
+    [InlineData(ReservationStatus.Cancelled, true)]  // never driven, so it does not lock the car
+    public async Task Update_VinOfACarWithReservations_IsLocked(ReservationStatus status, bool allowed)
+    {
+        using var context = GetInMemoryDbContext();
+        context.Reservations.Add(new Reservation { Id = 1, FirmId = FirmId, CarId = CarId, CustomerId = 1, DaysCount = 3, Status = status });
+        await context.SaveChangesAsync();
+
+        var update = () => new UpdateCarCommandHandler(context).Handle(Update("SA-123", "VIN-NEW"), CancellationToken.None);
+
+        if (allowed)
+            await update();
+        else
+            await Assert.ThrowsAsync<MarketBusinessRuleException>(update);
+        Assert.Equal(allowed ? "VIN-NEW" : "VIN-1", (await context.Cars.AsNoTracking().SingleAsync(x => x.Id == CarId)).Vin);
+    }
+
+    [Fact]
+    public async Task Update_PlateOfACarWithReservations_IsAllowed()
+    {
+        using var context = GetInMemoryDbContext();
+        context.Reservations.Add(new Reservation { Id = 1, FirmId = FirmId, CarId = CarId, CustomerId = 1, DaysCount = 3, Status = ReservationStatus.Completed });
+        await context.SaveChangesAsync();
+
+        await new UpdateCarCommandHandler(context).Handle(Update("SA-777", "VIN-1"), CancellationToken.None);
+
+        Assert.Equal("SA-777", (await context.Cars.SingleAsync(x => x.Id == CarId)).LicensePlate);
+    }
+
     [Fact]
     public async Task Update_ModelOfAnotherManufacturer_IsRejected()
     {

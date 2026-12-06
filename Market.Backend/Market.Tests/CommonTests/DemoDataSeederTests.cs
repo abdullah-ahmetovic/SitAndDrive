@@ -134,7 +134,8 @@ public class DemoDataSeederTests
         await new CloseReservationCommandHandler(context, _clock).Handle(
             new CloseReservationCommand(rental.Id, new CloseReservationRequestDto { ReturnedDate = _today }), default);
         await new PayInvoiceCommandHandler(context, new CurrencyConverter(context, _clock), _clock).Handle(
-            new PayInvoiceCommand(rental.Id, new PayInvoiceRequestDto(PaymentMethod.Cash, null)), default);
+            new PayInvoiceCommand(rental.Id, new PayInvoiceRequestDto(PaymentMethod.Cash, null,
+                (await context.Invoices.SingleAsync(x => x.ReservationId == rental.Id)).TotalPrice, "BAM")), default);
 
         var invoice = await context.Invoices.Include(x => x.Transactions).SingleAsync(x => x.ReservationId == rental.Id);
         Assert.Equal(2, invoice.DaysUsed); // picked up two days ago

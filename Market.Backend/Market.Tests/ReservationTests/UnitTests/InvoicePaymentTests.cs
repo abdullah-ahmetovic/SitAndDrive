@@ -70,6 +70,7 @@ public class InvoicePaymentTests
         });
         context.Invoices.Add(new Invoice
         {
+            CarName = "VW Golf", LicensePlate = "A11-B-222", CustomerName = "Test Owner",
             Id = 1,
             FirmId = 7,
             ReservationId = ReservationId,
@@ -86,9 +87,17 @@ public class InvoicePaymentTests
         new ChangeInvoiceCurrencyCommandHandler(context, new FakeCurrentUser(userId, isAdmin), new CurrencyConverter(context, _clock))
             .Handle(new ChangeInvoiceCurrencyCommand(ReservationId, code), default);
 
-    private Task<int> Pay(DatabaseContext context, PaymentMethod method = PaymentMethod.Cash, long? approval = null) =>
+    /// <summary>Pays like the admin on the invoice screen: the amount and currency shown are sent for confirmation.</summary>
+    private async Task<int> Pay(DatabaseContext context, PaymentMethod method = PaymentMethod.Cash, long? approval = null)
+    {
+        var shown = await GetInvoice(context);
+        return await PayConfirmed(context, shown.AmountDue!.Value, shown.CurrencyCode, method, approval);
+    }
+
+    private Task<int> PayConfirmed(DatabaseContext context, decimal amount, string currency,
+        PaymentMethod method = PaymentMethod.Cash, long? approval = null) =>
         new PayInvoiceCommandHandler(context, new CurrencyConverter(context, _clock), _clock)
-            .Handle(new PayInvoiceCommand(ReservationId, new PayInvoiceRequestDto(method, approval)), default);
+            .Handle(new PayInvoiceCommand(ReservationId, new PayInvoiceRequestDto(method, approval, amount, currency)), default);
 
     private Task<InvoiceDto> GetInvoice(DatabaseContext context, int userId = OwnerPersonId) =>
         new GetInvoiceQueryHandler(context, new FakeCurrentUser(userId), new CurrencyConverter(context, _clock))
@@ -146,6 +155,46 @@ public class InvoicePaymentTests
     }
 
     [Fact]
+    public async Task Pay_AfterTheRateChanged_IsRejected_AndNothingIsSaved()
+    {
+        using var context = GetInMemoryDbContext();
+        await ChangeCurrency(context, "USD");
+        var shown = await GetInvoice(context); // 227.50 USD with the 1.80 rate
+
+        // The admin confirms later, when the 1.70 rate is valid: now it would be 240.88 USD.
+        _clock.SetUtcNow(new DateTimeOffset(2030, 7, 5, 9, 0, 0, TimeSpan.Zero));
+
+        var error = await Assert.ThrowsAsync<MarketBusinessRuleException>(
+            () => PayConfirmed(context, shown.AmountDue!.Value, "USD"));
+        Assert.Equal("invoice.amount_changed", error.Code);
+        Assert.Empty(context.Transactions);
+    }
+
+    [Fact]
+    public async Task Pay_InAnotherCurrencyThanTheInvoice_IsRejected()
+    {
+        using var context = GetInMemoryDbContext();
+        await ChangeCurrency(context, "EUR");
+
+        // The admin still had the KM invoice on the screen.
+        await Assert.ThrowsAsync<MarketBusinessRuleException>(() => PayConfirmed(context, Total, "BAM"));
+        Assert.Empty(context.Transactions);
+    }
+
+    [Fact]
+    public async Task Pay_PositiveInvoiceRoundedToZero_IsRejected()
+    {
+        using var context = GetInMemoryDbContext();
+        // A currency with a huge rate: 409.50 KM would be 0.00 of it.
+        context.ExchangeRates.Add(new ExchangeRateEntity { CurrencyId = UsdCurrencyId, RateToBase = 100000m, ValidFromUtc = Jan1.AddDays(1), Source = "Test" });
+        await context.SaveChangesAsync();
+        await ChangeCurrency(context, "USD");
+
+        var error = await Assert.ThrowsAsync<MarketBusinessRuleException>(() => PayConfirmed(context, 0m, "USD"));
+        Assert.Equal("invoice.amount_zero", error.Code);
+    }
+
+    [Fact]
     public async Task Pay_Twice_ThrowsConflict()
     {
         using var context = GetInMemoryDbContext();
@@ -163,7 +212,7 @@ public class InvoicePaymentTests
         var handler = new PayInvoiceCommandHandler(context, new CurrencyConverter(context, _clock), _clock);
 
         await Assert.ThrowsAsync<MarketNotFoundException>(() => handler.Handle(
-            new PayInvoiceCommand(99, new PayInvoiceRequestDto(PaymentMethod.Cash, null)), default));
+            new PayInvoiceCommand(99, new PayInvoiceRequestDto(PaymentMethod.Cash, null, Total, "BAM")), default));
     }
 
     [Fact]
@@ -235,7 +284,7 @@ public class InvoicePaymentTests
     public void PayValidator_ChecksMethodAndApprovalNumber(PaymentMethod method, long? approval, bool isValid)
     {
         var result = new PayInvoiceCommandValidator()
-            .Validate(new PayInvoiceCommand(ReservationId, new PayInvoiceRequestDto(method, approval)));
+            .Validate(new PayInvoiceCommand(ReservationId, new PayInvoiceRequestDto(method, approval, Total, "BAM")));
 
         Assert.Equal(isValid, result.IsValid);
     }

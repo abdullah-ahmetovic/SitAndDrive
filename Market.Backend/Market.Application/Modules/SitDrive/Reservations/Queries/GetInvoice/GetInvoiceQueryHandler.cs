@@ -27,9 +27,10 @@ public sealed class GetInvoiceQueryHandler : IRequestHandler<GetInvoiceQuery, In
             {
                 Id = x.Id,
                 ReservationId = x.ReservationId,
-                CarName = x.Reservation.Car.Manufacturer.Name + " " + x.Reservation.Car.CarModel.Name,
-                LicensePlate = x.Reservation.Car.LicensePlate,
-                CustomerName = x.Reservation.Customer.Person.FirstName + " " + x.Reservation.Customer.Person.LastName,
+                // The data saved when the invoice was issued, not the car's or the customer's data today.
+                CarName = x.CarName,
+                LicensePlate = x.LicensePlate,
+                CustomerName = x.CustomerName,
                 PickupDate = x.Reservation.PlannedPickupDate,
                 DaysUsed = x.DaysUsed,
                 BasePrice = x.BasePrice,
