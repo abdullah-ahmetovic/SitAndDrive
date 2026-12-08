@@ -24,3 +24,4 @@ Documents in this folder:
 
 - `er-dijagram.png`: ER diagram of the database (tables, primary and foreign keys, relations).
 - `slicne-aplikacije/`: screenshots of similar applications and what was taken from them.
+- `screenshots/`: screenshots of the app screens. Each file name starts with the number of the issue the screen belongs to (e.g. `17-provjera-dostupnosti-i-rezervacija.png`). They were taken on a fresh database with the development demo data; the car photos are test images.
